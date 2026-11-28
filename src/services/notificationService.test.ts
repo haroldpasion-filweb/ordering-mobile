@@ -1,9 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { request, requestPage } from './api';
-import { listNotifications, markRead, removeNotification, unreadCount } from './notificationService';
+import {
+  listNotifications,
+  markRead,
+  notificationTarget,
+  removeNotification,
+  unreadCount,
+} from './notificationService';
+import type { AppNotification } from './types';
 
 vi.mock('./api', () => ({ request: vi.fn(), requestPage: vi.fn() }));
+
+function notification(targetRoute: string | null, targetId: number | null): AppNotification {
+  return {
+    id: 1,
+    type: '',
+    status: 1,
+    message: '',
+    target_route: targetRoute,
+    target_id: targetId,
+    category: '',
+    created_at: 0,
+    read_at: null,
+    label: '',
+    categoryLabel: '',
+    targetUrl: null,
+  };
+}
 
 describe('notificationService', () => {
   beforeEach(() => {
@@ -28,5 +52,12 @@ describe('notificationService', () => {
     vi.mocked(request).mockResolvedValue({ deleted: true });
     await removeNotification(4);
     expect(request).toHaveBeenCalledWith('/notifications/4', { method: 'DELETE' });
+  });
+
+  it('maps product notifications to mobile product detail', () => {
+    expect(notificationTarget(notification('/product/view', 12))).toBe('/products/12');
+    expect(notificationTarget(notification('/sales/orders', 8))).toBe('/orders/8');
+    expect(notificationTarget(notification('/rewards', null))).toBe('/rewards');
+    expect(notificationTarget(notification(null, null))).toBeNull();
   });
 });

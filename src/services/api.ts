@@ -96,7 +96,9 @@ export async function requestPage<T>(path: string, options: RequestOptions = {})
     const apiError = new ApiError(
       response.status,
       error?.code ?? 'request_failed',
-      error?.message ?? 'Request failed.',
+      error?.code === 'forbidden'
+        ? 'Your access has changed. Please contact an administrator.'
+        : (error?.message ?? 'Request failed.'),
       error?.errors ?? {},
     );
     if (response.status === 401 && options.auth !== false) {

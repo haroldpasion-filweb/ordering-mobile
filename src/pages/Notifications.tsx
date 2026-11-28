@@ -19,22 +19,14 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { firstError } from '../services/api';
-import { listNotifications, markRead, removeNotification, unreadCount } from '../services/notificationService';
+import {
+  listNotifications,
+  markRead,
+  notificationTarget,
+  removeNotification,
+  unreadCount,
+} from '../services/notificationService';
 import type { AppNotification } from '../services/types';
-
-function mobileTarget(notification: AppNotification): string | null {
-  const route = notification.target_route ?? '';
-  if (route.includes('loyalty') || route.includes('reward')) {
-    return '/rewards';
-  }
-  if (route.includes('order')) {
-    return notification.target_id ? `/orders/${notification.target_id}` : '/orders';
-  }
-  if (route.includes('favorite')) {
-    return '/favorites';
-  }
-  return null;
-}
 
 export default function Notifications(): React.JSX.Element {
   const navigate = useNavigate();
@@ -77,7 +69,7 @@ export default function Notifications(): React.JSX.Element {
       }
       setBusyId(null);
     }
-    const target = mobileTarget(notification);
+    const target = notificationTarget(notification);
     if (target) {
       navigate(target);
     }

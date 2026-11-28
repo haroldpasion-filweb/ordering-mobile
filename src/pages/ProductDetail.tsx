@@ -1,8 +1,10 @@
 import {
+  IonBadge,
   IonButton,
   IonContent,
   IonIcon,
   IonImg,
+  IonInput,
   IonItem,
   IonLabel,
   IonList,
@@ -21,7 +23,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { assetUrl, firstError } from '../services/api';
-import { addToCart } from '../services/cartService';
+import { addToCart, normalizeQuantity } from '../services/cartService';
 import { getProduct } from '../services/catalogService';
 import { addFavorite, isFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
 import { createReview, getReviews } from '../services/reviewService';
@@ -38,6 +40,7 @@ export default function ProductDetail(): React.JSX.Element {
   const [busy, setBusy] = useState(false);
   const [favorite, setFavorite] = useState(false);
   const [favoriteBusy, setFavoriteBusy] = useState(false);
+  const [quantity, setQuantity] = useState('1');
   const [orderId, setOrderId] = useState<number | null>(null);
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
@@ -74,8 +77,14 @@ export default function ProductDetail(): React.JSX.Element {
     }
     setBusy(true);
     try {
-      await addToCart(product.id);
-      await presentToast({ message: 'Added to cart.', duration: 1800, color: 'success' });
+      const selected = normalizeQuantity(quantity);
+      await addToCart(product.id, selected);
+      await presentToast({
+        message: `${selected} × ${product.name} added to cart.`,
+        duration: 1800,
+        color: 'success',
+        position: 'top',
+      });
       navigate('/cart');
     } catch (addError) {
       await presentToast({ message: firstError(addError), duration: 2500, color: 'danger' });
@@ -146,6 +155,12 @@ export default function ProductDetail(): React.JSX.Element {
             ) : null}
             <div className="cafebara-detail-head">
               <IonText>
+                {product.is_special || product.is_featured ? (
+                  <div className="cafebara-product-badges">
+                    {product.is_special ? <IonBadge color="warning">Special</IonBadge> : null}
+                    {product.is_featured ? <IonBadge color="primary">Featured</IonBadge> : null}
+                  </div>
+                ) : null}
                 <h1>{product.name}</h1>
                 <p>{product.description}</p>
                 <h2 className="cafebara-price">₱{Number(product.price).toFixed(2)}</h2>
@@ -160,9 +175,21 @@ export default function ProductDetail(): React.JSX.Element {
                 <IonIcon aria-hidden="true" icon={favorite ? heart : heartOutline} />
               </IonButton>
             </div>
+            <div className="cafebara-add-quantity">
+              <IonInput
+                label="Quantity"
+                labelPlacement="stacked"
+                fill="outline"
+                type="number"
+                min={1}
+                max={99}
+                value={quantity}
+                onIonInput={(event) => setQuantity(String(event.detail.value ?? '1'))}
+              />
+            </div>
             <IonButton expand="block" disabled={busy} onClick={() => void add()}>
               <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-              {busy ? 'Adding…' : 'Add to cart'}
+              {busy ? 'Adding…' : 'Add selected to cart'}
             </IonButton>
             <IonButton expand="block" fill="outline" routerLink="/cart">
               <IonIcon aria-hidden="true" icon={cartOutline} slot="start" />

@@ -2,25 +2,13 @@ import {
   IonButton,
   IonContent,
   IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
   IonPage,
   IonProgressBar,
   IonText,
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import {
-  cashOutline,
-  giftOutline,
-  heartOutline,
-  logOutOutline,
-  notificationsOutline,
-  receiptOutline,
-  starOutline,
-  trophyOutline,
-} from 'ionicons/icons';
+import { cashOutline, heartOutline, logOutOutline, starOutline, trophyOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,7 +18,6 @@ import { useAuth } from '../context/AuthContext';
 import { firstError } from '../services/api';
 import { getCustomerSummary } from '../services/customerService';
 import { getLoyalty, tierProgress } from '../services/loyaltyService';
-import { unreadCount } from '../services/notificationService';
 import type { CustomerSummary, LoyaltySummary } from '../services/types';
 
 function Kpi({
@@ -60,7 +47,6 @@ export default function Account(): React.JSX.Element {
   const [presentToast] = useIonToast();
   const [summary, setSummary] = useState<CustomerSummary | null>(null);
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
-  const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,14 +55,9 @@ export default function Account(): React.JSX.Element {
     setLoading(true);
     setError(null);
     try {
-      const [nextSummary, nextLoyalty, nextUnread] = await Promise.all([
-        getCustomerSummary(),
-        getLoyalty(),
-        unreadCount(),
-      ]);
+      const [nextSummary, nextLoyalty] = await Promise.all([getCustomerSummary(), getLoyalty()]);
       setSummary(nextSummary);
       setLoyalty(nextLoyalty);
-      setUnread(nextUnread);
     } catch (loadError) {
       setError(firstError(loadError));
     } finally {
@@ -162,36 +143,6 @@ export default function Account(): React.JSX.Element {
                 </small>
               </IonText>
             </section>
-            <IonList lines="full" className="cafebara-quick-links">
-              <IonItem routerLink="/rewards">
-                <IonIcon aria-hidden="true" icon={giftOutline} slot="start" />
-                <IonLabel>
-                  <h3>Rewards</h3>
-                  <p>Redeem your points</p>
-                </IonLabel>
-              </IonItem>
-              <IonItem routerLink="/favorites">
-                <IonIcon aria-hidden="true" icon={heartOutline} slot="start" />
-                <IonLabel>
-                  <h3>Favorites</h3>
-                  <p>{summary.favorite_count} saved products</p>
-                </IonLabel>
-              </IonItem>
-              <IonItem routerLink="/notifications">
-                <IonIcon aria-hidden="true" icon={notificationsOutline} slot="start" />
-                <IonLabel>
-                  <h3>Notifications</h3>
-                  <p>{unread} unread</p>
-                </IonLabel>
-              </IonItem>
-              <IonItem routerLink="/orders">
-                <IonIcon aria-hidden="true" icon={receiptOutline} slot="start" />
-                <IonLabel>
-                  <h3>Orders</h3>
-                  <p>Track your orders</p>
-                </IonLabel>
-              </IonItem>
-            </IonList>
           </>
         )}
         <IonButton expand="block" fill="outline" color="danger" disabled={busy} onClick={() => void logout()}>

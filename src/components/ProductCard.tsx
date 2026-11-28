@@ -1,5 +1,5 @@
-import { IonButton, IonCard, IonCardContent, IonIcon, IonImg, IonText } from '@ionic/react';
-import { addOutline, heart, heartOutline } from 'ionicons/icons';
+import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonImg, IonText } from '@ionic/react';
+import { addOutline, heart, heartOutline, starOutline } from 'ionicons/icons';
 
 import { assetUrl } from '../services/api';
 import type { Product } from '../services/types';
@@ -29,6 +29,12 @@ export default function ProductCard({
         <IonImg className="cafebara-product-image" src={assetUrl(product.image_url) ?? undefined} alt={product.name} />
       ) : null}
       <IonCardContent>
+        {product.is_special || product.is_featured ? (
+          <div className="cafebara-product-badges">
+            {product.is_special ? <IonBadge color="warning">Special</IonBadge> : null}
+            {product.is_featured ? <IonBadge color="primary">Featured</IonBadge> : null}
+          </div>
+        ) : null}
         <div className="cafebara-product-row">
           <div>
             <h3>{product.name}</h3>
@@ -39,6 +45,19 @@ export default function ProductCard({
           <IonText color="primary">
             <strong>₱{Number(product.price).toFixed(2)}</strong>
           </IonText>
+        </div>
+        <div className="cafebara-product-meta">
+          <IonText color={product.stock_status === 'out' ? 'danger' : 'medium'}>
+            <small>{product.stock_label}</small>
+          </IonText>
+          {product.rating && product.rating.count > 0 ? (
+            <IonText color="primary">
+              <small>
+                <IonIcon aria-hidden="true" icon={starOutline} /> {product.rating.average.toFixed(1)} (
+                {product.rating.count})
+              </small>
+            </IonText>
+          ) : null}
         </div>
         <div className="cafebara-product-actions">
           {onToggleFavorite ? (

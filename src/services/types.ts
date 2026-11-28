@@ -28,6 +28,18 @@ export interface RegisterPayload {
   passwordConfirm: string;
 }
 
+export interface ProfileUpdatePayload {
+  fullName: string;
+  username: string;
+  email: string;
+}
+
+export interface PasswordChangePayload {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -38,6 +50,14 @@ export interface Product {
   is_special: boolean | number;
   status: number;
   image_url: string | null;
+  rating: { average: number; count: number } | null;
+  stock_status: 'in' | 'low' | 'out';
+  stock_label: string;
+}
+
+export interface Category {
+  id: number;
+  name: string;
 }
 
 export interface BestSeller {

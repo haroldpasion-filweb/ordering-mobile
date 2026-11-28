@@ -3,6 +3,7 @@ import {
   IonContent,
   IonImg,
   IonInput,
+  IonInputPasswordToggle,
   IonItem,
   IonLabel,
   IonPage,
@@ -92,7 +93,9 @@ export default function Register(): React.JSX.Element {
                   type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
                   value={form[key]}
                   onIonInput={(event) => update(key, event.detail.value ?? '')}
-                />
+                >
+                  {key.includes('password') ? <IonInputPasswordToggle slot="end" color="medium" /> : null}
+                </IonInput>
               </IonItem>
             ))}
             <IonButton expand="block" disabled={busy} onClick={() => void submit()}>

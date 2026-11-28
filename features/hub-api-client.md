@@ -34,6 +34,7 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 - `request<T>(path, options)` → `T`; `requestPage<T>(path, options)` → `{items, pagination}`.
 - `options`: `method` (GET default), `body` (object, JSON-encoded), `auth` (default true).
 - `ApiError(status, code, message, errors)`; `firstError(error)` prefers the first field error.
+- `forbidden` errors show an access-changed message; other errors keep the server message.
 - On 401 with `auth !== false`: remove token, dispatch `cafebara:unauthorized`, then throw.
 
 ## Example use
@@ -52,6 +53,7 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 
 ## Changelog
 
-- 2026-11-28 (fix, local): seeded product images were broken in the browser -> `/product/image?id=1` resolved against the Ionic dev server -> added assetUrl to resolve relative image paths against the API origin. Test: assetUrl
+- 2026-11-28 (fix, local): 403 toast was generic and Product lacked rating/stock -> wrapper kept raw text and type had no fields -> added friendly 403 text and card fields. Test: firstError
+- 2026-11-28 (fix, local): product images were blank -> relative paths hit the SPA origin -> assetUrl resolves them against the API. Test: assetUrl
 - 2026-11-28 (feat, local): catalog had no highlights call -> added public getHighlights to catalogService. Test: getHighlights
 - 2026-11-28 (docs, initial): recorded envelope, 401 event and base URL resolution. Test: request

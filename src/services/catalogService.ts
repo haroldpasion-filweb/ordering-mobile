@@ -1,10 +1,30 @@
 import { request, requestPage } from './api';
 import type { Page } from './api';
-import type { PaginationMeta, Product, ProductHighlights } from './types';
+import type { Category, PaginationMeta, Product, ProductHighlights } from './types';
 
-export async function listProducts(page = 0): Promise<{ products: Product[]; pagination?: PaginationMeta }> {
-  const result: Page<Product[]> = await requestPage<Product[]>(`/products?page=${page}`, { auth: false });
+export interface ProductQuery {
+  q?: string;
+  categoryId?: number | string | null;
+  page?: number;
+}
+
+export async function listProducts(
+  query: ProductQuery = {},
+): Promise<{ products: Product[]; pagination?: PaginationMeta }> {
+  const params = new URLSearchParams();
+  params.set('page', String(query.page ?? 0));
+  if (query.q?.trim()) {
+    params.set('q', query.q.trim());
+  }
+  if (query.categoryId) {
+    params.set('category_id', String(query.categoryId));
+  }
+  const result: Page<Product[]> = await requestPage<Product[]>(`/products?${params.toString()}`, { auth: false });
   return { products: result.items, pagination: result.pagination };
+}
+
+export function listCategories(): Promise<Category[]> {
+  return request<Category[]>('/categories', { auth: false });
 }
 
 export function getHighlights(): Promise<ProductHighlights> {

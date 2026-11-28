@@ -5,6 +5,24 @@
   box-shadow: 0 4px 20px rgba(48, 18, 6, 0.08);
 }
 
+.ion-palette-dark .cafebara-toolbar {
+  --background: #2a170f;
+  --color: #f8eee4;
+}
+
+.cafebara-quick-nav ion-item {
+  --background: transparent;
+  --border-color: var(--cafebara-border);
+  --padding-start: 8px;
+  --inner-padding-end: 8px;
+  border-radius: 10px;
+}
+
+ion-popover::part(content) {
+  --background: var(--cafebara-surface);
+  --color: var(--ion-text-color);
+}
+
 .cafebara-brand-logo {
   display: block;
   width: 30px;
@@ -28,6 +46,11 @@
 .cafebara-brand-caption {
   color: var(--cafebara-muted);
   font-size: 10px;
+}
+
+.cafebara-toolbar-title {
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .cafebara-intro,
@@ -140,6 +163,21 @@
   border-radius: 14px;
 }
 
+.cafebara-product-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cafebara-product-badges ion-badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .cafebara-product-row,
 .cafebara-order-row {
   display: flex;
@@ -180,6 +218,20 @@
   font-weight: 600;
 }
 
+.cafebara-add-quantity {
+  max-width: 140px;
+  margin: 12px 0;
+}
+
+.cafebara-add-quantity ion-input {
+  --background: var(--cafebara-surface);
+  --border-color: var(--cafebara-border);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border: 1px solid var(--cafebara-border);
+  border-radius: 10px;
+}
+
 .cafebara-total {
   display: flex;
   justify-content: flex-end;
@@ -214,11 +266,71 @@
   justify-content: center;
 }
 
-ion-tab-bar {
-  --background: var(--cafebara-cream);
-  --border: 1px solid var(--cafebara-border);
-  --color: var(--cafebara-muted);
-  --color-selected: var(--ion-color-primary);
+.cafebara-menu {
+  --width: min(82vw, 300px);
+  --max-width: 320px;
+}
+
+.cafebara-menu-content {
+  --background: var(--cafebara-surface);
+  --color: var(--ion-text-color);
+}
+
+.cafebara-menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cafebara-border);
+}
+
+.cafebara-menu-brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.cafebara-menu-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.cafebara-menu-brand strong {
+  color: var(--ion-color-primary);
+  font-size: 17px;
+}
+
+.cafebara-menu-brand small,
+.cafebara-menu-footnote {
+  color: var(--cafebara-muted);
+  font-size: 11px;
+}
+
+.cafebara-menu-list {
+  --background: transparent;
+  background: transparent;
+}
+
+.cafebara-menu-list ion-item {
+  --background: transparent;
+  --border-color: var(--cafebara-border);
+  --color: var(--ion-text-color);
+  --padding-start: 10px;
+  --inner-padding-end: 10px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+}
+
+.cafebara-menu-list ion-item.is-active {
+  --background: rgba(var(--ion-color-primary-rgb), 0.12);
+  --color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+.cafebara-menu-footnote {
+  margin: 18px 10px 0;
 }
 
 .cafebara-product-card h3,
@@ -413,6 +525,7 @@ ion-tab-bar {
 }
 
 .cafebara-quick-links,
+.cafebara-settings-list,
 .cafebara-ledger,
 .cafebara-notification-list,
 .cafebara-favorite-list,
@@ -422,6 +535,7 @@ ion-tab-bar {
 }
 
 .cafebara-quick-links ion-item,
+.cafebara-settings-list ion-item,
 .cafebara-ledger ion-item,
 .cafebara-notification-list ion-item,
 .cafebara-favorite-list ion-item,
@@ -498,10 +612,42 @@ ion-tab-bar {
   border-radius: 12px;
 }
 
+.cafebara-product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.cafebara-product-meta ion-icon {
+  vertical-align: -2px;
+}
+
 .cafebara-product-actions {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.cafebara-menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cafebara-menu-filters ion-input,
+.cafebara-menu-filters ion-select {
+  flex: 1 1 180px;
+  min-width: 140px;
+  --background: var(--cafebara-surface);
+  --border-color: var(--cafebara-border);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border: 1px solid var(--cafebara-border);
+  border-radius: 10px;
 }
 
 .cafebara-highlight-section {

@@ -3,6 +3,7 @@ import {
   IonContent,
   IonImg,
   IonInput,
+  IonInputPasswordToggle,
   IonItem,
   IonLabel,
   IonPage,
@@ -74,7 +75,9 @@ export default function Login(): React.JSX.Element {
                 value={password}
                 autocomplete="current-password"
                 onIonInput={(event) => setPassword(event.detail.value ?? '')}
-              />
+              >
+                <IonInputPasswordToggle slot="end" color="medium" />
+              </IonInput>
             </IonItem>
             <IonButton expand="block" disabled={busy} onClick={() => void submit()}>
               {busy ? 'Signing in…' : 'Sign in'}

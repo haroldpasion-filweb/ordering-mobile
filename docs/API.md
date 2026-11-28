@@ -35,8 +35,13 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 | POST | `/register` | public | `authService.register` |
 | POST | `/login` | public | `authService.login` |
 | GET | `/profile` | bearer | `authService.profile` |
+| PATCH | `/profile` | bearer | `authService.updateProfile` |
+| POST | `/profile/change-password` | bearer | `authService.changePassword` |
+| POST | `/profile/deactivate` | bearer | `authService.deactivateAccount` |
 | POST | `/logout` | bearer | `authService.logout` |
-| GET | `/products?page={n}` | public | `catalogService.listProducts` |
+| GET | `/products?page={n}&q={text}&category_id={id}` | public | `catalogService.listProducts` |
+| GET | `/products/highlights` | public | `catalogService.getHighlights` |
+| GET | `/categories` | public | `catalogService.listCategories` |
 | GET | `/products/{id}` | public | `catalogService.getProduct` |
 | GET | `/cart` | bearer | `cartService.getCart` |
 | POST | `/cart/items` | bearer | `cartService.addToCart` |
@@ -53,11 +58,19 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 - Register: `{username, email, fullName, password, passwordConfirm}` → same token payload as login.
 - Login: `{username, password}` → `{token, token_type, expires_in, expires_at}`; `expires_in` is seconds (86400).
 - Logout: → `{revoked:true}`; the server revokes the presented token.
+- Profile update: `{fullName, username, email}` → updated `UserProfile`; field rules come from the website.
+- Password change: `{currentPassword, newPassword, confirmPassword}` → `{changed:true}`; revokes all tokens.
+- Deactivate: `{currentPassword}` → `{deactivated:true}`; disables the account and revokes all tokens.
 - Order create: `{items:[{product_id, quantity}]}` → full `Order` with items and server-computed total.
 - Cart add/update: `{product_id, quantity}` / `{quantity}` → `{lines, total, count}`.
 
+`q` matches name or description, `category_id` filters one active category, and `page` is zero-based.
+Products carry `rating` (`{average, count}` or `null`) plus `stock_status` / `stock_label` from the
+website's stock policy. Highlights load separately and are never filtered by menu search.
+
 Types mirroring these shapes live in `src/services/types.ts`: `UserProfile`, `AuthTokens`,
-`RegisterPayload`, `Product`, `CartSummary`, `Order`, `OrderItem`, `PaginationMeta`, `OrderStatus`.
+`RegisterPayload`, `ProfileUpdatePayload`, `PasswordChangePayload`, `Product`, `Category`, `CartSummary`,
+`Order`, `OrderItem`, `PaginationMeta`, `OrderStatus`.
 
 ## Order status values
 
@@ -68,7 +81,8 @@ admin status change in the web app appears without a manual reload.
 ## Smoke check
 
 ```bash
-curl -sS http://localhost:8080/api/products?page=0
+curl -sS 'http://localhost:8080/api/products?page=0&q=latte'
+curl -sS http://localhost:8080/api/products/highlights
 curl -sS -X POST http://localhost:8080/api/login \
   -H 'Content-Type: application/json' \
   -d '{"username":"demo","password":"secret"}'

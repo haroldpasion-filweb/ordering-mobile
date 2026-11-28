@@ -5,10 +5,15 @@ export function getCart(): Promise<CartSummary> {
   return request<CartSummary>('/cart');
 }
 
+export function normalizeQuantity(value: string | number): number {
+  const quantity = Number(value);
+  return Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+}
+
 export function addToCart(productId: number, quantity = 1): Promise<CartSummary> {
   return request<CartSummary>('/cart/items', {
     method: 'POST',
-    body: { product_id: productId, quantity },
+    body: { product_id: productId, quantity: normalizeQuantity(quantity) },
   });
 }
 

@@ -10,12 +10,14 @@ entry:
   - screen /cart
 files:
   - src/pages/Cart.tsx
+  - src/services/cartService.ts
 tests:
   - src/App.test.tsx
+  - src/services/cartService.test.ts
 data: []
 config: []
 connections:
-  - catalog-browse: Add buttons on menu and detail seed the cart
+  - catalog-browse: menu Add seeds one unit; detail Add sends the selected integer quantity
   - checkout: Checkout button navigates to /checkout
 hubs:
   - hub-api-client: every cart call carries the bearer token and unwraps CartSummary
@@ -44,7 +46,7 @@ npm run test:unit -- src/App.test.tsx
 | Entry | Handler | Kind / access | Note |
 |---|---|---|---|
 | `/cart` | `Cart` | screen, bearer | Protected by `RequireAuth` |
-| `-> hub-app-routing` | `IonTabButton tab="cart"` | inherited | Tab entry points at `/cart` |
+| `-> hub-app-routing` | `IonMenu` Cart link | inherited | Drawer entry points at `/cart` |
 
 ## Chain
 
@@ -70,12 +72,14 @@ npm run test:unit -- src/App.test.tsx
 - `busy` disables all quantity buttons at once, not just the touched line.
 - Prices are strings; subtotals come from the server and are formatted with `Number(...).toFixed(2)`.
 - Cart is per token owner, so switching accounts requires a reload to avoid showing the old cart.
+- `addToCart` normalizes invalid detail quantities to 1 before POSTing `product_id` and `quantity`.
 
 ## Tests
 
-`npm run test:unit -- src/App.test.tsx` proves the shell renders. No dedicated test for quantity
-branches or removal; add `src/pages/Cart.test.tsx`.
+`src/services/cartService.test.ts` covers add quantity payloads and normalization; `App.test.tsx`
+proves the shell renders. No dedicated test for screen quantity branches or removal yet.
 
 ## Changelog
 
+- 2026-11-28 (feat, local): detail Add always sent one unit -> quantity input had no service path -> added integer normalization and the selected quantity payload. Test: normalizeQuantity
 - 2026-11-28 (docs, initial): mapped server-owned cart mutations and empty-state path. Test: Cart.change

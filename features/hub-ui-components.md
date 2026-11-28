@@ -31,9 +31,9 @@ status-specific screens deviate.
 
 ## Contract
 
-- `AppHeader({title, actions?})` → cream toolbar with logo/brand lockup, page title and optional end-slot buttons.
+- `AppHeader({title, actions?})` → cream toolbar with logo/brand lockup, drawer button, theme toggle, optional actions and a three-dot quick-nav popover on protected screens.
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
-- `ProductCard({product, onOpen, onAdd, busy?, favorite?, onToggleFavorite?})`: card click opens detail; Add stops propagation; heart is optional.
+- `ProductCard({product, onOpen, onAdd, busy?, favorite?, onToggleFavorite?})`: card opens detail; Add stops propagation; heart optional; card shows special/featured badges, rating and stock_label.
 - `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic badge color.
 - All exports declare `: React.JSX.Element` (eslint `explicit-module-boundary-types`).
 
@@ -49,11 +49,14 @@ status-specific screens deviate.
 - Add-to-cart and the favorite heart both use `event.stopPropagation()` so the card's open handler does not fire.
 - Pass `favorite` only on authenticated screens; the heart is hidden when the prop is undefined.
 - Header logo uses `/Cafebara_logo-320.png` with empty alt; it is decorative, the title carries the page.
-- API product images go through `assetUrl`; bundled assets keep their leading `/` as-is.
+- API product images go through `assetUrl`; cards render `rating` and `stock_label` from the same product payload.
 - Keep the `cafebara-*` CSS class prefix; styles live in `src/theme/app.css`.
+- The password eye is Ionic's `IonInputPasswordToggle`; it must be slotted inside an `IonInput` of type `password`.
 
 ## Changelog
 
+- 2026-11-28 (feat, local): special items were hard to spot and navigation was tucked into Account -> added product badges, drawer/theme buttons and header quick links. Test: AppHeader
+- 2026-11-28 (feat, local): menu cards lacked web-style rating and stock -> Product type had no card fields -> ProductCard renders rating and stock_label meta. Test: ProductCard
 - 2026-11-28 (fix, local): product photos were blank in the browser -> relative API paths hit the SPA origin -> ProductCard renders assetUrl(product.image_url). Test: assetUrl
 - 2026-11-28 (feat, local): menu cards had no favorite control -> added optional heart props to ProductCard. Test: ProductCard
 - 2026-11-28 (refactor, local): header used a generic café icon -> replaced with Cafébara logo and brand lockup. Test: AppHeader

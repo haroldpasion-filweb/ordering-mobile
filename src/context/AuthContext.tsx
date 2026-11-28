@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import * as authService from '../services/authService';
 import { getToken, removeToken, setToken } from '../services/tokenStorage';
-import type { AuthTokens, RegisterPayload, UserProfile } from '../services/types';
+import type { AuthTokens, ProfileUpdatePayload, RegisterPayload, UserProfile } from '../services/types';
 
 interface AuthContextValue {
   user: UserProfile | null;
@@ -10,6 +10,8 @@ interface AuthContextValue {
   signIn: (username: string, password: string) => Promise<AuthTokens>;
   signUp: (payload: RegisterPayload) => Promise<AuthTokens>;
   signOut: () => Promise<void>;
+  updateProfile: (payload: ProfileUpdatePayload) => Promise<UserProfile>;
+  clearSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -58,16 +60,29 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     return tokens;
   }, []);
 
+  const clearSession = useCallback(async () => {
+    await removeToken();
+    setUser(null);
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await authService.logout();
     } finally {
-      await removeToken();
-      setUser(null);
+      await clearSession();
     }
+  }, [clearSession]);
+
+  const updateProfile = useCallback(async (payload: ProfileUpdatePayload) => {
+    const updated = await authService.updateProfile(payload);
+    setUser(updated);
+    return updated;
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signUp, signOut }), [user, ready, signIn, signUp, signOut]);
+  const value = useMemo(
+    () => ({ user, ready, signIn, signUp, signOut, updateProfile, clearSession }),
+    [user, ready, signIn, signUp, signOut, updateProfile, clearSession],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

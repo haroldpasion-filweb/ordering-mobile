@@ -4,7 +4,7 @@ title: Customer dashboard
 kind: feature
 domain: account
 status: active
-summary: Account screen shows spend, favorites and loyalty KPIs with quick links to customer services.
+summary: Account screen shows spend, favorites and loyalty KPIs; the drawer owns service navigation.
 aliases: []
 entry:
   - screen /account
@@ -16,13 +16,13 @@ tests:
 data: [customer-summary]
 config: []
 connections:
+  - auth-session: logout clears the bearer session; settings are reachable from the drawer.
   - loyalty-rewards: reads the same loyalty summary for the tier KPI and progress bar.
-  - favorites-manage: links to the saved-products screen.
-  - notifications-inbox: links to the inbox and shows its unread count.
+  - favorites-manage: favorite_count and favorite_product KPIs come from saved products.
 hubs:
   - hub-api-client: summary comes from GET /api/customer/summary through request.
   - hub-ui-components: KPI grid uses StateViews for loading and error states.
-  - hub-app-routing: /account is a protected tab route.
+  - hub-app-routing: /account is a protected drawer route.
 updated: 2026-11-28
 ---
 
@@ -30,8 +30,8 @@ updated: 2026-11-28
 
 ## Summary
 
-The Account tab is the customer home. It combines the backend summary KPIs (orders, completed spend,
-favorites) with the loyalty summary, then links to Rewards, Favorites and Notifications. Logout stays here.
+The Account screen is the customer home. It combines the backend summary KPIs (orders, completed spend,
+favorites) with the loyalty summary. Service links moved to the drawer and header popover; logout stays here.
 
 ## Example use
 
@@ -43,7 +43,7 @@ http://localhost:8100/account
 
 | Entry | Handler (Symbol) | Kind / access | Note |
 |---|---|---|---|
-| screen /account | `Account` | bearer | Protected tab; loads summary and loyalty on enter. |
+| screen /account | `Account` | bearer | Protected drawer screen; loads summary and loyalty on enter. |
 | -> hub-app-routing | `RequireAuth` | event | Gate and tab registration are inherited. |
 
 ## Chain
@@ -61,7 +61,7 @@ http://localhost:8100/account
 3. `getCustomerSummary()` fetches order count, completed spend and favorite figures.
 4. `getLoyalty()` fetches points, tier and lifetime totals.
 5. The screen renders KPI cards and a tier progress bar using the web thresholds.
-6. Quick links navigate to `/rewards`, `/favorites`, `/notifications` and `/orders`.
+6. Navigation to rewards, favorites, notifications, orders and settings comes from the drawer or header popover.
 7. Log out calls `signOut()` from `AuthContext` and navigates to `/login`.
 
 ## Gotchas
@@ -76,4 +76,6 @@ http://localhost:8100/account
 
 ## Changelog
 
+- 2026-11-28 (refactor, local): quick links duplicated the new drawer and header navigation -> removed the in-screen service list and its unread fetch. Test: Account
+- 2026-11-28 (feat, local): account had no settings entry point -> added the quick link to profile, password and deactivation. Test: Account
 - 2026-11-28 (feat, local): mobile had no customer statistics -> added summary KPIs and service links. Test: getCustomerSummary

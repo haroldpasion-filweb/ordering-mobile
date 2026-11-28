@@ -4,26 +4,30 @@ title: Authentication session
 kind: feature
 domain: auth
 status: draft
-summary: Login, registration and logout persist a bearer token and gate the protected screens.
+summary: Login, registration, password visibility, account settings and logout manage the bearer session.
 aliases: []
 entry:
   - screen /login
   - screen /register
+  - screen /account/settings
   - event cafebara:unauthorized
 files:
   - src/pages/Login.tsx
   - src/pages/Register.tsx
   - src/pages/Account.tsx
+  - src/pages/AccountSettings.tsx
   - src/context/AuthContext.tsx
+  - src/services/authService.ts
 tests:
   - src/App.test.tsx
+  - src/services/authService.test.ts
 data: [cafebara.auth.token]
 config: []
 connections: []
 hubs:
   - hub-api-client: token header, 401 cleanup and error text all come from request()
   - hub-app-routing: RequireAuth wraps ProtectedTabs and redirects to /login
-  - hub-ui-components: all three screens use AppHeader and StateViews
+  - hub-ui-components: auth screens use AppHeader and StateViews; settings uses Ionic list inputs
 updated: 2026-11-28
 ---
 
@@ -32,8 +36,8 @@ updated: 2026-11-28
 ## Summary
 
 Customers sign in or create an account and receive a bearer token. Token survives reloads via native
-preferences; protected screens redirect to `/login` when the session is gone. Account screen shows the
-profile and performs logout.
+preferences; protected screens redirect to `/login` when the session is gone. Settings screen edits the
+profile, changes the password and deactivates the account.
 
 ## Example use
 
@@ -42,7 +46,8 @@ profile and performs logout.
 npm run test:unit -- src/App.test.tsx
 ```
 
-Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`, `POST /api/logout`.
+Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`, `PATCH /api/profile`,
+`POST /api/profile/change-password`, `POST /api/profile/deactivate`, `POST /api/logout`.
 
 ## Entry points
 
@@ -50,14 +55,15 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 |---|---|---|---|
 | `/login` | `Login` | screen, public | Redirects to `/products` when `user` already set |
 | `/register` | `Register` | screen, public | Same redirect; posts `RegisterPayload` |
+| `/account/settings` | `AccountSettings` | screen, bearer | Profile, password and deactivation forms |
 | `cafebara:unauthorized` | `AuthProvider` listener | event | Fired by `request()` on 401; clears `user` |
 | `-> hub-app-routing` | `RequireAuth` | inherited | Gate for every other screen |
 
 ## Chain
 
 - Entry: `Login`, `Register`, `Account` in `src/pages/`.
-- Logic: `useAuth` → `signIn`, `signUp`, `signOut` in `AuthContext`; `authService` functions; `tokenStorage`.
-- Data: `cafebara.auth.token` in Capacitor Preferences; `UserProfile` from `GET /profile`.
+- Logic: `useAuth` → `signIn`, `signUp`, `signOut`, `updateProfile`, `clearSession`; `authService`; `tokenStorage`.
+- Data: `cafebara.auth.token` in Capacitor Preferences; `UserProfile` from `GET`/`PATCH /profile`.
 - Presentation: `AppHeader`, `cafebara-auth-brand` logo panel, `IonItem`/`IonInput` fields, `useIonToast` for errors.
 - Config: `VITE_API_BASE_URL` via `hub-api-client`.
 
@@ -71,6 +77,9 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 6. `Register.submit` sends camelCase fields via `useAuth.signUp`; same token path.
 7. `Account.logout` calls `useAuth.signOut` → `authService.logout`, then removes token and user.
 8. `request()` removes the token and emits `cafebara:unauthorized` on any 401; listener clears user.
+9. `AccountSettings.saveProfile` calls `updateProfile`, then replaces `user` with the saved profile.
+10. `savePassword` calls `authService.changePassword`, then `clearSession` and redirects to `/login`.
+11. `confirmDeactivate` confirms with `IonAlert`, calls `deactivateAccount`, clears local state and redirects.
 
 ## Gotchas
 
@@ -79,14 +88,17 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 - `RegisterPayload` uses camelCase field names; backend form rules expect exactly those names.
 - `ready` gates `RequireAuth`; rendering protected screens before it causes a login flicker.
 - The unauthorized event listener is removed on unmount; it is registered inside `AuthProvider`.
-- The auth logo uses `/Cafebara_logo-320.png`; it is decorative branding, not a click target.
+- Password change and deactivation revoke every backend token; the screen clears local state immediately.
+- `IonInputPasswordToggle` handles show/hide inside `IonInput`; no password state is duplicated in React.
 
 ## Tests
 
-`npm run test:unit -- src/App.test.tsx` only proves the shell renders. No dedicated test covers token
-persistence, 401 cleanup or the register payload yet — add `src/context/AuthContext.test.tsx`.
+`src/services/authService.test.ts` checks the profile, password and deactivation paths and payloads.
+`App.test.tsx` only proves the shell renders; token persistence and 401 cleanup still lack a test.
 
 ## Changelog
 
+- 2026-11-28 (feat, local): passwords were masked with no reveal control -> slotted Ionic password toggles into login, register and settings fields. Test: Login
+- 2026-11-28 (feat, local): account had no self-service screens -> added profile, password and deactivation forms plus session cleanup. Test: authService.test.ts
 - 2026-11-28 (refactor, local): auth forms lacked the web brand identity -> added logo panel and separated form card. Test: Login
 - 2026-11-28 (docs, initial): captured auth flow and 401 event contract. Test: AuthProvider

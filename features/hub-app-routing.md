@@ -1,11 +1,11 @@
 ---
 slug: hub-app-routing
-title: App routing and tab shell
+title: App routing and drawer shell
 kind: hub
 domain: shared
 area: shared
 status: active
-summary: Route table, auth gate and bottom tabs live in one file; every screen path is declared there.
+summary: Route table, auth gate and side drawer live in one file; every screen path is declared there.
 aliases: []
 implicit: [all features]
 exposed_as: default App component and route paths in src/App.tsx
@@ -23,7 +23,7 @@ updated: 2026-11-28
 
 ## Summary
 
-`App.tsx` owns the router, the four tabs, the protected route group and the startup loading state.
+`App.tsx` owns the router, the side drawer, the protected route group and the startup loading state.
 `main.tsx` mounts it under `React.StrictMode`. Adding a screen without declaring a path here makes it
 unreachable.
 
@@ -31,14 +31,15 @@ unreachable.
 
 - Public: `/login`, `/register`.
 - Protected: `/products`, `/products/:id`, `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/account`,
-  `/rewards`, `/favorites`, `/notifications`.
-- `/` redirects to `/products`; `/*` renders `ProtectedTabs` inside `RequireAuth`.
+  `/account/settings`, `/rewards`, `/favorites`, `/notifications`.
+- `/` redirects to `/products`; `/*` renders `ProtectedShell` inside `RequireAuth`.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
-- Tabs: Menu (`/products`), Cart, Orders, Account; icons are ionicons named exports.
+- `IonMenu menuId="main"` pairs with `IonRouterOutlet id="main-content"`; `IonMenuToggle` closes the drawer on navigation.
+- Drawer links: Menu, Cart, Orders, Rewards, Favorites, Notifications, Account settings and Account.
 
 ## Example use
 
-`ProtectedTabs` — see `src/App.tsx`.
+`ProtectedShell` — see `src/App.tsx`.
 
 ## Gotchas
 
@@ -47,8 +48,11 @@ unreachable.
 - `AuthProvider` must stay above `AppRoutes` or `useAuth` throws.
 - `AuthProvider.ready` prevents a login-screen flicker on reload.
 - `React.StrictMode` double-invokes effects in dev; loaders must tolerate two calls.
+- `IonMenuButton` auto-hides when no matching `menuId` exists, so public screens need no separate header variant.
 
 ## Changelog
 
+- 2026-11-28 (feat, local): navigation was crowded into the profile and tabs -> replaced the tab bar with a drawer plus header shortcuts. Test: App
+- 2026-11-28 (feat, local): account settings had no route -> registered /account/settings inside ProtectedTabs. Test: App
 - 2026-11-28 (feat, local): customer screens had no routes -> added rewards, favorites and notifications. Test: App
 - 2026-11-28 (docs, initial): fixed route table, auth gate and React Router wrapper contract. Test: App

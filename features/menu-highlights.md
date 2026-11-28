@@ -4,7 +4,7 @@ title: Menu highlights
 kind: feature
 domain: catalog
 status: active
-summary: Menu shows today's specials, featured items and ranked best sellers above the full list.
+summary: Menu shows today's specials, featured items and ranked best sellers below the full list.
 aliases: []
 entry:
   - screen /products
@@ -17,7 +17,7 @@ tests:
 data: [highlights]
 config: []
 connections:
-  - catalog-browse: highlights sit above the paginated product list on the same screen.
+  - catalog-browse: highlights sit below the paginated product list on the same screen.
   - hub-best-sellers: backend ranks completed-order sales with ProductReportService::bestSellers.
 hubs:
   - hub-api-client: getHighlights uses request with auth disabled and unwraps the envelope.
@@ -30,7 +30,7 @@ updated: 2026-11-28
 
 ## Summary
 
-The Menu screen opens with three compact sections sourced from one public endpoint: Today's specials,
+The Menu screen ends with three compact sections sourced from one public endpoint: Today's specials,
 Featured drinks & bites and Best sellers. Each highlighted product can be opened or added to the cart
 using the same handlers as the full menu.
 
@@ -44,7 +44,7 @@ http://localhost:8100/products
 
 | Entry | Handler (Symbol) | Kind / access | Note |
 |---|---|---|---|
-| screen /products | `Products` highlight sections | public endpoint | Rendered above the paginated menu list. |
+| screen /products | `Products` highlight sections | public endpoint | Rendered below the paginated menu list when no filter is active. |
 
 ## Chain
 
@@ -57,10 +57,11 @@ http://localhost:8100/products
 ## Flow
 
 1. `Products.load()` fetches highlights, the first menu page and favorites in parallel.
-2. Specials and featured products render as horizontal strips using `ProductCard`.
-3. Best sellers render with `#1..#5` rank chips and units sold from the API.
-4. Pull-to-refresh reloads all three requests through the same loader.
-5. Add and heart actions reuse the menu screen's existing handlers.
+2. Search results render first; highlights are hidden while a query or category filter is active.
+3. Specials and featured products render as horizontal strips using `ProductCard`.
+4. Best sellers render with `#1..#5` rank chips and units sold from the API.
+5. Pull-to-refresh reloads all three requests through the same loader.
+6. Add and heart actions reuse the menu screen's existing handlers.
 
 ## Gotchas
 
@@ -68,11 +69,14 @@ http://localhost:8100/products
 - Specials and featured lists are server-filtered and capped at eight, so they are not derived from the
   first menu page.
 - Best sellers count only completed orders for active products; the list can be empty.
+- Highlights are unfiltered by design, so they stay hidden during search to avoid mixing result sets.
 
 ## Tests
 
-`src/services/catalogService.test.ts` asserts the highlights path and public access.
+`src/services/catalogService.test.ts` asserts the highlights path, public access and catalog query parameters.
 
 ## Changelog
 
-- 2026-11-28 (feat, local): web menu showed specials, featured drinks and best sellers -> mobile showed only a flat list -> added one public highlights endpoint and three menu sections. Test: getHighlights
+- 2026-11-28 (fix, local): search results appeared below unrelated highlights -> fixed strip-first render order -> results lead and highlights only render unfiltered. Test: Products
+- 2026-11-28 (feat, local): menu gained filters and paging -> shared loader and card markup changed -> highlights stay server-filtered above the filtered list. Test: Products.load
+- 2026-11-28 (feat, local): menu showed a flat list -> no public flags or sales endpoint -> added highlights endpoint and three sections. Test: getHighlights

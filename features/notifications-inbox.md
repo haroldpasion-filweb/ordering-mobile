@@ -4,7 +4,7 @@ title: Notifications inbox
 kind: feature
 domain: account
 status: active
-summary: Inbox lists customer notifications with unread count, mark-read and delete actions.
+summary: Inbox lists notifications with unread count, mark-read, delete and deep links to mobile screens.
 aliases: []
 entry:
   - screen /notifications
@@ -16,7 +16,8 @@ tests:
 data: [notifications]
 config: []
 connections:
-  - customer-dashboard: dashboard links to the inbox and shows the unread count.
+  - customer-dashboard: drawer links to the inbox; the inbox owns its own unread count.
+  - catalog-browse: product notifications map to `/products/{id}` on mobile.
 hubs:
   - hub-api-client: inbox calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
@@ -56,19 +57,23 @@ http://localhost:8100/notifications
 1. `Notifications` calls `load()` on enter to fetch the list and unread count.
 2. `IonRefresher` calls the same loader and completes the refresh.
 3. Tapping an unread row calls `markRead(id)` and updates that row.
-4. The delete button calls `removeNotification(id)` then reloads.
-5. Errors surface as a danger toast through `firstError`.
+4. `notificationTarget` maps the backend route to a mobile path, then `useNavigate` opens it.
+5. The delete button calls `removeNotification(id)` then reloads.
+6. Errors surface as a danger toast through `firstError`.
 
 ## Gotchas
 
 - The API's `targetUrl` is a web route; mobile navigation uses `target_route` and never `window.location`.
+- `/product/view` maps to `/products/{target_id}`; order, reward and favorite routes have their own mobile targets.
+- `POST /notifications/{id}/read` needs a verb-agnostic URL rule so browser `OPTIONS` preflight reaches the CORS filter.
 - `read_at` is a Unix timestamp or null; rows with a value are already read.
 - Delete is visible on every row; the backend still enforces ownership.
 
 ## Tests
 
-`src/services/notificationService.test.ts` asserts list, read and delete calls.
+`src/services/notificationService.test.ts` asserts list, read, delete calls and mobile target mapping.
 
 ## Changelog
 
+- 2026-11-28 (fix, local): notification taps hit a network error -> OPTIONS read route had no URL rule and product target was unmapped -> added generic route and mapping. Test: notificationTarget
 - 2026-11-28 (feat, local): mobile had no notification surface -> added owner-scoped inbox. Test: listNotifications
