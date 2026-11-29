@@ -14,7 +14,6 @@ import {
   IonText,
   IonTextarea,
   useIonToast,
-  useIonViewWillEnter,
 } from '@ionic/react';
 import { addOutline, cartOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
 import { useCallback, useEffect, useState } from 'react';
@@ -85,16 +84,8 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
   }, [id, isGuest]);
 
   useEffect(() => {
-    if (isGuest) {
-      void Promise.resolve().then(() => load());
-    }
-  }, [isGuest, load]);
-
-  useIonViewWillEnter(() => {
-    if (!isGuest) {
-      void load();
-    }
-  });
+    void Promise.resolve().then(() => void load());
+  }, [load]);
 
   async function add() {
     if (!product) {
@@ -167,7 +158,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
 
   return (
     <IonPage>
-      <AppHeader title="Product details" publicRoute={isGuest} />
+      <AppHeader title="Product details" publicRoute={isGuest} backHref="/products" />
       <IonContent className="ion-padding">
         {loading ? (
           <LoadingState label="Loading product…" />
@@ -188,13 +179,13 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                   <IonBadge color="medium">{product.category_name ?? 'Cafébara menu'}</IonBadge>
                   {product.is_featured ? (
                     <IonBadge color="primary">
-                      <IonIcon aria-hidden="true" icon={star} slot="start" />
+                      <IonIcon aria-hidden="true" icon={star} />
                       Featured
                     </IonBadge>
                   ) : null}
                   {product.is_special ? (
                     <IonBadge color="warning">
-                      <IonIcon aria-hidden="true" icon={flash} slot="start" />
+                      <IonIcon aria-hidden="true" icon={flash} />
                       Today&apos;s special
                     </IonBadge>
                   ) : null}

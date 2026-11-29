@@ -12,7 +12,6 @@ import {
   IonSelectOption,
   IonText,
   useIonToast,
-  useIonViewWillEnter,
 } from '@ionic/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -80,22 +79,12 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   );
 
   useEffect(() => {
-    if (publicView) {
-      void Promise.resolve().then(() => load());
-    }
-  }, [publicView, load]);
-
-  useIonViewWillEnter(() => {
-    if (!publicView) {
-      void load();
-    }
-  });
+    void Promise.resolve().then(() => void load());
+  }, [load]);
 
   function applyFilters() {
-    const q = searchText.trim();
-    setActiveQuery(q);
+    setActiveQuery(searchText.trim());
     setActiveCategory(categoryId);
-    void load(q, categoryId);
   }
 
   function clearFilters() {
@@ -103,7 +92,6 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     setCategoryId('');
     setActiveQuery('');
     setActiveCategory('');
-    void load('', '');
   }
 
   async function loadMore() {

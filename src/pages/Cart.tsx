@@ -57,7 +57,7 @@ export default function Cart(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Cart" />
+      <AppHeader title="Cart" backHref="/products" />
       <IonContent className="ion-padding">
         {loading ? (
           <LoadingState label="Loading cart…" />

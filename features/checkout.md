@@ -20,7 +20,7 @@ connections:
 hubs:
   - hub-api-client: placeOrder and clearCart use the bearer envelope
   - hub-ui-components: StateViews and CheckoutLines render the review
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Checkout
@@ -79,4 +79,5 @@ sequence; add `src/pages/Checkout.test.tsx`.
 
 ## Changelog
 
+- 2026-11-29 (feat, local): checkout had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /cart. Test: AppHeader
 - 2026-11-28 (docs, initial): mapped explicit-items checkout and best-effort cart clear. Test: Checkout.submit

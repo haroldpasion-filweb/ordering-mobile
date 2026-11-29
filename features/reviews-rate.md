@@ -71,9 +71,12 @@ http://localhost:8100/products/33
 ## Tests
 
 `src/services/reviewService.test.ts` asserts the query string, auth flag and create payload;
-`ProductDetail.test.tsx` proves guests see reviews without the form.
+`ProductDetail.test.tsx` proves guests see reviews without the form and that signed-in detail loads
+without a view-enter event.
 
 ## Changelog
 
+- 2026-11-29 (fix, local): reviews never appeared after returning to a product -> detail remounted without a view-enter event -> review reads load in useEffect with the product. Test: ProductDetail
+- 2026-11-29 (refactor, local): guest detail header had no return path -> shared header had no back prop -> ProductDetail passes /products. Test: ProductDetail
 - 2026-11-29 (feat, local): guests could not read web-visible reviews -> endpoint required a bearer token -> public reads hide the form and expose customer/order labels. Test: ProductDetail
 - 2026-11-28 (feat, local): mobile had no ratings or review flow -> added summary, list and form. Test: getReviews

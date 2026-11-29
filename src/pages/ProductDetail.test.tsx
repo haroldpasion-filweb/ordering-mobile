@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import { getProduct } from '../services/catalogService';
+import { listFavorites } from '../services/favoriteService';
 import { getReviews } from '../services/reviewService';
 
 import ProductDetail from './ProductDetail';
@@ -10,6 +11,7 @@ import ProductDetail from './ProductDetail';
 const state = vi.hoisted(() => ({
   navigate: vi.fn(),
   presentToast: vi.fn(),
+  user: null as { id: number } | null,
 }));
 
 vi.mock('@ionic/react', async (importOriginal) => {
@@ -27,7 +29,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
 });
 
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ user: null }),
+  useAuth: () => ({ user: state.user }),
 }));
 
 vi.mock('../services/catalogService', () => ({
@@ -91,6 +93,7 @@ vi.mock('../services/themeService', () => ({
 beforeEach(() => {
   state.navigate.mockReset();
   state.presentToast.mockReset();
+  state.user = null;
   vi.mocked(getProduct).mockClear();
   vi.mocked(getReviews).mockClear();
 });
@@ -119,4 +122,18 @@ test('lets a guest read product detail and reviews but sends Add to sign in', as
   fireEvent.click(addButton as Element);
 
   expect(state.navigate).toHaveBeenCalledWith('/login', { state: { from: '/products/7' } });
+});
+
+test('loads the product for a signed-in customer without a view-enter event', async () => {
+  state.user = { id: 3 };
+  vi.mocked(listFavorites).mockResolvedValue({ favorites: [] });
+
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/products/7']}>
+      <ProductDetail />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
+  expect(getReviews).toHaveBeenCalledWith(7);
 });

@@ -21,7 +21,7 @@ connections:
 hubs:
   - hub-api-client: listOrders/getOrder/cancelOrder use the bearer envelope
   - hub-ui-components: StatusBadge and StateViews render status and states
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Order history and status tracking
@@ -80,5 +80,6 @@ polling cleanup; add `src/pages/OrderDetail.test.tsx`.
 
 ## Changelog
 
+- 2026-11-29 (feat, local): order list and detail had no back affordance -> header only opened the drawer -> back buttons point to /account and /orders. Test: AppHeader
 - 2026-11-28 (fix, local): status badge and long order number overflowed detail rows -> ion-text inline and badges nowrap -> shared CSS wraps both. Test: browser audit
 - 2026-11-28 (docs, initial): mapped status timeline, 20 s poll and cancel path. Test: OrderDetail.load

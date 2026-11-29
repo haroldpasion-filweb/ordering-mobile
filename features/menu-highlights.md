@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: getHighlights uses request with auth disabled and unwraps the envelope.
   - hub-ui-components: highlight strips reuse ProductCard; best-seller rows use plain Ionic items.
   - hub-theme: highlight strip and rank chip classes live in app.css.
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Menu highlights
@@ -77,6 +77,8 @@ http://localhost:8100/products
 
 ## Changelog
 
+- 2026-11-29 (fix, local): highlights stayed blank when returning from a product -> menu remounted without a view-enter event -> highlights load through the shared useEffect loader. Test: catalogService
+- 2026-11-29 (refactor, local): highlight cards shared app.css but lacked icon alignment -> badge icons were hidden by an invalid slot -> inline-flex gap now applies to shared product badges. Test: app.css.test.ts
 - 2026-11-28 (fix, local): search results appeared below unrelated highlights -> fixed strip-first render order -> results lead and highlights only render unfiltered. Test: Products
 - 2026-11-28 (feat, local): menu gained filters and paging -> shared loader and card markup changed -> highlights stay server-filtered above the filtered list. Test: Products.load
 - 2026-11-28 (feat, local): menu showed a flat list -> no public flags or sales endpoint -> added highlights endpoint and three sections. Test: getHighlights

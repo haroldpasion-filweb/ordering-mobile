@@ -22,7 +22,7 @@ hubs:
   - hub-api-client: loyalty calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
   - hub-app-routing: /rewards is a protected route.
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Loyalty and rewards
@@ -73,4 +73,5 @@ http://localhost:8100/rewards
 
 ## Changelog
 
+- 2026-11-29 (feat, local): rewards had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader
 - 2026-11-28 (feat, local): mobile had no points or redemption UI -> added rewards screen and services. Test: getLoyalty

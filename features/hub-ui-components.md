@@ -34,11 +34,12 @@ status-specific screens deviate.
 
 ## Contract
 
-- `AppHeader({title, actions?, publicRoute?})` → cream toolbar with logo, drawer, theme toggle, actions and a three-dot popover (`isOpen` + `event`) on protected screens.
-- Header quick nav uses web labels; My cart shows a count, Notifications shows unread, and the three-dot button pings while unread exists.
+- `AppHeader({title, actions?, publicRoute?, backHref?})` → cream toolbar with drawer, theme toggle, actions, popover and optional back button.
+- `backHref` adds `IonBackButton` before the drawer and hides the brand lockup on narrow toolbars.
+- Quick nav uses web labels; cart and unread counts badge My cart/Notifications and ping the three-dot button.
 - `publicRoute` or `/`, `/login` and `/register` hides quick nav and skips cart/unread polling.
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
-- `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: card opens detail; action stops propagation; `addLabel` defaults to `Add` and lets guests see `Sign in`; heart optional; card shows category, special/featured badges, rating and stock label.
+- `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: card opens detail; action stops propagation; `addLabel` gates guests; heart optional; category, badges, rating and stock label shown.
 - `RatingStars({rating})`: five star states with `star`/`starHalf`/`starOutline`, or `No reviews yet` when count is zero.
 - `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic badge color.
 - All exports declare `: React.JSX.Element` (eslint `explicit-module-boundary-types`).
@@ -56,12 +57,14 @@ status-specific screens deviate.
 - Pass `favorite` only on authenticated screens; the heart is hidden when the prop is undefined.
 - Public screens pass `addLabel="Sign in"` and `publicRoute`; the same card/header work for guests and customers.
 - Header logo uses `/Cafebara_logo-320.png` with empty alt; it is decorative, the title carries the page.
+- `IonBadge` has no `start` slot; badge icons are direct `IonIcon` children aligned by `cafebara-product-badges`.
 - API product images go through `assetUrl`; cards render `rating` and `stock_label` from the same product payload.
 - Keep the `cafebara-*` CSS class prefix; styles live in `src/theme/app.css`.
 - The password eye is Ionic's `IonInputPasswordToggle`; it must be slotted inside an `IonInput` of type `password`.
 
 ## Changelog
 
+- 2026-11-29 (fix, local): badge icons were hidden and nested screens lacked back -> invalid IonBadge slot and no header prop -> inline icons plus backHref. Test: AppHeader
 - 2026-11-29 (feat, local): web badge parity was missing -> cards and detail had no shared star states -> added RatingStars plus category/stock label contract. Test: ProductDetail
 - 2026-11-29 (feat, local): public product cards needed a guest auth gate -> shared Add button was hard-coded -> added optional addLabel for Sign in. Test: PublicHome
 - 2026-11-29 (feat, local): public landing had no guest header behavior -> counts still polled on `/` -> AppHeader skips quick nav and polling on public routes. Test: AppHeader.test.tsx

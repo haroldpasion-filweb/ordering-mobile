@@ -22,7 +22,7 @@ hubs:
   - hub-api-client: favorite calls use request and requestPage.
   - hub-ui-components: ProductCard gained the optional favorite props; StateViews covers states.
   - hub-app-routing: /favorites is a protected route.
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Favorites
@@ -72,4 +72,5 @@ http://localhost:8100/favorites
 
 ## Changelog
 
+- 2026-11-29 (feat, local): favorites had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader
 - 2026-11-28 (feat, local): mobile had no favorites -> added saved list and product heart. Test: addFavorite

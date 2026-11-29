@@ -50,7 +50,7 @@ export default function Login(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Sign in" />
+      <AppHeader title="Sign in" backHref="/" />
       <IonContent className="ion-padding cafebara-auth">
         <div className="cafebara-auth-panel">
           <div className="cafebara-auth-brand">

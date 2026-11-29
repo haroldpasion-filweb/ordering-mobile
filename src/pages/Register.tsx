@@ -72,7 +72,7 @@ export default function Register(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Create account" />
+      <AppHeader title="Create account" backHref="/" />
       <IonContent className="ion-padding cafebara-auth">
         <div className="cafebara-auth-panel">
           <div className="cafebara-auth-brand">

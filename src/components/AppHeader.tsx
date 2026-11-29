@@ -1,4 +1,5 @@
 import {
+  IonBackButton,
   IonBadge,
   IonButton,
   IonButtons,
@@ -36,6 +37,7 @@ interface Props {
   title: string;
   actions?: ReactNode;
   publicRoute?: boolean;
+  backHref?: string;
 }
 
 interface QuickLink {
@@ -52,7 +54,7 @@ const QUICK_LINKS: QuickLink[] = [
   { label: 'Account', path: '/account', icon: personCircleOutline },
 ];
 
-export default function AppHeader({ title, actions, publicRoute = false }: Props): React.JSX.Element {
+export default function AppHeader({ title, actions, publicRoute = false, backHref }: Props): React.JSX.Element {
   const location = useLocation();
   const isPublicRoute = publicRoute || ['/', '/login', '/register'].includes(location.pathname);
   const [popoverEvent, setPopoverEvent] = useState<Event | undefined>();
@@ -120,12 +122,17 @@ export default function AppHeader({ title, actions, publicRoute = false }: Props
     <IonHeader>
       <IonToolbar className="cafebara-toolbar">
         <IonButtons slot="start">
+          {backHref ? <IonBackButton className="cafebara-back-button" defaultHref={backHref} text="" /> : null}
           <IonMenuButton menu="main" />
-          <IonImg aria-hidden="true" className="cafebara-brand-logo" src="/Cafebara_logo-320.png" alt="" />
-          <span className="cafebara-brand-copy">
-            <span className="cafebara-brand-name">Cafébara</span>
-            <span className="cafebara-brand-caption">Café &amp; ordering</span>
-          </span>
+          {backHref ? null : (
+            <>
+              <IonImg aria-hidden="true" className="cafebara-brand-logo" src="/Cafebara_logo-320.png" alt="" />
+              <span className="cafebara-brand-copy">
+                <span className="cafebara-brand-name">Cafébara</span>
+                <span className="cafebara-brand-caption">Café &amp; ordering</span>
+              </span>
+            </>
+          )}
         </IonButtons>
         <IonTitle className="cafebara-toolbar-title">{title}</IonTitle>
         <IonButtons slot="end">

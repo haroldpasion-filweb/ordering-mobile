@@ -89,7 +89,7 @@ export default function Notifications(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Notifications" />
+      <AppHeader title="Notifications" backHref="/account" />
       <IonContent className="ion-padding">
         <div className="cafebara-intro">
           <IonText>

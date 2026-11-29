@@ -46,13 +46,13 @@ export default function ProductCard({
           <div className="cafebara-product-badges">
             {product.is_special ? (
               <IonBadge color="warning">
-                <IonIcon aria-hidden="true" icon={flash} slot="start" />
+                <IonIcon aria-hidden="true" icon={flash} />
                 Today&apos;s special
               </IonBadge>
             ) : null}
             {product.is_featured ? (
               <IonBadge color="primary">
-                <IonIcon aria-hidden="true" icon={star} slot="start" />
+                <IonIcon aria-hidden="true" icon={star} />
                 Featured
               </IonBadge>
             ) : null}

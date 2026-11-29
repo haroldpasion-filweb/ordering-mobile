@@ -66,7 +66,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Flow
 
-1. `useIonViewWillEnter` calls `Products.load` for signed-in users; guests use `useEffect` because public screens sit outside the router outlet.
+1. `useEffect` on the `load` callback calls `Products.load` for both guests and signed-in users; changing filters changes the callback and reloads page 0.
 2. `listProducts` sends `page`, `q` and `category_id` with `auth:false`; categories load once.
 3. The first page and highlights load for everyone; favorites load only for signed-in users. Errors go to `firstError`.
 4. Search and Clear set active filters then reload page 0; Load more appends the next page from `meta.pagination`.
@@ -84,7 +84,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 - `image_url` is web-root relative; pass it through `assetUrl` before using it as an `IonImg` source.
 - `description` may be null; render it directly inside `IonText` only.
 - Product `status` is numeric and the backend filters inactive rows; the app does not re-filter.
-- Public screens are outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire there; use `useEffect`.
+- Public screens sit outside `IonRouterOutlet`, and protected screens use nested `<Routes>` inside it; Ionic view-enter events do not fire reliably on either path, so loads run in `useEffect` keyed on `load`. Returning from detail remounts the menu and refetches it.
 - Guest detail hides the heart, quantity picker, View cart and review form; only browsing and public reviews remain.
 - `category_name` may be absent; cards and detail fall back to `Cafébara menu`.
 - `normalizeQuantity` falls back to 1 for blank, zero, negative or fractional input before calling the API.
@@ -93,10 +93,13 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 `src/services/catalogService.test.ts` covers search, category, page and categories; `cartService.test.ts`
 covers quantity normalization and the POST payload; `ProductDetail.test.tsx` proves guest detail loads
-public data and gates Add. Filter interaction and Load more still have no screen test.
+public data, gates Add and loads for a signed-in customer without a view-enter event. Filter interaction
+and Load more still have no screen test.
 
 ## Changelog
 
+- 2026-11-29 (fix, local): menu and detail sat blank after returning from a product -> view-enter callbacks missed the remount -> loads run in useEffect and filters reload through the callback. Test: ProductDetail
+- 2026-11-29 (feat, local): product detail had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /products. Test: ProductDetail
 - 2026-11-29 (feat, local): guests were sent to login instead of the catalog -> screens were protected only -> public /products and /products/:id load data and gate writes. Test: ProductDetail
 - 2026-11-28 (fix, local): results sat below highlights and specials looked plain -> render order and flags -> results lead, highlights hide when filtered, badges added. Test: Products
 - 2026-11-28 (feat, local): menu showed only nine unfiltered products with no rating or stock -> API lacked search and card fields -> added server filters, Load more and card meta. Test: listProducts

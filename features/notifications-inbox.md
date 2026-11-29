@@ -22,7 +22,7 @@ hubs:
   - hub-api-client: inbox calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
   - hub-app-routing: /notifications is a protected route.
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Notifications inbox
@@ -75,5 +75,6 @@ http://localhost:8100/notifications
 
 ## Changelog
 
+- 2026-11-29 (feat, local): notifications had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader
 - 2026-11-28 (fix, local): notification taps hit a network error -> OPTIONS read route had no URL rule and product target was unmapped -> added generic route and mapping. Test: notificationTarget
 - 2026-11-28 (feat, local): mobile had no notification surface -> added owner-scoped inbox. Test: listNotifications

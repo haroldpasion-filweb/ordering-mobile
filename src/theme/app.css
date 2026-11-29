@@ -208,6 +208,16 @@ ion-popover::part(content) {
   text-transform: uppercase;
 }
 
+.cafebara-product-badges ion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cafebara-product-badges ion-icon {
+  font-size: 12px;
+}
+
 .cafebara-product-labels {
   display: flex;
   flex-wrap: wrap;
@@ -368,14 +378,16 @@ ion-popover::part(content) {
 
 .cafebara-menu-brand ion-img {
   display: block;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
 }
 
 .cafebara-menu-brand span {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.15;
 }
 
@@ -387,6 +399,13 @@ ion-popover::part(content) {
 .cafebara-menu-footnote {
   color: var(--cafebara-muted);
   font-size: 11px;
+}
+
+.cafebara-menu-brand strong,
+.cafebara-menu-brand small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cafebara-menu-list {

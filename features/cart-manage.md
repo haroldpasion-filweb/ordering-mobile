@@ -22,7 +22,7 @@ connections:
 hubs:
   - hub-api-client: every cart call carries the bearer token and unwraps CartSummary
   - hub-ui-components: StateViews handles loading, error and empty states
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Cart management
@@ -82,6 +82,7 @@ proves the shell renders. No dedicated test for screen quantity branches or remo
 
 ## Changelog
 
+- 2026-11-29 (feat, local): cart had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /products. Test: AppHeader
 - 2026-11-28 (feat, local): header cart count stayed stale -> no mutation event -> cart service emits count on cafebara:cartchange. Test: addToCart
 - 2026-11-28 (feat, local): detail Add always sent one unit -> quantity input had no service path -> added integer normalization and the selected quantity payload. Test: normalizeQuantity
 - 2026-11-28 (docs, initial): mapped server-owned cart mutations and empty-state path. Test: Cart.change

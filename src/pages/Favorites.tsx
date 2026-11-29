@@ -62,7 +62,7 @@ export default function Favorites(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Favorites" />
+      <AppHeader title="Favorites" backHref="/account" />
       <IonContent className="ion-padding">
         <div className="cafebara-intro">
           <IonText>

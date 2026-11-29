@@ -59,7 +59,7 @@ export default function Checkout(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Checkout" />
+      <AppHeader title="Checkout" backHref="/cart" />
       <IonContent className="ion-padding">
         {loading ? (
           <LoadingState label="Loading checkout…" />

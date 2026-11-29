@@ -79,7 +79,7 @@ export default function Rewards(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Rewards" />
+      <AppHeader title="Rewards" backHref="/account" />
       <IonContent className="ion-padding">
         <div className="cafebara-intro">
           <IonText>

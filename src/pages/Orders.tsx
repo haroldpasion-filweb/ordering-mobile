@@ -46,7 +46,7 @@ export default function Orders(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Orders" />
+      <AppHeader title="Orders" backHref="/account" />
       <IonContent className="ion-padding">
         <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
           <IonRefresherContent />

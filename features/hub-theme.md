@@ -38,15 +38,13 @@ Token changes update the whole app, including Android WebView.
 
 ## Contract
 
-- Palette: brown `#89431c`, cream `#f8e6cb`, tertiary `#c88b4a`, bg `#fbf8f4`, text `#2f211a`.
-- Extra tokens: `--cafebara-surface`, `-surface-raised`, `-border`, `-muted`.
-- Dark: `#160d09` / `#21130d` / `#f8eee4`, class `ion-palette-dark` set by `themeService`.
-- Theme choice: Preferences `cafebara.app.theme`; unset = system.
+- Palette: brown `#89431c`, cream `#f8e6cb`, tertiary `#c88b4a`, bg `#fbf8f4`, text `#2f211a`; extras `--cafebara-surface/-raised/-border/-muted`.
+- Dark: `#160d09` / `#21130d` / `#f8eee4` via `ion-palette-dark`; theme choice in Preferences `cafebara.app.theme` (unset = system).
 - Brand: `public/Cafebara_logo.png`; screens use `-320`, manifest `-512`, plus favicon.
-- Drawer brand logo is a 42×42 `ion-img` host; the header logo stays 30px.
+- Drawer brand logo is a 56×56 `ion-img` host with label ellipsis; the header logo stays 30px.
 - `index.html`, `manifest.json` carry Cafébara title/favicon/theme color.
-- Android launcher/splash PNGs use logo on cream; `values-v31/styles.xml` matches Android 12+.
-- Shared `cafebara-*` classes cover toolbar/auth/public/cards/category/rating/stock/reviews/filters/meta/settings/states/qty/total/timeline.
+- Shared `cafebara-*` classes cover toolbar, auth, public, cards, states, rows and totals.
+- `cafebara-product-badges ion-badge` is inline-flex with a 4px gap so leading `ion-icon` glyphs match the web cards.
 - Three-dot ping: `cafebara-more-button[data-unread]`; quick badges: Ionic primary/danger.
 - Shared rows wrap, children get `min-width:0`, and long text uses `overflow-wrap:anywhere`.
 - Toolbar/filter breakpoints at 380px and 340px; `ion-text` becomes block inside rows.
@@ -69,10 +67,11 @@ Token changes update the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-11-29 (fix, local): small drawer logo and hidden badge icons -> 42px host and invalid start slot -> 56px logo with ellipsis and inline icons. Test: app.css.test.ts
 - 2026-11-29 (feat, local): web badge wording and stock states differed -> card/detail visuals were incomplete -> added category, rating, stock and no-review classes. Test: app.css.test.ts
 - 2026-11-29 (refactor, local): public cards duplicated catalog styling -> compact public strip had its own CSS -> landing now reuses shared highlight strips. Test: PublicHome
 - 2026-11-29 (feat, local): guests had no branded landing look -> added public hero, CTA strip and compact highlight cards. Test: PublicHome
-- 2026-11-29 (fix, local): drawer logo rendered at full 320px because `img` selector could not cross `IonImg` shadow DOM -> sized the `ion-img` host to 42×42. Test: app.css.test.ts
+- 2026-11-29 (fix, local): drawer logo rendered at full 320px -> img selector missed IonImg shadow DOM -> sized ion-img host. Test: app.css.test.ts
 - 2026-11-28 (fix, local): status badges and long names overflowed narrow rows -> non-wrapping flex and inline ion-text -> added wrap guards and breakpoints. Test: app.css.test.ts
 - 2026-11-28 (feat, local): header counts absent -> added unread ping and badges. Test: AppHeader.test.tsx
 - 2026-11-28 (feat, local): OS-only dark mode -> class palette plus persisted header toggle. Test: themeService

@@ -68,7 +68,7 @@ export default function OrderDetail(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title={order ? `Order ${order.order_number}` : 'Order details'} />
+      <AppHeader title={order ? `Order ${order.order_number}` : 'Order details'} backHref="/orders" />
       <IonContent className="ion-padding">
         {loading ? (
           <LoadingState label="Loading order…" />

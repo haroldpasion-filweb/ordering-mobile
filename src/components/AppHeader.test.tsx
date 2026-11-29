@@ -37,6 +37,17 @@ test('hides quick nav when a public screen passes the route flag', () => {
   expect(baseElement.querySelector('.cafebara-quick-nav')).toBeNull();
 });
 
+test('shows a back button and drops the brand lockup when backHref is set', () => {
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/products/7']}>
+      <AppHeader title="Product details" backHref="/products" />
+    </MemoryRouter>,
+  );
+
+  expect(baseElement.querySelector('.cafebara-back-button')).toHaveAttribute('default-href', '/products');
+  expect(baseElement.querySelector('.cafebara-brand-copy')).toBeNull();
+});
+
 test('hides quick nav and count badges on the public landing route', () => {
   const { baseElement } = render(
     <MemoryRouter initialEntries={['/']}>

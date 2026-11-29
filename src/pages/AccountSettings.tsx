@@ -110,7 +110,7 @@ export default function AccountSettings(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Account settings" />
+      <AppHeader title="Account settings" backHref="/account" />
       <IonContent className="ion-padding">
         <div className="cafebara-intro">
           <IonText>

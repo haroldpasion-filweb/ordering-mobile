@@ -1,3 +1,4 @@
+import { menuController } from '@ionic/core/components';
 import {
   IonApp,
   IonContent,
@@ -7,7 +8,6 @@ import {
   IonLabel,
   IonList,
   IonMenu,
-  IonMenuToggle,
   IonRouterOutlet,
   setupIonicReact,
 } from '@ionic/react';
@@ -22,7 +22,7 @@ import {
   receiptOutline,
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { LoadingState } from './components/StateViews';
@@ -110,12 +110,16 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
             {NAV_LINKS.map((link) => {
               const active = link.exact ? location.pathname === link.path : location.pathname.startsWith(link.path);
               return (
-                <IonMenuToggle key={link.path} menu="main">
-                  <IonItem routerLink={link.path} className={active ? 'is-active' : ''}>
+                <Fragment key={link.path}>
+                  <IonItem
+                    routerLink={link.path}
+                    className={active ? 'is-active' : ''}
+                    onClick={() => void menuController.close('main')}
+                  >
                     <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
                     <IonLabel>{link.label}</IonLabel>
                   </IonItem>
-                </IonMenuToggle>
+                </Fragment>
               );
             })}
           </IonList>

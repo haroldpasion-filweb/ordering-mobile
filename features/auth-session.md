@@ -99,6 +99,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 
 ## Changelog
 
+- 2026-11-29 (feat, local): settings and auth screens had no back affordance -> header only opened the drawer -> back buttons point to /account or /. Test: AppHeader
 - 2026-11-29 (feat, local): sign-in from a guest product lost the return target -> Login always used /products -> honor safe internal location.state.from paths. Test: Login
 - 2026-11-28 (refactor, local): account settings was a global drawer entry -> profile had no visible edit action -> Account now navigates to /account/settings through Edit account. Test: Account
 - 2026-11-28 (feat, local): passwords were masked with no reveal control -> slotted Ionic password toggles into login, register and settings fields. Test: Login
