@@ -1,2 +1,84 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+:root {
+  /* Cafébara web palette (web/css/cafebara-theme.css). */
+  --cafebara-brown: #89431c;
+  --cafebara-brown-rgb: 137, 67, 28;
+  --cafebara-cream: #f8e6cb;
+  --cafebara-dark: #301206;
+  --cafebara-surface: #fffaf5;
+  --cafebara-surface-raised: #f5ede6;
+  --cafebara-border: rgba(72, 39, 22, 0.14);
+  --cafebara-muted: #745f52;
+
+  --ion-color-primary: var(--cafebara-brown);
+  --ion-color-primary-rgb: 137, 67, 28;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #793b19;
+  --ion-color-primary-tint: #955633;
+
+  --ion-color-secondary: var(--cafebara-cream);
+  --ion-color-secondary-rgb: 248, 230, 203;
+  --ion-color-secondary-contrast: var(--cafebara-dark);
+  --ion-color-secondary-contrast-rgb: 48, 18, 6;
+  --ion-color-secondary-shade: #dacab2;
+  --ion-color-secondary-tint: #f9e9d1;
+
+  --ion-color-tertiary: #c88b4a;
+  --ion-color-tertiary-rgb: 200, 139, 74;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #b07a41;
+  --ion-color-tertiary-tint: #ce975c;
+
+  --ion-background-color: #fbf8f4;
+  --ion-background-color-rgb: 251, 248, 244;
+  --ion-text-color: #2f211a;
+  --ion-text-color-rgb: 47, 33, 26;
+
+  /* Web kitchen-board status tones, reused by customer order cards. */
+  --kb-pending: #8a6a4f;
+  --kb-info: #2c6480;
+  --kb-amber: #a8621b;
+  --kb-ready: #2f7040;
+  --kb-danger: #a8321c;
+  --kb-pending-tint: #f6ebdf;
+  --kb-confirmed-tint: #e2f0f6;
+  --kb-processing-tint: #fbedda;
+  --kb-ready-tint: #e4f1e6;
+}
+
+:root.ion-palette-dark {
+  --cafebara-surface: #21130d;
+  --cafebara-surface-raised: #2b1a12;
+  --cafebara-border: rgba(248, 230, 203, 0.14);
+  --cafebara-muted: #c9b8aa;
+
+  --ion-color-primary: #c88b4a;
+  --ion-color-primary-rgb: 200, 139, 74;
+  --ion-color-primary-contrast: #160d09;
+  --ion-color-primary-contrast-rgb: 22, 13, 9;
+  --ion-color-primary-shade: #b07a41;
+  --ion-color-primary-tint: #ce975c;
+
+  --ion-color-secondary: #5a3520;
+  --ion-color-secondary-rgb: 90, 53, 32;
+  --ion-color-secondary-contrast: #f8eee4;
+  --ion-color-secondary-contrast-rgb: 248, 238, 228;
+  --ion-color-secondary-shade: #4e2f1c;
+  --ion-color-secondary-tint: #6b492e;
+
+  --ion-background-color: #160d09;
+  --ion-background-color-rgb: 22, 13, 9;
+  --ion-text-color: #f8eee4;
+  --ion-text-color-rgb: 248, 238, 228;
+
+  --kb-pending: #b9a08c;
+  --kb-info: #8ab4c8;
+  --kb-amber: #e8a33d;
+  --kb-ready: #8ccf9c;
+  --kb-danger: #f08a76;
+  --kb-pending-tint: #31251d;
+  --kb-confirmed-tint: #1e3038;
+  --kb-processing-tint: #38291b;
+  --kb-ready-tint: #223427;
+}

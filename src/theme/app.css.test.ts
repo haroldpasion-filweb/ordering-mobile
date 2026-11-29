@@ -1,0 +1,67 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+
+const css = readFileSync('src/theme/app.css', 'utf8');
+const variables = readFileSync('src/theme/variables.css', 'utf8');
+
+test('responsive guards wrap long rows, badges and narrow toolbars', () => {
+  expect(css).toMatch(/\.cafebara-menu-brand ion-img\s*\{[^}]*display:\s*block[^}]*width:\s*56px/s);
+  expect(css).toMatch(/\.cafebara-menu-brand span\s*\{[^}]*min-width:\s*0/s);
+  expect(css).not.toMatch(/\.cafebara-menu-brand img\s*\{/);
+  expect(css).toMatch(/\.cafebara-order-row[^{]*\{[^}]*flex-wrap:\s*wrap/s);
+  expect(css).toMatch(/\.cafebara-order-row ion-badge[^{]*\{[^}]*white-space:\s*normal/s);
+  expect(css).toMatch(/\.cafebara-checkout-line\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+  expect(css).toMatch(/\.cafebara-order-row ion-text[^{]*\{[^}]*display:\s*block/s);
+  expect(css).toMatch(/#main-content\.menu-content\s*\{[^}]*position:\s*absolute/s);
+  expect(css).toMatch(/@media \(max-width:\s*380px\)/);
+  expect(css).toMatch(/ion-content ion-label[^{]*\{[^}]*overflow-wrap:\s*anywhere/s);
+});
+
+test('product cards and detail mirror web badge, rating and stock states', () => {
+  expect(css).toMatch(/\.cafebara-product-category\s*\{/);
+  expect(css).toMatch(/\.cafebara-stock-badge\s*\{/);
+  expect(css).toMatch(/\.cafebara-rating\s*\{/);
+  expect(css).toMatch(/\.cafebara-rating-empty\s*\{/);
+  expect(css).toMatch(/\.cafebara-review-stars\s*\{/);
+  expect(css).toMatch(/\.cafebara-product-badges ion-badge\s*\{[^}]*display:\s*inline-flex[^}]*gap:\s*4px/s);
+  expect(css).toMatch(/\.cafebara-product-badges ion-icon\s*\{/);
+});
+
+test('customer dashboard and order screens mirror web mobile panels', () => {
+  expect(css).toMatch(/\.cafebara-welcome-card\s*\{[^}]*linear-gradient\(120deg/s);
+  expect(css).toMatch(/\.cafebara-welcome-role\s*\{/);
+  expect(css).toMatch(/\.cafebara-filter-chips\s*\{/);
+  expect(css).toMatch(/\.cafebara-order-summary\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+  expect(css).toMatch(/\.cafebara-order-panel h2\s*\{/);
+  expect(css).toMatch(/\.cafebara-order-history\s*\{/);
+  expect(css).not.toMatch(/\.cafebara-timeline/);
+});
+
+test('three-dot menu and header pings mirror the web account menu', () => {
+  expect(css).toMatch(/\.cafebara-more-button\[data-cart\]::before[^{]*\{[^}]*content:\s*attr\(data-cart\)/s);
+  expect(css).toMatch(/\.cafebara-more-button\[data-unread\]::after[^{]*\{[^}]*content:\s*attr\(data-unread\)/s);
+  expect(css).toMatch(/background:\s*var\(--ion-color-primary\)/);
+  expect(css).toMatch(/\.cafebara-loyalty-snapshot\s*\{/);
+  expect(css).toMatch(/\.cafebara-quick-nav-signout\s*\{/);
+  expect(css).toMatch(/\.cafebara-quick-nav-content\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\)/s);
+  expect(css).toMatch(/\.cafebara-quick-nav-account strong\s*\{[^}]*overflow-wrap:\s*anywhere/s);
+  expect(css).toMatch(/\.cafebara-loyalty-snapshot > div\s*\{[^}]*flex-wrap:\s*wrap/s);
+  expect(css).toMatch(
+    /ion-popover\.cafebara-quick-nav-popover::part\(content\)\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\)/s,
+  );
+});
+
+test('inbox mirrors web filters and mark-all control', () => {
+  expect(css).toMatch(/\.cafebara-notification-filters\s*\{/);
+  expect(css).toMatch(/\.cafebara-notification-list ion-item\.is-unread\s*\{/);
+});
+
+test('customer order cards reuse web kitchen status tones', () => {
+  expect(variables).toMatch(/--kb-pending:\s*#8a6a4f/);
+  expect(variables).toMatch(/--kb-confirmed-tint:\s*#e2f0f6/);
+  expect(css).toMatch(/\.cafebara-order-list ion-card\[data-tone\][^{]*\{[^}]*--kb-pending/s);
+  expect(css).toMatch(/data-tone='confirmed'[^}]*--kb-info/s);
+  expect(css).toMatch(/data-tone='processing'[^}]*--kb-amber/s);
+  expect(css).toMatch(/data-tone='ready'[^}]*--kb-ready/s);
+  expect(css).toMatch(/data-tone='cancelled'[^}]*--kb-danger/s);
+});

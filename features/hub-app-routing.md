@@ -1,0 +1,65 @@
+---
+slug: hub-app-routing
+title: App routing and drawer shell
+kind: hub
+domain: shared
+area: shared
+status: active
+summary: Route table, auth gate and side drawer in one file; all screen paths declared there.
+aliases: []
+implicit: [all features]
+exposed_as: default App component and route paths in src/App.tsx
+files:
+  - src/App.tsx
+  - src/main.tsx
+tests:
+  - src/App.test.tsx
+data: []
+config: []
+updated: 2026-11-30
+---
+
+# App routing and drawer shell
+
+## Summary
+
+`App.tsx` owns the router, drawer, protected route group and startup loading state. `main.tsx` mounts
+it under `React.StrictMode`. A screen missing from this file is unreachable.
+
+## Contract
+
+- Public: `/` renders `PublicHome`; `/login` and `/register` render auth screens.
+- Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests see public screens, signed-in users get `ProtectedShell` with the page rendered directly in `#main-content`.
+- Protected: `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/account`, `/account/settings`, `/rewards`, `/favorites`, `/notifications`.
+- `/*` renders `ProtectedShell` inside `RequireAuth`.
+- `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
+- `IonMenu menuId="main"` pairs with `IonRouterOutlet id="main-content"`; links close the menu on tap.
+- Drawer: Browse menu, My cart, Orders, My rewards, Saved favorites, Notifications, Account. Cart/Notifications show primary count badges; Account → Edit account opens settings.
+
+## Example use
+
+`ProtectedShell` — see `src/App.tsx`.
+
+## Gotchas
+
+- React Router 6 requires `<Routes>` around `<Route>`; direct children of `IonRouterOutlet` throw.
+- `IonReactRouter` wraps `BrowserRouter`; `useNavigate`/`useLocation` work inside its tree only.
+- `AuthProvider` must stay above `AppRoutes` or `useAuth` throws.
+- `AuthProvider.ready` prevents a login-screen flicker on reload.
+- `React.StrictMode` double-invokes effects in dev; loaders must tolerate two calls.
+- `ProtectedShell` renders catalog `view` directly; only catch-all routes use `IonRouterOutlet`. `#main-content` must fill the viewport or Ionic's `menu-content` host swallows taps.
+- `IonMenuButton` auto-hides when no matching `menuId` exists, so public screens need no variant.
+- `IonMenuToggle` races `routerLink`; links call `menuController.close` directly instead.
+
+## Changelog
+
+- 2026-11-30 (fix, local): signed-in catalog sometimes showed a blank shell -> nested outlet delayed page mount -> render the catalog view directly in #main-content. Test: App
+- 2026-11-29 (feat, local): drawer had no live cart/unread counts -> links were static -> ProtectedShell badges show primary counts. Test: drawer badge test
+- 2026-11-29 (fix, local): drawer stayed open after tapping a link -> IonMenuToggle raced routerLink -> links call menuController.close. Test: menu link tap
+- 2026-11-29 (fix, local): sign-in on a public catalog route showed a blank shell -> nested Routes resolved relative to public parent -> render protectedView via splat child. Test: ProtectedShell
+- 2026-11-29 (feat, local): guests could not open menu or detail -> routes lived only in ProtectedShell -> PublicWhenGuest renders public catalog screens. Test: ProductDetail
+- 2026-11-29 (feat, local): guests landed on sign-in -> only Login/Register were public -> added / PublicHome before ProtectedShell. Test: AppHeader
+- 2026-11-28 (refactor, local): settings duplicated profile actions -> drawer exposed it directly -> moved entry into Account → Edit account. Test: App
+- 2026-11-28 (refactor, local): drawer labels differed from web -> generic wording -> web-style customer labels. Test: App
+- 2026-11-28 (feat, local): navigation crowded profile and tabs -> replaced tab bar with drawer plus header shortcuts. Test: App
+- 2026-11-28 (feat, local): account settings had no route -> registered /account/settings inside ProtectedShell. Test: App
