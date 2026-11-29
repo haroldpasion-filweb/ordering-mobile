@@ -7,8 +7,20 @@ export interface OrderItemInput {
   quantity: number;
 }
 
-export async function listOrders(page = 0): Promise<{ orders: Order[]; pagination?: PaginationMeta }> {
-  const result: Page<Order[]> = await requestPage<Order[]>(`/orders?page=${page}`);
+export interface OrderQuery {
+  status?: string;
+  page?: number;
+}
+
+export async function listOrders({ status, page = 0 }: OrderQuery = {}): Promise<{
+  orders: Order[];
+  pagination?: PaginationMeta;
+}> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (status) {
+    params.set('status', status);
+  }
+  const result: Page<Order[]> = await requestPage<Order[]>(`/orders?${params.toString()}`);
   return { orders: result.items, pagination: result.pagination };
 }
 

@@ -119,6 +119,15 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+export const ORDER_TONES: Record<OrderStatus, string> = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  processing: 'processing',
+  ready_for_pickup: 'ready',
+  completed: 'ready',
+  cancelled: 'cancelled',
+};
+
 export interface CustomerSummary {
   order_count: number;
   total_spent: string;
@@ -160,7 +169,7 @@ export interface Reward {
 export interface AppNotification {
   id: number;
   type: string;
-  status: number;
+  status: string | null;
   message: string;
   target_route: string | null;
   target_id: number | null;

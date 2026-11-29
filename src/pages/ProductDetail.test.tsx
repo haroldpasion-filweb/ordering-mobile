@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   navigate: vi.fn(),
   presentToast: vi.fn(),
   user: null as { id: number } | null,
+  id: '7' as string | undefined,
 }));
 
 vi.mock('@ionic/react', async (importOriginal) => {
@@ -24,7 +25,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => state.navigate,
-    useParams: () => ({ id: '7' }),
+    useParams: () => ({ id: state.id }),
   };
 });
 
@@ -94,6 +95,7 @@ beforeEach(() => {
   state.navigate.mockReset();
   state.presentToast.mockReset();
   state.user = null;
+  state.id = '7';
   vi.mocked(getProduct).mockClear();
   vi.mocked(getReviews).mockClear();
 });
@@ -136,4 +138,20 @@ test('loads the product for a signed-in customer without a view-enter event', as
 
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   expect(getReviews).toHaveBeenCalledWith(7);
+});
+
+test('does not request NaN when Ionic keeps detail mounted after navigation', async () => {
+  state.user = { id: 3 };
+  state.id = undefined;
+
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/products/7']}>
+      <ProductDetail />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(baseElement.textContent).toContain('Product not found.'));
+  expect(getProduct).not.toHaveBeenCalled();
+  expect(getReviews).not.toHaveBeenCalled();
+  expect(listFavorites).not.toHaveBeenCalled();
 });

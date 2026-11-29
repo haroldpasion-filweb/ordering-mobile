@@ -2,10 +2,36 @@ import { request, requestPage } from './api';
 import type { Page } from './api';
 import type { AppNotification, PaginationMeta } from './types';
 
+export interface NotificationQuery {
+  q?: string;
+  category?: string;
+  status?: string;
+  read?: string;
+  sort?: string;
+  page?: number;
+}
+
 export async function listNotifications(
-  page = 0,
+  query: NotificationQuery = {},
 ): Promise<{ notifications: AppNotification[]; pagination?: PaginationMeta }> {
-  const result: Page<AppNotification[]> = await requestPage<AppNotification[]>(`/notifications?page=${page}`);
+  const params = new URLSearchParams();
+  params.set('page', String(query.page ?? 0));
+  if (query.q?.trim()) {
+    params.set('q', query.q.trim());
+  }
+  if (query.category) {
+    params.set('category', query.category);
+  }
+  if (query.status) {
+    params.set('status', query.status);
+  }
+  if (query.read) {
+    params.set('read', query.read);
+  }
+  if (query.sort) {
+    params.set('sort', query.sort);
+  }
+  const result: Page<AppNotification[]> = await requestPage<AppNotification[]>(`/notifications?${params.toString()}`);
   return { notifications: result.items, pagination: result.pagination };
 }
 
@@ -16,6 +42,10 @@ export async function unreadCount(): Promise<number> {
 
 export function markRead(id: number): Promise<AppNotification> {
   return request<AppNotification>(`/notifications/${id}/read`, { method: 'POST' });
+}
+
+export function markAllRead(): Promise<{ updated: number }> {
+  return request<{ updated: number }>('/notifications/read-all', { method: 'POST' });
 }
 
 export function removeNotification(id: number): Promise<{ deleted: boolean }> {

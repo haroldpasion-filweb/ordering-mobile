@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: getHighlights uses request with auth disabled and unwraps the envelope.
   - hub-ui-components: highlight strips reuse ProductCard; best-seller rows use plain Ionic items.
   - hub-theme: highlight strip and rank chip classes live in app.css.
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Menu highlights
@@ -57,9 +57,9 @@ http://localhost:8100/products
 ## Flow
 
 1. `Products.load()` fetches highlights, the first menu page and favorites in parallel.
-2. Search results render first; highlights are hidden while a query or category filter is active.
+2. Search results render first; highlights are hidden while a query, category, price or sort filter is active.
 3. Specials and featured products render as horizontal strips using `ProductCard`.
-4. Best sellers render with `#1..#5` rank chips and units sold from the API.
+4. Best sellers render with `#1..#5` rank chips and units sold, or `No completed orders yet.` when empty.
 5. Pull-to-refresh reloads all three requests through the same loader.
 6. Add and heart actions reuse the menu screen's existing handlers.
 
@@ -68,8 +68,8 @@ http://localhost:8100/products
 - The endpoint is public; favorites are still loaded with the bearer token.
 - Specials and featured lists are server-filtered and capped at eight, so they are not derived from the
   first menu page.
-- Best sellers count only completed orders for active products; the list can be empty.
-- Highlights are unfiltered by design, so they stay hidden during search to avoid mixing result sets.
+- Best sellers count only completed orders for active products; an empty list still renders the web-style section with `No completed orders yet.`
+- Highlights are unfiltered by design, so they stay hidden during any catalog filter to avoid mixing result sets.
 
 ## Tests
 
@@ -77,8 +77,10 @@ http://localhost:8100/products
 
 ## Changelog
 
-- 2026-11-29 (fix, local): highlights stayed blank when returning from a product -> menu remounted without a view-enter event -> highlights load through the shared useEffect loader. Test: catalogService
-- 2026-11-29 (refactor, local): highlight cards shared app.css but lacked icon alignment -> badge icons were hidden by an invalid slot -> inline-flex gap now applies to shared product badges. Test: app.css.test.ts
+- 2026-11-30 (fix, local): empty menu hid the best-seller panel -> highlights lived inside the non-empty branch -> render the panel with a web-style empty message. Test: Products
+- 2026-11-29 (fix, local): price/sort filters could mix highlights with results -> filtered flag ignored them -> highlights hide for every active catalog filter. Test: Products
+- 2026-11-29 (fix, local): highlights stayed blank after returning from a product -> no view-enter event on remount -> load through shared useEffect loader. Test: catalogService
+- 2026-11-29 (refactor, local): highlight cards shared app.css but hid badge icons -> invalid slot -> inline-flex gap now applies to shared badges. Test: app.css.test.ts
 - 2026-11-28 (fix, local): search results appeared below unrelated highlights -> fixed strip-first render order -> results lead and highlights only render unfiltered. Test: Products
 - 2026-11-28 (feat, local): menu gained filters and paging -> shared loader and card markup changed -> highlights stay server-filtered above the filtered list. Test: Products.load
 - 2026-11-28 (feat, local): menu showed a flat list -> no public flags or sales endpoint -> added highlights endpoint and three sections. Test: getHighlights

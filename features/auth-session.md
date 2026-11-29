@@ -28,7 +28,7 @@ hubs:
   - hub-api-client: token header, 401 cleanup and error text all come from request()
   - hub-app-routing: RequireAuth wraps ProtectedTabs and redirects to /login
   - hub-ui-components: auth screens use AppHeader and StateViews; settings uses Ionic list inputs
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Authentication session
@@ -99,6 +99,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 
 ## Changelog
 
+- 2026-11-30 (fix, local): auth field labels were narrower or lowercase -> keys were used verbatim -> show Username or email, Full Name and Confirm password. Test: Login
 - 2026-11-29 (feat, local): settings and auth screens had no back affordance -> header only opened the drawer -> back buttons point to /account or /. Test: AppHeader
 - 2026-11-29 (feat, local): sign-in from a guest product lost the return target -> Login always used /products -> honor safe internal location.state.from paths. Test: Login
 - 2026-11-28 (refactor, local): account settings was a global drawer entry -> profile had no visible edit action -> Account now navigates to /account/settings through Edit account. Test: Account

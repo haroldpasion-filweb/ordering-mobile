@@ -8,7 +8,15 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { cashOutline, createOutline, heartOutline, logOutOutline, starOutline, trophyOutline } from 'ionicons/icons';
+import {
+  cashOutline,
+  createOutline,
+  heartOutline,
+  logOutOutline,
+  personCircleOutline,
+  starOutline,
+  trophyOutline,
+} from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -87,12 +95,23 @@ export default function Account(): React.JSX.Element {
     <IonPage>
       <AppHeader title="Account" />
       <IonContent className="ion-padding">
-        <div className="cafebara-intro">
+        <section className="cafebara-welcome-card">
+          <span className="cafebara-welcome-role">
+            <IonIcon aria-hidden="true" icon={personCircleOutline} /> Customer
+          </span>
           <IonText>
-            <h1>{user?.full_name ?? 'Your account'}</h1>
-            <p>{user?.email}</p>
+            <h1>Welcome, {user?.full_name ?? 'there'}!</h1>
+            <p>Find a favorite, place an order, and follow its progress.</p>
           </IonText>
-        </div>
+          <div className="cafebara-welcome-actions">
+            <IonButton fill="solid" onClick={() => navigate('/products')}>
+              Browse menu
+            </IonButton>
+            <IonButton fill="outline" onClick={() => navigate('/orders')}>
+              View orders
+            </IonButton>
+          </div>
+        </section>
         <IonButton expand="block" fill="outline" onClick={() => navigate('/account/settings')}>
           <IonIcon aria-hidden="true" icon={createOutline} slot="start" />
           Edit account
@@ -111,15 +130,9 @@ export default function Account(): React.JSX.Element {
                 icon={starOutline}
               />
               <Kpi
-                label="Lifetime earned"
-                value={String(loyalty.lifetimeEarned)}
-                caption="All completed orders"
-                icon={trophyOutline}
-              />
-              <Kpi
-                label="Total spent"
+                label="Total amount spent"
                 value={`₱${Number(summary.total_spent).toFixed(2)}`}
-                caption={`${summary.order_count} orders`}
+                caption="Completed orders"
                 icon={cashOutline}
               />
               <Kpi
@@ -127,6 +140,12 @@ export default function Account(): React.JSX.Element {
                 value={summary.favorite_product?.name ?? 'None yet'}
                 caption={`${summary.favorite_count} saved`}
                 icon={heartOutline}
+              />
+              <Kpi
+                label="Current loyalty tier"
+                value={loyalty.tier_label}
+                caption={`${loyalty.lifetimeEarned} lifetime earned`}
+                icon={trophyOutline}
               />
             </div>
             <section className="cafebara-panel cafebara-progress-panel">

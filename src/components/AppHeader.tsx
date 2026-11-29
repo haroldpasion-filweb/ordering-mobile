@@ -19,6 +19,7 @@ import {
   cartOutline,
   ellipsisVerticalOutline,
   giftOutline,
+  logOutOutline,
   moonOutline,
   notificationsOutline,
   personCircleOutline,
@@ -26,10 +27,10 @@ import {
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import { getCart } from '../services/cartService';
-import { unreadCount } from '../services/notificationService';
+import { useAuth } from '../context/AuthContext';
+import { useHeaderCounts } from '../hooks/useHeaderCounts';
 import { getEffectiveTheme, setTheme } from '../services/themeService';
 import type { ThemeMode } from '../services/themeService';
 
@@ -55,12 +56,15 @@ const QUICK_LINKS: QuickLink[] = [
 ];
 
 export default function AppHeader({ title, actions, publicRoute = false, backHref }: Props): React.JSX.Element {
+  const { user, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const isPublicRoute = publicRoute || ['/', '/login', '/register'].includes(location.pathname);
+  const showQuickNav = !isPublicRoute;
+  const { cartCount, unread, loyalty } = useHeaderCounts(showQuickNav);
   const [popoverEvent, setPopoverEvent] = useState<Event | undefined>();
   const [theme, setThemeState] = useState<ThemeMode>('light');
-  const [cartCount, setCartCount] = useState(0);
-  const [unread, setUnread] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -74,48 +78,20 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
     };
   }, []);
 
-  useEffect(() => {
-    if (isPublicRoute) {
-      return;
-    }
-    let active = true;
-
-    const refreshCounts = async () => {
-      const [cartResult, unreadResult] = await Promise.allSettled([getCart(), unreadCount()]);
-      if (!active) {
-        return;
-      }
-      if (cartResult.status === 'fulfilled') {
-        setCartCount(cartResult.value.count);
-      }
-      if (unreadResult.status === 'fulfilled') {
-        setUnread(unreadResult.value);
-      }
-    };
-
-    const onCartChange = (event: Event) => {
-      const count = (event as CustomEvent<{ count?: number }>).detail?.count;
-      if (typeof count === 'number') {
-        setCartCount(count);
-      }
-    };
-
-    void refreshCounts();
-    const timer = window.setInterval(() => void refreshCounts(), 30000);
-    window.addEventListener('cafebara:cartchange', onCartChange);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-      window.removeEventListener('cafebara:cartchange', onCartChange);
-    };
-  }, [location.pathname, isPublicRoute]);
-
-  const showQuickNav = !isPublicRoute;
-
   async function toggleTheme() {
     const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
     await setTheme(next);
     setThemeState(next);
+  }
+
+  async function signOutNow() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate('/login', { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   return (
@@ -148,7 +124,12 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
             <IonButton
               className="cafebara-more-button"
               fill="clear"
-              aria-label={unread > 0 ? `More navigation, ${unread} unread notifications` : 'More navigation'}
+              aria-label={
+                cartCount > 0 || unread > 0
+                  ? `More navigation, ${cartCount} item(s), ${unread} unread`
+                  : 'More navigation'
+              }
+              data-cart={cartCount > 0 ? (cartCount > 99 ? '99+' : String(cartCount)) : undefined}
               data-unread={unread > 0 ? (unread > 99 ? '99+' : String(unread)) : undefined}
               onClick={(event) => setPopoverEvent(event.nativeEvent)}
             >
@@ -158,11 +139,37 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
         </IonButtons>
       </IonToolbar>
       <IonPopover
+        className="cafebara-quick-nav-popover"
         event={popoverEvent}
         isOpen={popoverEvent !== undefined}
         onDidDismiss={() => setPopoverEvent(undefined)}
       >
-        <IonContent className="ion-padding">
+        <IonContent className="cafebara-quick-nav-content ion-padding">
+          <div className="cafebara-quick-nav-account">
+            <strong>{user?.full_name || user?.username || 'Your account'}</strong>
+            <small>Your account</small>
+          </div>
+          {loyalty ? (
+            <div className="cafebara-loyalty-snapshot">
+              <span className="cafebara-detail-kicker">Your loyalty snapshot</span>
+              <div>
+                <span>Current points</span>
+                <strong>{loyalty.current} pts</strong>
+              </div>
+              <div>
+                <span>Lifetime earned</span>
+                <strong>{loyalty.lifetimeEarned} pts</strong>
+              </div>
+              <div>
+                <span>Lifetime redeemed</span>
+                <strong>{loyalty.lifetimeRedeemed} pts</strong>
+              </div>
+              <div>
+                <span>Tier</span>
+                <strong>{loyalty.tier_label}</strong>
+              </div>
+            </div>
+          ) : null}
           <IonList lines="none" className="cafebara-quick-nav">
             {QUICK_LINKS.map((link) => (
               <IonItem
@@ -181,18 +188,29 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
                 <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
                 <IonLabel>{link.label}</IonLabel>
                 {link.count === 'cart' && cartCount > 0 ? (
-                  <IonBadge slot="end" color="primary">
+                  <IonBadge slot="end" color="primary" className="cafebara-count-badge">
                     {cartCount > 99 ? '99+' : cartCount}
                   </IonBadge>
                 ) : null}
                 {link.count === 'unread' && unread > 0 ? (
-                  <IonBadge slot="end" color="danger">
+                  <IonBadge slot="end" color="primary" className="cafebara-count-badge">
                     {unread > 99 ? '99+' : unread}
                   </IonBadge>
                 ) : null}
               </IonItem>
             ))}
           </IonList>
+          <IonButton
+            expand="block"
+            fill="clear"
+            color="danger"
+            className="cafebara-quick-nav-signout"
+            disabled={signingOut}
+            onClick={() => void signOutNow()}
+          >
+            <IonIcon aria-hidden="true" icon={logOutOutline} slot="start" />
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </IonButton>
         </IonContent>
       </IonPopover>
     </IonHeader>

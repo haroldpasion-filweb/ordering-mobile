@@ -17,7 +17,7 @@ tests:
   - src/services/api.test.ts
 data: []
 config: [VITE_API_BASE_URL]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # API client wrapper
@@ -48,11 +48,13 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 - `data === undefined` is treated as an error, so an empty body can never be a valid success.
 - Android emulator uses `10.0.2.2`; physical devices need `VITE_API_BASE_URL` set to a LAN URL.
 - List `page` is zero-based; `meta.pagination.current_page` is one-based.
-- Prices are decimal strings; `OrderStatus` values come from `src/services/types.ts`.
+- Prices are decimal strings; `OrderStatus` values come from `src/services/types.ts`; notification `status` is a nullable order-status string.
 - `image_url` is web-root relative; `assetUrl` resolves it against the API origin before rendering.
 
 ## Changelog
 
+- 2026-11-29 (fix, local): notification status typed as number -> web search sends order-status strings -> shared type now mirrors nullable string contract. Test: notificationService
+- 2026-11-29 (feat, local): order tones had no shared map -> status colors lived only in CSS -> added ORDER_TONES to shared types. Test: app.css.test.ts
 - 2026-11-28 (fix, local): 403 toast was generic and Product lacked rating/stock -> wrapper kept raw text and type had no fields -> added friendly 403 text and card fields. Test: firstError
 - 2026-11-28 (fix, local): product images were blank -> relative paths hit the SPA origin -> assetUrl resolves them against the API. Test: assetUrl
 - 2026-11-28 (feat, local): catalog had no highlights call -> added public getHighlights to catalogService. Test: getHighlights

@@ -1,4 +1,5 @@
 import {
+  IonBadge,
   IonButton,
   IonContent,
   IonIcon,
@@ -7,10 +8,11 @@ import {
   IonList,
   IonPage,
   IonText,
+  useIonAlert,
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { checkmarkCircle, refreshOutline, timeOutline } from 'ionicons/icons';
+import { refreshOutline } from 'ionicons/icons';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -19,18 +21,58 @@ import { ErrorState, LoadingState } from '../components/StateViews';
 import StatusBadge from '../components/StatusBadge';
 import { firstError } from '../services/api';
 import { cancelOrder, getOrder } from '../services/orderService';
-import type { Order, OrderStatus } from '../services/types';
-import { STATUS_LABELS } from '../services/types';
+import { ORDER_TONES, type Order } from '../services/types';
 
-const TRACKED: OrderStatus[] = ['pending', 'confirmed', 'processing', 'ready_for_pickup', 'completed'];
+const ACTIVE_STATUSES = new Set(['pending', 'confirmed', 'processing', 'ready_for_pickup']);
+
+function durationLabel(seconds: number | null): string {
+  if (seconds === null) {
+    return '—';
+  }
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
+
+function waitingTime(order: Order, now: number): number | null {
+  if (order.confirmed_at !== null) {
+    return Math.max(0, order.confirmed_at - order.created_at);
+  }
+  return order.status === 'pending' ? Math.max(0, now - order.created_at) : null;
+}
+
+function preparationTime(order: Order, now: number): number | null {
+  const start = order.processing_at ?? order.confirmed_at;
+  if (start === null) {
+    return null;
+  }
+  const end = order.ready_at ?? order.completed_at ?? now;
+  return end < start ? null : end - start;
+}
+
+function priorityBadge(order: Order, now: number): { label: string; color: 'warning' | 'danger' } | null {
+  if (!ACTIVE_STATUSES.has(order.status) || order.confirmed_at === null) {
+    return null;
+  }
+  const elapsed = Math.max(0, now - order.confirmed_at);
+  if (elapsed >= 30 * 60) {
+    return { label: 'Waiting 30+ min', color: 'danger' };
+  }
+  if (elapsed >= 15 * 60) {
+    return { label: 'Waiting 15+ min', color: 'warning' };
+  }
+  return null;
+}
 
 export default function OrderDetail(): React.JSX.Element {
   const { id } = useParams<{ id: string }>();
   const [presentToast] = useIonToast();
+  const [presentAlert] = useIonAlert();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -48,9 +90,24 @@ export default function OrderDetail(): React.JSX.Element {
   });
 
   useEffect(() => {
-    const timer = window.setInterval(() => void load(), 20000);
+    void Promise.resolve().then(() => setNow(Math.floor(Date.now() / 1000)));
+    const timer = window.setInterval(() => {
+      setNow(Math.floor(Date.now() / 1000));
+      void load();
+    }, 20000);
     return () => window.clearInterval(timer);
   }, [load]);
+
+  function confirmCancel() {
+    void presentAlert({
+      header: 'Cancel this order?',
+      message: `${order?.order_number ?? 'This order'} will be cancelled.`,
+      buttons: [
+        { text: 'Keep order', role: 'cancel' },
+        { text: 'Cancel order', role: 'destructive', handler: () => void cancel() },
+      ],
+    });
+  }
 
   async function cancel() {
     setBusy(true);
@@ -64,47 +121,75 @@ export default function OrderDetail(): React.JSX.Element {
     }
   }
 
-  const currentStep = order ? TRACKED.indexOf(order.status) : -1;
+  if (loading) {
+    return (
+      <IonPage>
+        <AppHeader title="Order details" backHref="/orders" />
+        <IonContent className="ion-padding">
+          <LoadingState label="Loading order…" />
+        </IonContent>
+      </IonPage>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <IonPage>
+        <AppHeader title="Order details" backHref="/orders" />
+        <IonContent className="ion-padding">
+          <ErrorState message={error ?? 'Order not found.'} onRetry={() => void load()} />
+        </IonContent>
+      </IonPage>
+    );
+  }
+
+  const priority = priorityBadge(order, now);
+  const milestones = [
+    { label: 'Placed', at: order.created_at },
+    { label: 'Confirmed', at: order.confirmed_at },
+    { label: 'Processing', at: order.processing_at },
+    { label: 'Ready for pickup', at: order.ready_at },
+    { label: 'Completed', at: order.completed_at },
+    ...(order.status === 'cancelled' ? [{ label: 'Cancelled', at: order.updated_at }] : []),
+  ].flatMap(({ label, at }) => (at === null ? [] : [{ label, at }]));
 
   return (
     <IonPage>
-      <AppHeader title={order ? `Order ${order.order_number}` : 'Order details'} backHref="/orders" />
+      <AppHeader title={`Order ${order.order_number}`} backHref="/orders" />
       <IonContent className="ion-padding">
-        {loading ? (
-          <LoadingState label="Loading order…" />
-        ) : error || !order ? (
-          <ErrorState message={error ?? 'Order not found.'} onRetry={() => void load()} />
-        ) : (
-          <div className="cafebara-order-detail">
-            <div className="cafebara-order-row">
-              <IonText>
-                <h1>{order.order_number}</h1>
-                <p>Placed {new Date(order.created_at * 1000).toLocaleString()}</p>
-              </IonText>
-              <StatusBadge status={order.status} />
+        <div className="cafebara-order-detail">
+          <span className="cafebara-detail-kicker">Order details</span>
+          <div className="cafebara-order-row">
+            <IonText>
+              <h1>{order.order_number}</h1>
+            </IonText>
+            {priority ? <IonBadge color={priority.color}>{priority.label}</IonBadge> : null}
+          </div>
+
+          <section className="cafebara-order-summary" data-tone={ORDER_TONES[order.status]}>
+            <div>
+              <span>Status</span>
+              <strong>
+                <StatusBadge status={order.status} />
+              </strong>
             </div>
+            <div>
+              <span>Placed</span>
+              <strong>{new Date(order.created_at * 1000).toLocaleString()}</strong>
+            </div>
+            <div>
+              <span>Waiting time</span>
+              <strong>{durationLabel(waitingTime(order, now))}</strong>
+            </div>
+            <div>
+              <span>Preparation time</span>
+              <strong>{durationLabel(preparationTime(order, now))}</strong>
+            </div>
+          </section>
 
-            <IonList lines="none" className="cafebara-timeline">
-              {TRACKED.map((status, index) => (
-                <IonItem key={status} className={index <= currentStep ? 'is-reached' : ''}>
-                  <IonIcon
-                    aria-hidden="true"
-                    icon={index <= currentStep ? checkmarkCircle : timeOutline}
-                    color={index <= currentStep ? 'primary' : 'medium'}
-                    slot="start"
-                  />
-                  <IonLabel>{STATUS_LABELS[status]}</IonLabel>
-                </IonItem>
-              ))}
-              {order.status === 'cancelled' ? (
-                <IonItem>
-                  <IonLabel color="danger">Cancelled</IonLabel>
-                </IonItem>
-              ) : null}
-            </IonList>
-
-            <h3>Items</h3>
-            <IonList lines="full">
+          <section className="cafebara-panel cafebara-order-panel">
+            <h2>Items in this order</h2>
+            <IonList lines="none" className="cafebara-order-items">
               {order.items.map((item) => (
                 <IonItem key={item.id}>
                   <IonLabel>
@@ -113,32 +198,49 @@ export default function OrderDetail(): React.JSX.Element {
                       {item.quantity} × ₱{Number(item.unit_price).toFixed(2)}
                     </p>
                   </IonLabel>
-                  <IonText color="primary" slot="end">
+                  <IonText slot="end">
                     <strong>₱{Number(item.subtotal).toFixed(2)}</strong>
                   </IonText>
                 </IonItem>
               ))}
             </IonList>
-            <div className="cafebara-total">
+            <div className="cafebara-order-total">
               <IonText>
                 <span>Total</span>
-                <h2>₱{Number(order.total_amount).toFixed(2)}</h2>
+                <strong>₱{Number(order.total_amount).toFixed(2)}</strong>
               </IonText>
             </div>
+            <p className="cafebara-order-note">This is an order summary. Payment is not recorded by this system.</p>
+          </section>
 
-            <div className="cafebara-order-actions">
-              <IonButton fill="outline" onClick={() => void load()}>
-                <IonIcon aria-hidden="true" icon={refreshOutline} slot="start" />
-                Refresh status
+          <section className="cafebara-panel cafebara-order-panel">
+            <h2>Status history</h2>
+            <IonList lines="none" className="cafebara-order-history">
+              {milestones.map(({ label, at }) => (
+                <IonItem key={`${label}-${at}`}>
+                  <IonLabel>
+                    <h3>{label}</h3>
+                  </IonLabel>
+                  <IonText color="medium" slot="end">
+                    <small>{new Date(at * 1000).toLocaleString()}</small>
+                  </IonText>
+                </IonItem>
+              ))}
+            </IonList>
+          </section>
+
+          <div className="cafebara-order-actions">
+            <IonButton fill="outline" onClick={() => void load()}>
+              <IonIcon aria-hidden="true" icon={refreshOutline} slot="start" />
+              Refresh status
+            </IonButton>
+            {order.status === 'pending' ? (
+              <IonButton fill="outline" color="danger" disabled={busy} onClick={confirmCancel}>
+                Cancel order
               </IonButton>
-              {order.status === 'pending' ? (
-                <IonButton fill="outline" color="danger" disabled={busy} onClick={() => void cancel()}>
-                  Cancel order
-                </IonButton>
-              ) : null}
-            </div>
+            ) : null}
           </div>
-        )}
+        </div>
       </IonContent>
     </IonPage>
   );

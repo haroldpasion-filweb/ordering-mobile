@@ -22,7 +22,7 @@ connections:
 hubs:
   - hub-api-client: every cart call carries the bearer token and unwraps CartSummary
   - hub-ui-components: StateViews handles loading, error and empty states
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Cart management
@@ -59,7 +59,7 @@ npm run test:unit -- src/App.test.tsx
 ## Flow
 
 1. `useIonViewWillEnter` calls `Cart.load` → `getCart` and stores `CartSummary`.
-2. Empty result renders `EmptyState` with a Browse menu action using `useNavigate`.
+2. Empty result renders the web-style first-drink `EmptyState` with a Browse menu action using `useNavigate`.
 3. Plus/minus buttons call `Cart.change(productId, quantity ± 1)` → `updateCartItem`.
 4. Zero quantity removes the line via `removeCartItem` instead of a PATCH with `0`.
 5. Responses replace the whole `cart` state; no optimistic local mutation.
@@ -82,6 +82,7 @@ proves the shell renders. No dedicated test for screen quantity branches or remo
 
 ## Changelog
 
+- 2026-11-30 (fix, local): cart empty and summary copy differed from web -> generic title and total-only panel -> align copy and show the item count. Test: Cart
 - 2026-11-29 (feat, local): cart had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /products. Test: AppHeader
 - 2026-11-28 (feat, local): header cart count stayed stale -> no mutation event -> cart service emits count on cafebara:cartchange. Test: addToCart
 - 2026-11-28 (feat, local): detail Add always sent one unit -> quantity input had no service path -> added integer normalization and the selected quantity payload. Test: normalizeQuantity

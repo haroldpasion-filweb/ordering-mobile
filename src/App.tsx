@@ -1,6 +1,7 @@
 import { menuController } from '@ionic/core/components';
 import {
   IonApp,
+  IonBadge,
   IonContent,
   IonIcon,
   IonImg,
@@ -27,6 +28,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { LoadingState } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { useHeaderCounts } from './hooks/useHeaderCounts';
 import Account from './pages/Account';
 import AccountSettings from './pages/AccountSettings';
 import Cart from './pages/Cart';
@@ -67,15 +69,16 @@ interface NavLink {
   path: string;
   icon: string;
   exact?: boolean;
+  badge?: 'cart' | 'unread';
 }
 
 const NAV_LINKS: NavLink[] = [
   { label: 'Browse menu', path: '/products', icon: homeOutline },
-  { label: 'My cart', path: '/cart', icon: cartOutline, exact: true },
+  { label: 'My cart', path: '/cart', icon: cartOutline, exact: true, badge: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline },
   { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true },
   { label: 'Saved favorites', path: '/favorites', icon: heartOutline, exact: true },
-  { label: 'Notifications', path: '/notifications', icon: notificationsOutline, exact: true },
+  { label: 'Notifications', path: '/notifications', icon: notificationsOutline, exact: true, badge: 'unread' },
   { label: 'Account', path: '/account', icon: personCircleOutline, exact: true },
 ];
 
@@ -94,6 +97,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   const location = useLocation();
+  const { cartCount, unread } = useHeaderCounts(true);
 
   return (
     <RequireAuth>
@@ -118,6 +122,16 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
                   >
                     <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
                     <IonLabel>{link.label}</IonLabel>
+                    {link.badge === 'cart' && cartCount > 0 ? (
+                      <IonBadge slot="end" color="primary" className="cafebara-count-badge">
+                        {cartCount > 99 ? '99+' : cartCount}
+                      </IonBadge>
+                    ) : null}
+                    {link.badge === 'unread' && unread > 0 ? (
+                      <IonBadge slot="end" color="primary" className="cafebara-count-badge">
+                        {unread > 99 ? '99+' : unread}
+                      </IonBadge>
+                    ) : null}
                   </IonItem>
                 </Fragment>
               );
@@ -126,15 +140,11 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
           <p className="cafebara-menu-footnote">Find a favorite, place an order, and follow its progress.</p>
         </IonContent>
       </IonMenu>
-      <IonRouterOutlet id="main-content">
-        {view ? (
+      {view ? (
+        <div id="main-content">{view}</div>
+      ) : (
+        <IonRouterOutlet id="main-content">
           <Routes>
-            <Route path="*" element={view} />
-          </Routes>
-        ) : (
-          <Routes>
-            <Route path="/products" element={<Products />} />
-            <Route path="/products/:id" element={<ProductDetail />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/orders" element={<Orders />} />
@@ -145,8 +155,8 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/notifications" element={<Notifications />} />
           </Routes>
-        )}
-      </IonRouterOutlet>
+        </IonRouterOutlet>
+      )}
     </RequireAuth>
   );
 }

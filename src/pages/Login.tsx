@@ -62,7 +62,7 @@ export default function Login(): React.JSX.Element {
           </div>
           <div className="cafebara-auth-form">
             <IonItem className="cafebara-field">
-              <IonLabel position="stacked">Username</IonLabel>
+              <IonLabel position="stacked">Username or email</IonLabel>
               <IonInput
                 fill="outline"
                 value={username}

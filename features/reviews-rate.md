@@ -22,7 +22,7 @@ connections:
 hubs:
   - hub-api-client: review calls use request.
   - hub-ui-components: review form reuses Ionic inputs and StateViews conventions.
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Product reviews
@@ -56,7 +56,7 @@ http://localhost:8100/products/33
 
 1. `ProductDetail` calls `getReviews(product.id, false)` for guests and `getReviews(product.id)` for signed-in customers.
 2. `RatingStars` renders the summary; each review shows the customer name, stars, text, date and order number.
-3. If `eligible_orders` is non-empty for a signed-in customer, the form offers those orders in a picker.
+3. If `eligible_orders` is non-empty for a signed-in customer, the form shows the web copy and offers those completed orders in a picker.
 4. `createReview` posts `{product_id, order_id, rating, review}`.
 5. A success toast is shown and `getReviews` reloads the section.
 
@@ -76,6 +76,8 @@ without a view-enter event.
 
 ## Changelog
 
+- 2026-11-30 (fix, local): review form copy and limit differed from web -> generic labels and no maxlength -> align headings, singular star label, placeholder and 1000-char limit. Test: ProductDetail
+- 2026-11-29 (fix, local): leaving a product fired reviews?product_id=NaN -> Ionic kept detail mounted with no route id -> detail skips invalid ids and dedupes StrictMode loads. Test: ProductDetail
 - 2026-11-29 (fix, local): reviews never appeared after returning to a product -> detail remounted without a view-enter event -> review reads load in useEffect with the product. Test: ProductDetail
 - 2026-11-29 (refactor, local): guest detail header had no return path -> shared header had no back prop -> ProductDetail passes /products. Test: ProductDetail
 - 2026-11-29 (feat, local): guests could not read web-visible reviews -> endpoint required a bearer token -> public reads hide the form and expose customer/order labels. Test: ProductDetail

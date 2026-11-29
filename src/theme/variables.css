@@ -34,6 +34,17 @@
   --ion-background-color-rgb: 251, 248, 244;
   --ion-text-color: #2f211a;
   --ion-text-color-rgb: 47, 33, 26;
+
+  /* Web kitchen-board status tones, reused by customer order cards. */
+  --kb-pending: #8a6a4f;
+  --kb-info: #2c6480;
+  --kb-amber: #a8621b;
+  --kb-ready: #2f7040;
+  --kb-danger: #a8321c;
+  --kb-pending-tint: #f6ebdf;
+  --kb-confirmed-tint: #e2f0f6;
+  --kb-processing-tint: #fbedda;
+  --kb-ready-tint: #e4f1e6;
 }
 
 :root.ion-palette-dark {
@@ -60,4 +71,14 @@
   --ion-background-color-rgb: 22, 13, 9;
   --ion-text-color: #f8eee4;
   --ion-text-color-rgb: 248, 238, 228;
+
+  --kb-pending: #b9a08c;
+  --kb-info: #8ab4c8;
+  --kb-amber: #e8a33d;
+  --kb-ready: #8ccf9c;
+  --kb-danger: #f08a76;
+  --kb-pending-tint: #31251d;
+  --kb-confirmed-tint: #1e3038;
+  --kb-processing-tint: #38291b;
+  --kb-ready-tint: #223427;
 }

@@ -12,6 +12,7 @@ import {
   IonRefresher,
   IonRefresherContent,
   IonText,
+  useIonAlert,
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
@@ -26,6 +27,7 @@ import type { LoyaltySummary, LoyaltyTransaction, Reward } from '../services/typ
 
 export default function Rewards(): React.JSX.Element {
   const [presentToast] = useIonToast();
+  const [presentAlert] = useIonAlert();
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [transactions, setTransactions] = useState<LoyaltyTransaction[]>([]);
@@ -56,6 +58,17 @@ export default function Rewards(): React.JSX.Element {
     void load();
   });
 
+  function confirmRedeem(reward: Reward) {
+    void presentAlert({
+      header: `Redeem ${reward.name}?`,
+      message: `${reward.point_cost} points will be used${reward.product_name ? ` for ${reward.product_name}` : ''}.`,
+      buttons: [
+        { text: 'Not now', role: 'cancel' },
+        { text: 'Redeem', handler: () => void redeem(reward) },
+      ],
+    });
+  }
+
   async function redeem(reward: Reward) {
     setBusyId(reward.id);
     try {
@@ -84,7 +97,7 @@ export default function Rewards(): React.JSX.Element {
         <div className="cafebara-intro">
           <IonText>
             <h1>Your rewards</h1>
-            <p>Earn 1 point for every ₱100 spent on completed orders.</p>
+            <p>Earn 1 point for every ₱100 spent plus a random 1–5 point bonus on each completed order.</p>
           </IonText>
         </div>
         <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
@@ -130,7 +143,8 @@ export default function Rewards(): React.JSX.Element {
                       <IonIcon aria-hidden="true" icon={giftOutline} color="primary" />
                       <h3>{reward.name}</h3>
                       <IonText color="medium">
-                        <p>{reward.description ?? reward.product_name ?? 'A Cafébara treat.'}</p>
+                        <p>{reward.description ?? 'A Cafébara treat.'}</p>
+                        {reward.product_name ? <p>Menu treat: {reward.product_name}</p> : null}
                       </IonText>
                       <IonText color="primary">
                         <strong>{reward.point_cost} points</strong>
@@ -139,9 +153,13 @@ export default function Rewards(): React.JSX.Element {
                         expand="block"
                         size="small"
                         disabled={loyalty.current < reward.point_cost || busyId !== null}
-                        onClick={() => void redeem(reward)}
+                        onClick={() => confirmRedeem(reward)}
                       >
-                        {busyId === reward.id ? 'Redeeming…' : 'Redeem'}
+                        {busyId === reward.id
+                          ? 'Redeeming…'
+                          : loyalty.current < reward.point_cost
+                            ? `Need ${reward.point_cost - loyalty.current} more points`
+                            : 'Redeem'}
                       </IonButton>
                     </IonCardContent>
                   </IonCard>

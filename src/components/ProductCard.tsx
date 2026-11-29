@@ -21,7 +21,7 @@ export default function ProductCard({
   product,
   onOpen,
   onAdd,
-  addLabel = 'Add',
+  addLabel = 'Add to cart',
   busy = false,
   favorite,
   favoriteBusy = false,

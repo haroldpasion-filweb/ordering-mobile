@@ -33,6 +33,11 @@ const EMPTY: FormState = {
   passwordConfirm: '',
 };
 
+const LABELS: Partial<Record<keyof FormState, string>> = {
+  fullName: 'Full Name',
+  passwordConfirm: 'Confirm password',
+};
+
 export default function Register(): React.JSX.Element {
   const { user, signUp } = useAuth();
   const navigate = useNavigate();
@@ -85,9 +90,7 @@ export default function Register(): React.JSX.Element {
           <div className="cafebara-auth-form">
             {(Object.keys(EMPTY) as (keyof FormState)[]).map((key) => (
               <IonItem className="cafebara-field" key={key}>
-                <IonLabel position="stacked">
-                  {key === 'passwordConfirm' ? 'Confirm password' : key.replace(/([A-Z])/g, ' $1')}
-                </IonLabel>
+                <IonLabel position="stacked">{LABELS[key] ?? key.replace(/([A-Z])/g, ' $1')}</IonLabel>
                 <IonInput
                   fill="outline"
                   type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { request, requestPage } from './api';
 import {
   listNotifications,
+  markAllRead,
   markRead,
   notificationTarget,
   removeNotification,
@@ -16,7 +17,7 @@ function notification(targetRoute: string | null, targetId: number | null): AppN
   return {
     id: 1,
     type: '',
-    status: 1,
+    status: 'completed',
     message: '',
     target_route: targetRoute,
     target_id: targetId,
@@ -40,8 +41,19 @@ describe('notificationService', () => {
     expect(request).toHaveBeenCalledWith('/notifications/unread-count');
 
     vi.mocked(requestPage).mockResolvedValue({ items: [], pagination: undefined });
-    await listNotifications(2);
+    await listNotifications({ page: 2 });
     expect(requestPage).toHaveBeenCalledWith('/notifications?page=2');
+
+    await listNotifications({
+      q: 'order',
+      category: 'order',
+      status: 'completed',
+      read: 'unread',
+      sort: 'oldest',
+    });
+    expect(requestPage).toHaveBeenCalledWith(
+      '/notifications?page=0&q=order&category=order&status=completed&read=unread&sort=oldest',
+    );
   });
 
   it('marks read and deletes by notification id', async () => {
@@ -52,6 +64,10 @@ describe('notificationService', () => {
     vi.mocked(request).mockResolvedValue({ deleted: true });
     await removeNotification(4);
     expect(request).toHaveBeenCalledWith('/notifications/4', { method: 'DELETE' });
+
+    vi.mocked(request).mockResolvedValue({ updated: 3 });
+    await expect(markAllRead()).resolves.toEqual({ updated: 3 });
+    expect(request).toHaveBeenCalledWith('/notifications/read-all', { method: 'POST' });
   });
 
   it('maps product notifications to mobile product detail', () => {

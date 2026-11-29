@@ -33,6 +33,22 @@ describe('catalogService', () => {
     expect(requestPage).toHaveBeenCalledWith('/products?page=2&q=latte&category_id=3', { auth: false });
   });
 
+  it('passes sort and price range to the public catalog', async () => {
+    const pagination = { total: 1, page_count: 1, current_page: 1, per_page: 9 };
+    vi.mocked(requestPage).mockResolvedValue({ items: [], pagination });
+
+    await listProducts({
+      q: '',
+      sort: 'price',
+      minAmount: ' 50 ',
+      maxAmount: ' 200 ',
+    });
+
+    expect(requestPage).toHaveBeenCalledWith('/products?page=0&sort=price&min_amount=50&max_amount=200', {
+      auth: false,
+    });
+  });
+
   it('reads active categories without a bearer token', async () => {
     const categories = [{ id: 3, name: 'Coffee' }];
     vi.mocked(request).mockResolvedValue(categories);

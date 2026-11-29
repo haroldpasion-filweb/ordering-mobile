@@ -39,7 +39,7 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 | POST | `/profile/change-password` | bearer | `authService.changePassword` |
 | POST | `/profile/deactivate` | bearer | `authService.deactivateAccount` |
 | POST | `/logout` | bearer | `authService.logout` |
-| GET | `/products?page={n}&q={text}&category_id={id}` | public | `catalogService.listProducts` |
+| GET | `/products?page={n}&q={text}&category_id={id}&sort={name\|-name\|price\|-price}&min_amount={n}&max_amount={n}` | public | `catalogService.listProducts` |
 | GET | `/products/highlights` | public | `catalogService.getHighlights` |
 | GET | `/categories` | public | `catalogService.listCategories` |
 | GET | `/products/{id}` | public | `catalogService.getProduct` |
@@ -49,9 +49,18 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 | DELETE | `/cart/items/{id}` | bearer | `cartService.removeCartItem` |
 | DELETE | `/cart` | bearer | `cartService.clearCart` |
 | POST | `/orders` | bearer | `orderService.placeOrder` |
-| GET | `/orders?page={n}` | bearer | `orderService.listOrders` |
+| GET | `/orders?page={n}&status={status}` | bearer | `orderService.listOrders`; status is an order status or `active` |
 | GET | `/orders/{id}` | bearer | `orderService.getOrder` |
 | POST | `/orders/{id}/cancel` | bearer | `orderService.cancelOrder` |
+| GET | `/loyalty` | bearer | `loyaltyService.getLoyalty` |
+| GET | `/loyalty/transactions?page={n}` | bearer | `loyaltyService.listTransactions` |
+| GET | `/rewards?page={n}` | bearer | `loyaltyService.listRewards` |
+| POST | `/rewards/{id}/redeem` | bearer | `loyaltyService.redeemReward` |
+| GET | `/notifications?page={n}&q={text}&category={c}&status={s}&read={unread\|read}&sort={latest\|oldest\|unread}` | bearer | `notificationService.listNotifications` |
+| GET | `/notifications/unread-count` | bearer | `notificationService.unreadCount` |
+| POST | `/notifications/read-all` | bearer | `notificationService.markAllRead` |
+| POST | `/notifications/{id}/read` | bearer | `notificationService.markRead` |
+| DELETE | `/notifications/{id}` | bearer | `notificationService.removeNotification` |
 
 ## Payloads
 
@@ -64,9 +73,12 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 - Order create: `{items:[{product_id, quantity}]}` → full `Order` with items and server-computed total.
 - Cart add/update: `{product_id, quantity}` / `{quantity}` → `{lines, total, count}`.
 
-`q` matches name or description, `category_id` filters one active category, and `page` is zero-based.
+`q` matches name or description, `category_id` filters one active category, `sort` and `min_amount` /
+`max_amount` mirror the web catalog, and `page` is zero-based.
 Products carry `rating` (`{average, count}` or `null`) plus `stock_status` / `stock_label` from the
-website's stock policy. Highlights load separately and are never filtered by menu search.
+website's stock policy. Highlights load separately and are never filtered by menu search. The inbox
+accepts the web `notification` filter contract (`q`, `category`, `status`, `read`, `sort`); `status`
+uses the order-status keys above and each row's `status` is a nullable string.
 
 Types mirroring these shapes live in `src/services/types.ts`: `UserProfile`, `AuthTokens`,
 `RegisterPayload`, `ProfileUpdatePayload`, `PasswordChangePayload`, `Product`, `Category`, `CartSummary`,

@@ -4,7 +4,7 @@ title: Customer dashboard
 kind: feature
 domain: account
 status: active
-summary: Account screen shows spend, favorites and loyalty KPIs; the drawer owns service navigation.
+summary: Account shows web welcome panel, spend/favorites/loyalty KPIs and progress.
 aliases: []
 entry:
   - screen /account
@@ -23,15 +23,16 @@ hubs:
   - hub-api-client: summary comes from GET /api/customer/summary through request.
   - hub-ui-components: KPI grid uses StateViews for loading and error states.
   - hub-app-routing: /account is a protected drawer route.
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Customer dashboard
 
 ## Summary
 
-The Account screen is the customer home. It combines the backend summary KPIs (orders, completed spend,
-favorites) with the loyalty summary. Service links moved to the drawer and header popover; logout stays here.
+The Account screen is the customer home. A brown welcome panel mirrors the web customer dashboard and
+links to the menu and orders. Below it, backend summary KPIs (spend and favorites) sit with the loyalty
+summary and tier progress. Service links stay in the drawer and header popover; logout stays here.
 
 ## Example use
 
@@ -51,24 +52,26 @@ http://localhost:8100/account
 - entry: `src/App.tsx` renders `Account` on `/account`.
 - logic: `getCustomerSummary` and `getLoyalty` return server-owned figures.
 - data: `GET /api/customer/summary`, `GET /api/loyalty`; token from Capacitor Preferences.
-- presentation: KPI cards, progress bar and quick links; `StateViews` for states.
+- presentation: welcome panel, KPI cards, progress bar; `StateViews` for states.
 - config: `VITE_API_BASE_URL` selects the API host.
 
 ## Flow
 
 1. `RequireAuth` admits a signed-in user.
-2. `Account` calls `load()` on `useIonViewWillEnter`.
-3. `getCustomerSummary()` fetches order count, completed spend and favorite figures.
-4. `getLoyalty()` fetches points, tier and lifetime totals.
-5. The screen renders KPI cards and a tier progress bar using the web thresholds.
-6. Navigation to rewards, favorites, notifications and orders comes from the drawer or header popover; settings opens through Edit account here.
-7. Log out calls `signOut()` from `AuthContext` and navigates to `/login`.
+2. `Account` renders the web-style welcome panel with menu and orders links.
+3. `Account` calls `load()` on `useIonViewWillEnter`.
+4. `getCustomerSummary()` fetches spend and favorite figures.
+5. `getLoyalty()` fetches points, tier and lifetime totals.
+6. KPI cards use web labels: Current points, Total amount spent, Favorite product, Current loyalty tier.
+7. Tier progress uses the web thresholds; rewards, favorites and notifications stay in the drawer or header popover.
+8. Edit account opens settings; log out calls `signOut()` and navigates to `/login`.
 
 ## Gotchas
 
 - `total_spent` is a decimal string; format with `Number(value).toFixed(2)`.
 - Tier thresholds are 100 and 500 lifetime earned points, matching the web rewards page.
 - `favorite_product` is null until the customer saves a product.
+- Web hides the total-orders KPI; `order_count` is no longer shown on the dashboard.
 
 ## Tests
 
@@ -76,6 +79,7 @@ http://localhost:8100/account
 
 ## Changelog
 
+- 2026-11-29 (feat, local): account looked generic next to web dashboard -> added brown welcome panel and matched web KPI labels. Test: Account
 - 2026-11-28 (feat, local): settings lived in the drawer instead of the profile -> account had no edit entry -> added Edit account on the Account screen. Test: Account
 - 2026-11-28 (refactor, local): quick links duplicated the new drawer and header navigation -> removed the in-screen service list and its unread fetch. Test: Account
 - 2026-11-28 (feat, local): account had no settings entry point -> added the quick link to profile, password and deactivation. Test: Account

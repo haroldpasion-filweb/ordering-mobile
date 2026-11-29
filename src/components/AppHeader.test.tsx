@@ -14,8 +14,23 @@ vi.mock('../services/cartService', () => ({
 vi.mock('../services/notificationService', () => ({
   unreadCount: vi.fn().mockResolvedValue(3),
 }));
+vi.mock('../services/loyaltyService', () => ({
+  getLoyalty: vi.fn().mockResolvedValue({
+    current: 42,
+    lifetimeEarned: 80,
+    lifetimeRedeemed: 38,
+    tier: 'bronze',
+    tier_label: 'Bronze',
+  }),
+}));
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: 1, username: 'tester', full_name: 'Test Customer', email: '', status: 1 },
+    signOut: vi.fn(),
+  }),
+}));
 
-test('shows web-style quick links and an unread ping on the three-dot button', async () => {
+test('shows primary cart and unread pings on the three-dot button', async () => {
   const { baseElement } = render(
     <MemoryRouter initialEntries={['/products']}>
       <AppHeader title="Menu" />
@@ -23,7 +38,10 @@ test('shows web-style quick links and an unread ping on the three-dot button', a
   );
 
   const more = baseElement.querySelector('.cafebara-more-button');
-  await waitFor(() => expect(more).toHaveAttribute('data-unread', '3'));
+  await waitFor(() => {
+    expect(more).toHaveAttribute('data-cart', '4');
+    expect(more).toHaveAttribute('data-unread', '3');
+  });
 });
 
 test('hides quick nav when a public screen passes the route flag', () => {

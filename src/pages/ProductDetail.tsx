@@ -16,7 +16,7 @@ import {
   useIonToast,
 } from '@ionic/react';
 import { addOutline, cartOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
@@ -52,12 +52,17 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
+  const loadedKey = useRef<string | null>(null);
 
   const load = useCallback(async () => {
+    const productId = Number(id);
     setLoading(true);
     setError(null);
+    if (!Number.isInteger(productId) || productId <= 0) {
+      setLoading(false);
+      return;
+    }
     try {
-      const productId = Number(id);
       if (isGuest) {
         const [nextProduct, nextReviews] = await Promise.all([getProduct(productId), getReviews(productId, false)]);
         setProduct(nextProduct);
@@ -84,8 +89,13 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
   }, [id, isGuest]);
 
   useEffect(() => {
+    const key = `${isGuest ? 'guest' : 'customer'}:${id ?? ''}`;
+    if (loadedKey.current === key) {
+      return;
+    }
+    loadedKey.current = key;
     void Promise.resolve().then(() => void load());
-  }, [load]);
+  }, [id, isGuest, load]);
 
   async function add() {
     if (!product) {
@@ -209,6 +219,11 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
             </div>
             {isGuest ? null : (
               <div className="cafebara-add-quantity">
+                <IonText>
+                  <h3 className="cafebara-section-title">Order this item</h3>
+                  <p>Choose a quantity; only {product.name} will be added.</p>
+                  <strong>₱{Number(product.price).toFixed(2)} each</strong>
+                </IonText>
                 <IonInput
                   label="Quantity"
                   labelPlacement="stacked"
@@ -223,7 +238,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
             )}
             <IonButton expand="block" disabled={busy || product.stock_status === 'out'} onClick={() => void add()}>
               <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Add selected to cart'}
+              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Cart'}
             </IonButton>
             {isGuest ? null : (
               <IonButton expand="block" fill="outline" routerLink="/cart">
@@ -263,9 +278,12 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                 )}
                 {!isGuest && reviews.eligible_orders.length > 0 ? (
                   <div className="cafebara-review-form">
-                    <h3>Write a review</h3>
+                    <h3>Share your experience</h3>
+                    <IonText color="medium">
+                      <p>Only completed orders can be reviewed.</p>
+                    </IonText>
                     <IonItem>
-                      <IonLabel>Order</IonLabel>
+                      <IonLabel>Completed order</IonLabel>
                       <IonSelect
                         value={orderId}
                         interface="popover"
@@ -287,7 +305,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                       >
                         {[5, 4, 3, 2, 1].map((value) => (
                           <IonSelectOption key={value} value={value}>
-                            {value} stars
+                            {value} {value === 1 ? 'star' : 'stars'}
                           </IonSelectOption>
                         ))}
                       </IonSelect>
@@ -295,6 +313,8 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                     <IonTextarea
                       label="Your review"
                       label-placement="stacked"
+                      placeholder="What did you think?"
+                      maxlength={1000}
                       value={reviewText}
                       rows={3}
                       onIonInput={(event) => setReviewText(event.detail.value ?? '')}

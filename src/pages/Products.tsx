@@ -37,8 +37,14 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchText, setSearchText] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
+  const [sort, setSort] = useState('name');
   const [activeQuery, setActiveQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
+  const [activeMinAmount, setActiveMinAmount] = useState('');
+  const [activeMaxAmount, setActiveMaxAmount] = useState('');
+  const [activeSort, setActiveSort] = useState('name');
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -55,12 +61,25 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   }, []);
 
   const load = useCallback(
-    async (q = activeQuery, category = activeCategory) => {
+    async (
+      q = activeQuery,
+      category = activeCategory,
+      min = activeMinAmount,
+      max = activeMaxAmount,
+      sortBy = activeSort,
+    ) => {
       setLoading(true);
       setError(null);
       try {
         const [menu, featured, saved] = await Promise.all([
-          listProducts({ q, categoryId: category, page: 0 }),
+          listProducts({
+            q,
+            categoryId: category,
+            minAmount: min,
+            maxAmount: max,
+            sort: sortBy,
+            page: 0,
+          }),
           getHighlights(),
           publicView ? Promise.resolve(null) : listFavorites(),
         ]);
@@ -75,7 +94,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
         setLoading(false);
       }
     },
-    [activeCategory, activeQuery, publicView],
+    [activeCategory, activeMaxAmount, activeMinAmount, activeQuery, activeSort, publicView],
   );
 
   useEffect(() => {
@@ -85,13 +104,22 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   function applyFilters() {
     setActiveQuery(searchText.trim());
     setActiveCategory(categoryId);
+    setActiveMinAmount(minAmount.trim());
+    setActiveMaxAmount(maxAmount.trim());
+    setActiveSort(sort);
   }
 
   function clearFilters() {
     setSearchText('');
     setCategoryId('');
+    setMinAmount('');
+    setMaxAmount('');
+    setSort('name');
     setActiveQuery('');
     setActiveCategory('');
+    setActiveMinAmount('');
+    setActiveMaxAmount('');
+    setActiveSort('name');
   }
 
   async function loadMore() {
@@ -100,7 +128,14 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     }
     setLoadingMore(true);
     try {
-      const next = await listProducts({ q: activeQuery, categoryId: activeCategory, page: page + 1 });
+      const next = await listProducts({
+        q: activeQuery,
+        categoryId: activeCategory,
+        minAmount: activeMinAmount,
+        maxAmount: activeMaxAmount,
+        sort: activeSort,
+        page: page + 1,
+      });
       setProducts((current) => [...current, ...next.products]);
       setPagination(next.pagination ?? null);
       setPage(page + 1);
@@ -155,7 +190,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
         key={product.id}
         product={product}
         busy={adding === product.id}
-        addLabel={publicView ? 'Sign in' : 'Add'}
+        addLabel={publicView ? 'Sign in' : 'Add to cart'}
         favorite={publicView ? undefined : favoriteIds.includes(product.id)}
         favoriteBusy={publicView ? undefined : favoriteBusy === product.id}
         onToggleFavorite={publicView ? undefined : () => void toggleFavorite(product)}
@@ -177,7 +212,12 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     );
   }
 
-  const filtered = activeQuery !== '' || activeCategory !== '';
+  const filtered =
+    activeQuery !== '' ||
+    activeCategory !== '' ||
+    activeMinAmount !== '' ||
+    activeMaxAmount !== '' ||
+    activeSort !== 'name';
 
   return (
     <IonPage>
@@ -221,6 +261,39 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
               </IonSelectOption>
             ))}
           </IonSelect>
+          <IonInput
+            label="Min price"
+            labelPlacement="stacked"
+            fill="outline"
+            type="number"
+            min="0"
+            placeholder="0.00"
+            value={minAmount}
+            onIonInput={(event) => setMinAmount(String(event.detail.value ?? ''))}
+          />
+          <IonInput
+            label="Max price"
+            labelPlacement="stacked"
+            fill="outline"
+            type="number"
+            min="0"
+            placeholder="500.00"
+            value={maxAmount}
+            onIonInput={(event) => setMaxAmount(String(event.detail.value ?? ''))}
+          />
+          <IonSelect
+            label="Sort by"
+            labelPlacement="stacked"
+            fill="outline"
+            value={sort}
+            interface="popover"
+            onIonChange={(event) => setSort(String(event.detail.value ?? 'name'))}
+          >
+            <IonSelectOption value="name">Name: A to Z</IonSelectOption>
+            <IonSelectOption value="-name">Name: Z to A</IonSelectOption>
+            <IonSelectOption value="price">Price: low to high</IonSelectOption>
+            <IonSelectOption value="-price">Price: high to low</IonSelectOption>
+          </IonSelect>
           <IonButton size="small" onClick={applyFilters}>
             Search
           </IonButton>
@@ -234,8 +307,9 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
           <ErrorState message={error} onRetry={() => void load()} />
         ) : products.length === 0 ? (
           <EmptyState
-            title={filtered ? 'No drinks found' : 'No products yet'}
+            title={filtered ? 'No drinks found matching your search.' : 'No products yet'}
             message={filtered ? 'Try another search or category.' : 'Check back after the menu is updated.'}
+            action={filtered ? { label: 'Browse menu', onClick: clearFilters } : undefined}
           />
         ) : (
           <>
@@ -248,32 +322,36 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
                 {loadingMore ? 'Loading…' : 'Load more'}
               </IonButton>
             ) : null}
-            {!filtered && highlights ? (
-              <>
-                {highlightStrip("Today's specials", highlights.special_products)}
-                {highlightStrip('Featured drinks & bites', highlights.featured_products)}
-                {highlights.best_sellers.length > 0 ? (
-                  <section className="cafebara-highlight-section">
-                    <h2 className="cafebara-section-title">{publicView ? 'Most ordered menu' : 'Best sellers'}</h2>
-                    <IonList lines="none" className="cafebara-best-sellers">
-                      {highlights.best_sellers.map((item, index) => (
-                        <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
-                          <span className="cafebara-rank" slot="start">
-                            #{index + 1}
-                          </span>
-                          <IonLabel>
-                            <h3>{item.product_name}</h3>
-                            <p>{item.quantity} sold</p>
-                          </IonLabel>
-                        </IonItem>
-                      ))}
-                    </IonList>
-                  </section>
-                ) : null}
-              </>
-            ) : null}
           </>
         )}
+        {!filtered && highlights ? (
+          <>
+            {highlightStrip("Today's specials", highlights.special_products)}
+            {highlightStrip('Featured drinks & bites', highlights.featured_products)}
+            <section className="cafebara-highlight-section">
+              <h2 className="cafebara-section-title">{publicView ? 'Most ordered menu' : 'Best sellers'}</h2>
+              {highlights.best_sellers.length > 0 ? (
+                <IonList lines="none" className="cafebara-best-sellers">
+                  {highlights.best_sellers.map((item, index) => (
+                    <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
+                      <span className="cafebara-rank" slot="start">
+                        #{index + 1}
+                      </span>
+                      <IonLabel>
+                        <h3>{item.product_name}</h3>
+                        <p>{item.quantity} sold</p>
+                      </IonLabel>
+                    </IonItem>
+                  ))}
+                </IonList>
+              ) : (
+                <IonText color="medium">
+                  <p>No completed orders yet.</p>
+                </IonText>
+              )}
+            </section>
+          </>
+        ) : null}
       </IonContent>
     </IonPage>
   );

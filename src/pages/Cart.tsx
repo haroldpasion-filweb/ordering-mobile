@@ -65,8 +65,8 @@ export default function Cart(): React.JSX.Element {
           <ErrorState message={error} onRetry={() => void load()} />
         ) : !cart || cart.lines.length === 0 ? (
           <EmptyState
-            title="Your cart is empty"
-            message="Browse the menu and add something you like."
+            title="Your cart is waiting for its first drink."
+            message="Browse our menu to get started."
             action={{ label: 'Browse menu', onClick: () => navigate('/products') }}
           />
         ) : (
@@ -117,7 +117,8 @@ export default function Cart(): React.JSX.Element {
             </IonList>
             <div className="cafebara-total">
               <IonText>
-                <span>Total</span>
+                <span>Order summary</span>
+                <p>Items: {cart.count}</p>
                 <h2>₱{Number(cart.total).toFixed(2)}</h2>
               </IonText>
             </div>
