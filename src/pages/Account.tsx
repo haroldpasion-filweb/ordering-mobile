@@ -8,7 +8,7 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { cashOutline, heartOutline, logOutOutline, starOutline, trophyOutline } from 'ionicons/icons';
+import { cashOutline, createOutline, heartOutline, logOutOutline, starOutline, trophyOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -93,6 +93,10 @@ export default function Account(): React.JSX.Element {
             <p>{user?.email}</p>
           </IonText>
         </div>
+        <IonButton expand="block" fill="outline" onClick={() => navigate('/account/settings')}>
+          <IonIcon aria-hidden="true" icon={createOutline} slot="start" />
+          Edit account
+        </IonButton>
         {loading ? (
           <LoadingState label="Loading your account…" />
         ) : error || !summary || !loyalty || !progress ? (

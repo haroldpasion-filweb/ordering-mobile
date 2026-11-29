@@ -20,6 +20,18 @@ describe('cartService', () => {
     });
   });
 
+  it('emits the new count after a cart mutation', async () => {
+    const listener = vi.fn();
+    window.addEventListener('cafebara:cartchange', listener);
+    vi.mocked(request).mockResolvedValue({ lines: [], total: '0.00', count: 2 } as CartSummary);
+
+    await addToCart(7);
+
+    const event = listener.mock.calls[0][0] as CustomEvent<{ count: number }>;
+    expect(event.detail).toEqual({ count: 2 });
+    window.removeEventListener('cafebara:cartchange', listener);
+  });
+
   it('falls back to one for non-positive or fractional quantities', () => {
     expect(normalizeQuantity('4')).toBe(4);
     expect(normalizeQuantity('2.5')).toBe(1);

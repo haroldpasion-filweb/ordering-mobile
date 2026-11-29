@@ -98,6 +98,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 
 ## Changelog
 
+- 2026-11-28 (refactor, local): account settings was a global drawer entry -> profile had no visible edit action -> Account now navigates to /account/settings through Edit account. Test: Account
 - 2026-11-28 (feat, local): passwords were masked with no reveal control -> slotted Ionic password toggles into login, register and settings fields. Test: Login
 - 2026-11-28 (feat, local): account had no self-service screens -> added profile, password and deactivation forms plus session cleanup. Test: authService.test.ts
 - 2026-11-28 (refactor, local): auth forms lacked the web brand identity -> added logo panel and separated form card. Test: Login

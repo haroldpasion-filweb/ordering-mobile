@@ -80,4 +80,5 @@ polling cleanup; add `src/pages/OrderDetail.test.tsx`.
 
 ## Changelog
 
+- 2026-11-28 (fix, local): status badge and long order number overflowed detail rows -> ion-text inline and badges nowrap -> shared CSS wraps both. Test: browser audit
 - 2026-11-28 (docs, initial): mapped status timeline, 20 s poll and cancel path. Test: OrderDetail.load

@@ -73,6 +73,7 @@ npm run test:unit -- src/App.test.tsx
 - Prices are strings; subtotals come from the server and are formatted with `Number(...).toFixed(2)`.
 - Cart is per token owner, so switching accounts requires a reload to avoid showing the old cart.
 - `addToCart` normalizes invalid detail quantities to 1 before POSTing `product_id` and `quantity`.
+- Cart mutations emit `cafebara:cartchange` with the new count so the header badge updates without a reload.
 
 ## Tests
 
@@ -81,5 +82,6 @@ proves the shell renders. No dedicated test for screen quantity branches or remo
 
 ## Changelog
 
+- 2026-11-28 (feat, local): header cart count stayed stale -> no mutation event -> cart service emits count on cafebara:cartchange. Test: addToCart
 - 2026-11-28 (feat, local): detail Add always sent one unit -> quantity input had no service path -> added integer normalization and the selected quantity payload. Test: normalizeQuantity
 - 2026-11-28 (docs, initial): mapped server-owned cart mutations and empty-state path. Test: Cart.change

@@ -35,7 +35,7 @@ unreachable.
 - `/` redirects to `/products`; `/*` renders `ProtectedShell` inside `RequireAuth`.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
 - `IonMenu menuId="main"` pairs with `IonRouterOutlet id="main-content"`; `IonMenuToggle` closes the drawer on navigation.
-- Drawer links: Menu, Cart, Orders, Rewards, Favorites, Notifications, Account settings and Account.
+- Drawer links use customer labels: Browse menu, My cart, Orders, My rewards, Saved favorites, Notifications and Account. Account settings is reached from Account → Edit account.
 
 ## Example use
 
@@ -52,6 +52,8 @@ unreachable.
 
 ## Changelog
 
+- 2026-11-28 (refactor, local): settings duplicated profile actions -> drawer exposed it directly -> moved entry into Account → Edit account. Test: App
+- 2026-11-28 (refactor, local): drawer labels differed from web -> generic wording -> web-style customer labels. Test: App
 - 2026-11-28 (feat, local): navigation was crowded into the profile and tabs -> replaced the tab bar with a drawer plus header shortcuts. Test: App
 - 2026-11-28 (feat, local): account settings had no route -> registered /account/settings inside ProtectedTabs. Test: App
 - 2026-11-28 (feat, local): customer screens had no routes -> added rewards, favorites and notifications. Test: App

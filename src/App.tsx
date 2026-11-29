@@ -20,7 +20,6 @@ import {
   notificationsOutline,
   personCircleOutline,
   receiptOutline,
-  settingsOutline,
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
@@ -70,13 +69,12 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: 'Menu', path: '/products', icon: homeOutline },
-  { label: 'Cart', path: '/cart', icon: cartOutline, exact: true },
+  { label: 'Browse menu', path: '/products', icon: homeOutline },
+  { label: 'My cart', path: '/cart', icon: cartOutline, exact: true },
   { label: 'Orders', path: '/orders', icon: receiptOutline },
-  { label: 'Rewards', path: '/rewards', icon: giftOutline, exact: true },
-  { label: 'Favorites', path: '/favorites', icon: heartOutline, exact: true },
+  { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true },
+  { label: 'Saved favorites', path: '/favorites', icon: heartOutline, exact: true },
   { label: 'Notifications', path: '/notifications', icon: notificationsOutline, exact: true },
-  { label: 'Account settings', path: '/account/settings', icon: settingsOutline, exact: true },
   { label: 'Account', path: '/account', icon: personCircleOutline, exact: true },
 ];
 
@@ -104,7 +102,7 @@ function ProtectedShell(): React.JSX.Element {
             <IonImg aria-hidden="true" src="/Cafebara_logo-320.png" alt="" />
             <span>
               <strong>Cafébara</strong>
-              <small>Café &amp; ordering</small>
+              <small style={{ fontFamily: 'monospace' }}>Café &amp; ordering</small>
             </span>
           </div>
           <IonList lines="none" className="cafebara-menu-list">
@@ -120,7 +118,7 @@ function ProtectedShell(): React.JSX.Element {
               );
             })}
           </IonList>
-          <p className="cafebara-menu-footnote">Customer ordering, anywhere in the café.</p>
+          <p className="cafebara-menu-footnote">Find a favorite, place an order, and follow its progress.</p>
         </IonContent>
       </IonMenu>
       <IonRouterOutlet id="main-content">

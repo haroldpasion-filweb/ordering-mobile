@@ -18,6 +18,34 @@
   border-radius: 10px;
 }
 
+.cafebara-more-button {
+  position: relative;
+}
+
+.cafebara-more-button[data-unread]::after {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  display: flex;
+  min-width: 17px;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ion-color-danger);
+  color: #fff;
+  content: attr(data-unread);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cafebara-quick-nav ion-badge {
+  min-width: 22px;
+  text-align: center;
+}
+
 ion-popover::part(content) {
   --background: var(--cafebara-surface);
   --color: var(--ion-text-color);
@@ -41,6 +69,7 @@ ion-popover::part(content) {
 .cafebara-brand-name {
   font-size: 15px;
   font-weight: 700;
+  font-family: monospace;
 }
 
 .cafebara-brand-caption {
@@ -285,10 +314,11 @@ ion-popover::part(content) {
   border-bottom: 1px solid var(--cafebara-border);
 }
 
-.cafebara-menu-brand img {
+.cafebara-menu-brand ion-img {
+  display: block;
+  flex: 0 0 42px;
   width: 42px;
   height: 42px;
-  object-fit: contain;
 }
 
 .cafebara-menu-brand span {
@@ -298,7 +328,6 @@ ion-popover::part(content) {
 }
 
 .cafebara-menu-brand strong {
-  color: var(--ion-color-primary);
   font-size: 17px;
 }
 
@@ -686,4 +715,146 @@ ion-popover::part(content) {
   color: var(--ion-color-primary);
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Responsive guards: let long labels wrap instead of stretching their containers. */
+.cafebara-intro,
+.cafebara-detail,
+.cafebara-order-detail,
+.cafebara-checkout,
+.cafebara-auth-panel,
+.cafebara-panel,
+.cafebara-product-card,
+.cafebara-order-list ion-card,
+.cafebara-state,
+ion-card-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cafebara-product-row,
+.cafebara-order-row,
+.cafebara-detail-head,
+.cafebara-progress-head,
+.cafebara-reward-stats,
+.cafebara-total,
+.cafebara-order-actions,
+.cafebara-product-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cafebara-product-row > *,
+.cafebara-order-row > *,
+.cafebara-detail-head > *,
+.cafebara-progress-head > *,
+.cafebara-reward-stats > *,
+.cafebara-checkout-line > * {
+  min-width: 0;
+}
+
+ion-content h1,
+ion-content h2,
+ion-content h3,
+ion-content p,
+ion-content span,
+ion-content strong,
+ion-content small,
+ion-content ion-text,
+ion-content ion-label {
+  overflow-wrap: anywhere;
+}
+
+.cafebara-cart-list ion-label,
+.cafebara-order-detail ion-label,
+.cafebara-order-list ion-label,
+.cafebara-notification-list ion-label,
+.cafebara-favorite-list ion-label,
+.cafebara-review-list ion-label,
+.cafebara-ledger ion-label,
+.cafebara-best-sellers ion-label,
+.cafebara-quick-links ion-label,
+.cafebara-settings-list ion-label,
+.cafebara-timeline ion-label {
+  white-space: normal !important;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.cafebara-order-row ion-badge,
+.cafebara-product-badges ion-badge,
+.cafebara-quick-nav ion-badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.cafebara-product-row ion-text,
+.cafebara-order-row ion-text,
+.cafebara-detail-head ion-text {
+  display: block;
+  max-width: 100%;
+}
+
+.cafebara-product-row ion-text,
+.cafebara-order-row ion-text,
+.cafebara-order-row > ion-icon,
+.cafebara-detail-head > ion-button {
+  flex-shrink: 0;
+}
+
+.cafebara-checkout-line {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.cafebara-reward-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.cafebara-kpi-card strong {
+  white-space: normal;
+}
+
+.cafebara-kpi-card span,
+.cafebara-kpi-card small {
+  padding-right: 26px;
+}
+
+@media (max-width: 380px) {
+  .cafebara-brand-caption {
+    display: none;
+  }
+
+  .cafebara-brand-logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cafebara-toolbar-title {
+    font-size: 14px;
+  }
+
+  .cafebara-menu-filters ion-input,
+  .cafebara-menu-filters ion-select {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 340px) {
+  .cafebara-brand-copy {
+    display: none;
+  }
+
+  .cafebara-intro,
+  .cafebara-detail,
+  .cafebara-order-detail,
+  .cafebara-checkout,
+  .cafebara-auth-form {
+    padding: 14px;
+  }
+
+  .cafebara-order-list ion-card-content {
+    padding: 12px;
+  }
 }

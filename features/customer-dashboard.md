@@ -16,7 +16,7 @@ tests:
 data: [customer-summary]
 config: []
 connections:
-  - auth-session: logout clears the bearer session; settings are reachable from the drawer.
+  - auth-session: logout clears the bearer session; Edit account opens settings from this screen.
   - loyalty-rewards: reads the same loyalty summary for the tier KPI and progress bar.
   - favorites-manage: favorite_count and favorite_product KPIs come from saved products.
 hubs:
@@ -61,7 +61,7 @@ http://localhost:8100/account
 3. `getCustomerSummary()` fetches order count, completed spend and favorite figures.
 4. `getLoyalty()` fetches points, tier and lifetime totals.
 5. The screen renders KPI cards and a tier progress bar using the web thresholds.
-6. Navigation to rewards, favorites, notifications, orders and settings comes from the drawer or header popover.
+6. Navigation to rewards, favorites, notifications and orders comes from the drawer or header popover; settings opens through Edit account here.
 7. Log out calls `signOut()` from `AuthContext` and navigates to `/login`.
 
 ## Gotchas
@@ -76,6 +76,7 @@ http://localhost:8100/account
 
 ## Changelog
 
+- 2026-11-28 (feat, local): settings lived in the drawer instead of the profile -> account had no edit entry -> added Edit account on the Account screen. Test: Account
 - 2026-11-28 (refactor, local): quick links duplicated the new drawer and header navigation -> removed the in-screen service list and its unread fetch. Test: Account
 - 2026-11-28 (feat, local): account had no settings entry point -> added the quick link to profile, password and deactivation. Test: Account
 - 2026-11-28 (feat, local): mobile had no customer statistics -> added summary KPIs and service links. Test: getCustomerSummary

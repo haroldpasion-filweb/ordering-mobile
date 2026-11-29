@@ -16,6 +16,8 @@ files:
   - src/components/StatusBadge.tsx
 tests:
   - src/App.test.tsx
+  - src/components/AppHeader.test.tsx
+  - src/theme/app.css.test.ts
 data: []
 config: []
 updated: 2026-11-28
@@ -31,7 +33,8 @@ status-specific screens deviate.
 
 ## Contract
 
-- `AppHeader({title, actions?})` → cream toolbar with logo/brand lockup, drawer button, theme toggle, optional actions and a three-dot quick-nav popover on protected screens.
+- `AppHeader({title, actions?})` → cream toolbar with logo, drawer, theme toggle, actions and a three-dot popover (`isOpen` + `event`) on protected screens.
+- Header quick nav uses web labels; My cart shows a count, Notifications shows unread, and the three-dot button pings while unread exists.
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
 - `ProductCard({product, onOpen, onAdd, busy?, favorite?, onToggleFavorite?})`: card opens detail; Add stops propagation; heart optional; card shows special/featured badges, rating and stock_label.
 - `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic badge color.
@@ -55,6 +58,9 @@ status-specific screens deviate.
 
 ## Changelog
 
+- 2026-11-28 (fix, local): cards and badges overflowed narrow rows -> shared flex rules had no wrap guards -> theme CSS wraps them. Test: app.css.test.ts
+- 2026-11-28 (feat, local): header counts were missing -> linked quick nav to server counts -> added unread ping and badges. Test: AppHeader.test.tsx
+- 2026-11-28 (fix, local): three-dot button did not open the popover -> inline IonPopover had event but no isOpen -> set isOpen from the click event. Test: AppHeader
 - 2026-11-28 (feat, local): special items were hard to spot and navigation was tucked into Account -> added product badges, drawer/theme buttons and header quick links. Test: AppHeader
 - 2026-11-28 (feat, local): menu cards lacked web-style rating and stock -> Product type had no card fields -> ProductCard renders rating and stock_label meta. Test: ProductCard
 - 2026-11-28 (fix, local): product photos were blank in the browser -> relative API paths hit the SPA origin -> ProductCard renders assetUrl(product.image_url). Test: assetUrl
