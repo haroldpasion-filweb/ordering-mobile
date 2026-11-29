@@ -11,7 +11,7 @@ import {
   useIonToast,
 } from '@ionic/react';
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +20,9 @@ import { firstError } from '../services/api';
 export default function Login(): React.JSX.Element {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
+  const destination = from?.startsWith('/') && !from.startsWith('//') ? from : '/products';
   const [presentToast] = useIonToast();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -33,7 +36,7 @@ export default function Login(): React.JSX.Element {
     setBusy(true);
     try {
       await signIn(username.trim(), password);
-      navigate('/products', { replace: true });
+      navigate(destination, { replace: true });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
     } finally {

@@ -4,7 +4,7 @@ title: Authentication session
 kind: feature
 domain: auth
 status: draft
-summary: Login, registration, password visibility, account settings and logout manage the bearer session.
+summary: Login, registration, sign-in return paths, password visibility, account settings and logout manage the bearer session.
 aliases: []
 entry:
   - screen /login
@@ -28,7 +28,7 @@ hubs:
   - hub-api-client: token header, 401 cleanup and error text all come from request()
   - hub-app-routing: RequireAuth wraps ProtectedTabs and redirects to /login
   - hub-ui-components: auth screens use AppHeader and StateViews; settings uses Ionic list inputs
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Authentication session
@@ -53,7 +53,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 
 | Entry | Handler | Kind / access | Note |
 |---|---|---|---|
-| `/login` | `Login` | screen, public | Redirects to `/products` when `user` already set |
+| `/login` | `Login` | screen, public | Redirects to `location.state.from` or `/products` when `user` already set |
 | `/register` | `Register` | screen, public | Same redirect; posts `RegisterPayload` |
 | `/account/settings` | `AccountSettings` | screen, bearer | Profile, password and deactivation forms |
 | `cafebara:unauthorized` | `AuthProvider` listener | event | Fired by `request()` on 401; clears `user` |
@@ -71,7 +71,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 
 1. `Login.submit` validates non-empty username/password, sets `busy`.
 2. `useAuth.signIn` calls `authService.login`, then `setToken` and `authService.profile`.
-3. `AuthProvider` stores `UserProfile`; `Login` navigates to `/products`.
+3. `AuthProvider` stores `UserProfile`; `Login` navigates to `location.state.from` for a safe internal path, otherwise `/products`.
 4. On reload, `AuthProvider` effect calls `getToken` then `authService.profile`.
 5. Failed profile clears token; `ready` becomes true either way.
 6. `Register.submit` sends camelCase fields via `useAuth.signUp`; same token path.
@@ -87,6 +87,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 - `signOut` clears local state even when the revoke call fails (try/finally).
 - `RegisterPayload` uses camelCase field names; backend form rules expect exactly those names.
 - `ready` gates `RequireAuth`; rendering protected screens before it causes a login flicker.
+- `from` must start with a single `/`; external or protocol-relative paths fall back to `/products`.
 - The unauthorized event listener is removed on unmount; it is registered inside `AuthProvider`.
 - Password change and deactivation revoke every backend token; the screen clears local state immediately.
 - `IonInputPasswordToggle` handles show/hide inside `IonInput`; no password state is duplicated in React.
@@ -98,6 +99,7 @@ Backend equivalents: `POST /api/register`, `POST /api/login`, `GET /api/profile`
 
 ## Changelog
 
+- 2026-11-29 (feat, local): sign-in from a guest product lost the return target -> Login always used /products -> honor safe internal location.state.from paths. Test: Login
 - 2026-11-28 (refactor, local): account settings was a global drawer entry -> profile had no visible edit action -> Account now navigates to /account/settings through Edit account. Test: Account
 - 2026-11-28 (feat, local): passwords were masked with no reveal control -> slotted Ionic password toggles into login, register and settings fields. Test: Login
 - 2026-11-28 (feat, local): account had no self-service screens -> added profile, password and deactivation forms plus session cleanup. Test: authService.test.ts

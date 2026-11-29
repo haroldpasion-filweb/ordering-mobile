@@ -46,7 +46,7 @@ Token changes update the whole app, including Android WebView.
 - Drawer brand logo is a 42×42 `ion-img` host; the header logo stays 30px.
 - `index.html`, `manifest.json` carry Cafébara title/favicon/theme color.
 - Android launcher/splash PNGs use logo on cream; `values-v31/styles.xml` matches Android 12+.
-- Shared `cafebara-*` classes cover toolbar/auth/cards/filters/meta/settings/states/qty/total/timeline.
+- Shared `cafebara-*` classes cover toolbar/auth/public/cards/category/rating/stock/reviews/filters/meta/settings/states/qty/total/timeline.
 - Three-dot ping: `cafebara-more-button[data-unread]`; quick badges: Ionic primary/danger.
 - Shared rows wrap, children get `min-width:0`, and long text uses `overflow-wrap:anywhere`.
 - Toolbar/filter breakpoints at 380px and 340px; `ion-text` becomes block inside rows.
@@ -69,13 +69,11 @@ Token changes update the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-11-29 (feat, local): web badge wording and stock states differed -> card/detail visuals were incomplete -> added category, rating, stock and no-review classes. Test: app.css.test.ts
+- 2026-11-29 (refactor, local): public cards duplicated catalog styling -> compact public strip had its own CSS -> landing now reuses shared highlight strips. Test: PublicHome
+- 2026-11-29 (feat, local): guests had no branded landing look -> added public hero, CTA strip and compact highlight cards. Test: PublicHome
 - 2026-11-29 (fix, local): drawer logo rendered at full 320px because `img` selector could not cross `IonImg` shadow DOM -> sized the `ion-img` host to 42×42. Test: app.css.test.ts
 - 2026-11-28 (fix, local): status badges and long names overflowed narrow rows -> non-wrapping flex and inline ion-text -> added wrap guards and breakpoints. Test: app.css.test.ts
 - 2026-11-28 (feat, local): header counts absent -> added unread ping and badges. Test: AppHeader.test.tsx
 - 2026-11-28 (feat, local): OS-only dark mode -> class palette plus persisted header toggle. Test: themeService
 - 2026-11-28 (feat, local): filters/cards/settings unstyled -> added shared classes. Test: app.css
-- 2026-11-28 (feat, local): highlights unstyled -> added highlight/rank classes. Test: app.css
-- 2026-11-28 (feat, local): dashboard/rewards/inbox unstyled -> added panel/progress/card classes. Test: app.css
-- 2026-11-28 (refactor, local): default Ionic chrome -> branded lists/cards/states/tabs and Android assets. Test: app.css
-- 2026-11-28 (refactor, local): generic mobile colors -> synced web tokens, logo and auth panels. Test: AppHeader
-- 2026-11-28 (docs, initial): captured palette, dark query and class prefix. Test: app.css

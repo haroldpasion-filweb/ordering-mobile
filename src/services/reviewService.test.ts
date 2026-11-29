@@ -18,7 +18,9 @@ describe('reviewService', () => {
       eligible_orders: [{ id: 9, order_number: 'CB-9' }],
     });
     await expect(getReviews(7)).resolves.toMatchObject({ product_id: 7 });
-    expect(request).toHaveBeenCalledWith('/reviews?product_id=7');
+    expect(request).toHaveBeenCalledWith('/reviews?product_id=7', { auth: true });
+    await getReviews(7, false);
+    expect(request).toHaveBeenCalledWith('/reviews?product_id=7', { auth: false });
 
     vi.mocked(request).mockResolvedValue({ id: 1, rating: 5, review: 'Great', created_at: 1 });
     await createReview({ product_id: 7, order_id: 9, rating: 5, review: 'Great' });

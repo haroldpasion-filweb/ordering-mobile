@@ -26,7 +26,11 @@ import { getHighlights, listCategories, listProducts } from '../services/catalog
 import { addFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
 import type { Category, PaginationMeta, Product, ProductHighlights } from '../services/types';
 
-export default function Products(): React.JSX.Element {
+interface Props {
+  publicView?: boolean;
+}
+
+export default function Products({ publicView = false }: Props): React.JSX.Element {
   const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [products, setProducts] = useState<Product[]>([]);
@@ -56,15 +60,15 @@ export default function Products(): React.JSX.Element {
       setLoading(true);
       setError(null);
       try {
-        const [menu, saved, featured] = await Promise.all([
+        const [menu, featured, saved] = await Promise.all([
           listProducts({ q, categoryId: category, page: 0 }),
-          listFavorites(),
           getHighlights(),
+          publicView ? Promise.resolve(null) : listFavorites(),
         ]);
         setProducts(menu.products);
         setPagination(menu.pagination ?? null);
         setPage(0);
-        setFavoriteIds(saved.favorites.map((favorite) => favorite.product_id));
+        setFavoriteIds(saved ? saved.favorites.map((favorite) => favorite.product_id) : []);
         setHighlights(featured);
       } catch (loadError) {
         setError(firstError(loadError));
@@ -72,11 +76,19 @@ export default function Products(): React.JSX.Element {
         setLoading(false);
       }
     },
-    [activeCategory, activeQuery],
+    [activeCategory, activeQuery, publicView],
   );
 
+  useEffect(() => {
+    if (publicView) {
+      void Promise.resolve().then(() => load());
+    }
+  }, [publicView, load]);
+
   useIonViewWillEnter(() => {
-    void load();
+    if (!publicView) {
+      void load();
+    }
   });
 
   function applyFilters() {
@@ -112,6 +124,10 @@ export default function Products(): React.JSX.Element {
   }
 
   async function add(product: Product) {
+    if (publicView) {
+      navigate('/login', { state: { from: `/products/${product.id}` } });
+      return;
+    }
     setAdding(product.id);
     try {
       await addToCart(product.id);
@@ -151,9 +167,10 @@ export default function Products(): React.JSX.Element {
         key={product.id}
         product={product}
         busy={adding === product.id}
-        favorite={favoriteIds.includes(product.id)}
-        favoriteBusy={favoriteBusy === product.id}
-        onToggleFavorite={() => void toggleFavorite(product)}
+        addLabel={publicView ? 'Sign in' : 'Add'}
+        favorite={publicView ? undefined : favoriteIds.includes(product.id)}
+        favoriteBusy={publicView ? undefined : favoriteBusy === product.id}
+        onToggleFavorite={publicView ? undefined : () => void toggleFavorite(product)}
         onOpen={() => navigate(`/products/${product.id}`)}
         onAdd={() => void add(product)}
       />
@@ -176,13 +193,18 @@ export default function Products(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Menu" />
+      <AppHeader title="Menu" publicRoute={publicView} />
       <IonContent className="ion-padding">
         <div className="cafebara-intro">
           <IonText>
             <h1>Cafébara menu</h1>
-            <p>Fresh coffee and pastries, made for your day.</p>
+            <p>
+              {publicView
+                ? 'Browse active drinks and bites. Sign in to add items to your cart.'
+                : 'Fresh coffee and pastries, made for your day.'}
+            </p>
           </IonText>
+          {publicView ? <IonButton routerLink="/login">Sign in to order</IonButton> : null}
         </div>
         <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
           <IonRefresherContent />
@@ -244,7 +266,7 @@ export default function Products(): React.JSX.Element {
                 {highlightStrip('Featured drinks & bites', highlights.featured_products)}
                 {highlights.best_sellers.length > 0 ? (
                   <section className="cafebara-highlight-section">
-                    <h2 className="cafebara-section-title">Best sellers</h2>
+                    <h2 className="cafebara-section-title">{publicView ? 'Most ordered menu' : 'Best sellers'}</h2>
                     <IonList lines="none" className="cafebara-best-sellers">
                       {highlights.best_sellers.map((item, index) => (
                         <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>

@@ -1,0 +1,140 @@
+import { IonButton, IonContent, IonImg, IonItem, IonLabel, IonList, IonPage, IonText, useIonToast } from '@ionic/react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import AppHeader from '../components/AppHeader';
+import ProductCard from '../components/ProductCard';
+import { useAuth } from '../context/AuthContext';
+import { firstError } from '../services/api';
+import { addToCart } from '../services/cartService';
+import { getHighlights } from '../services/catalogService';
+import type { BestSeller, Product, ProductHighlights } from '../services/types';
+
+export default function PublicHome(): React.JSX.Element {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [presentToast] = useIonToast();
+  const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
+  const [adding, setAdding] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    void getHighlights()
+      .then((result) => {
+        if (active) {
+          setHighlights(result);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setHighlights(null);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function add(product: Product): Promise<void> {
+    if (!user) {
+      navigate('/login', { state: { from: `/products/${product.id}` } });
+      return;
+    }
+
+    setAdding(product.id);
+    try {
+      await addToCart(product.id);
+      await presentToast({
+        message: `${product.name} added to your cart.`,
+        duration: 1800,
+        color: 'success',
+        position: 'top',
+      });
+    } catch (error) {
+      await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
+    } finally {
+      setAdding(null);
+    }
+  }
+
+  function productCard(product: Product): React.JSX.Element {
+    return (
+      <ProductCard
+        key={product.id}
+        product={product}
+        addLabel={user ? 'Add' : 'Sign in'}
+        busy={adding === product.id}
+        onOpen={() => navigate(`/products/${product.id}`)}
+        onAdd={() => void add(product)}
+      />
+    );
+  }
+
+  function strip(title: string, items: Product[]): React.JSX.Element | null {
+    if (items.length === 0) {
+      return null;
+    }
+    return (
+      <section className="cafebara-highlight-section">
+        <h2 className="cafebara-section-title">{title}</h2>
+        <div className="cafebara-highlight-strip">{items.map(productCard)}</div>
+      </section>
+    );
+  }
+
+  function bestSellers(items: BestSeller[]): React.JSX.Element | null {
+    if (items.length === 0) {
+      return null;
+    }
+    return (
+      <section className="cafebara-highlight-section">
+        <h2 className="cafebara-section-title">Most ordered menu</h2>
+        <IonList lines="none" className="cafebara-best-sellers">
+          {items.map((item, index) => (
+            <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
+              <span className="cafebara-rank" slot="start">
+                #{index + 1}
+              </span>
+              <IonLabel>
+                <h3>{item.product_name}</h3>
+                <p>{item.quantity} sold</p>
+              </IonLabel>
+            </IonItem>
+          ))}
+        </IonList>
+      </section>
+    );
+  }
+
+  return (
+    <IonPage>
+      <AppHeader title="Cafébara" />
+      <IonContent className="ion-padding cafebara-public">
+        <section className="cafebara-public-hero">
+          <IonImg aria-hidden="true" className="cafebara-public-logo" src="/Cafebara_logo-320.png" alt="" />
+          <IonText>
+            <h1>Good coffee, without the wait.</h1>
+            <p>Browse featured drinks, see what everyone is ordering, and grab today&apos;s specials.</p>
+          </IonText>
+          <div className="cafebara-public-actions">
+            <IonButton routerLink={user ? '/products' : '/login'}>{user ? 'Order now' : 'Sign in to order'}</IonButton>
+            <IonButton fill="outline" routerLink="/products">
+              Browse menu
+            </IonButton>
+          </div>
+          {user ? null : <p className="cafebara-public-note">Orders, rewards and account features after sign in.</p>}
+        </section>
+
+        {highlights ? (
+          <div className="cafebara-public-highlights">
+            {strip("Today's specials", highlights.special_products)}
+            {strip('Featured drinks & bites', highlights.featured_products)}
+            {bestSellers(highlights.best_sellers)}
+          </div>
+        ) : null}
+      </IonContent>
+    </IonPage>
+  );
+}

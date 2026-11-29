@@ -50,6 +50,7 @@ export interface Product {
   is_special: boolean | number;
   status: number;
   image_url: string | null;
+  category_name?: string;
   rating: { average: number; count: number } | null;
   stock_status: 'in' | 'low' | 'out';
   stock_label: string;
@@ -182,6 +183,8 @@ export interface Review {
   rating: number;
   review: string;
   created_at: number;
+  customer_name?: string;
+  order_number?: string;
 }
 
 export interface ReviewSummary {

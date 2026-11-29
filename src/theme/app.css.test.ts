@@ -13,3 +13,11 @@ test('responsive guards wrap long rows, badges and narrow toolbars', () => {
   expect(css).toMatch(/@media \(max-width:\s*380px\)/);
   expect(css).toMatch(/ion-content ion-label[^{]*\{[^}]*overflow-wrap:\s*anywhere/s);
 });
+
+test('product cards and detail mirror web badge, rating and stock states', () => {
+  expect(css).toMatch(/\.cafebara-product-category\s*\{/);
+  expect(css).toMatch(/\.cafebara-stock-badge\s*\{/);
+  expect(css).toMatch(/\.cafebara-rating\s*\{/);
+  expect(css).toMatch(/\.cafebara-rating-empty\s*\{/);
+  expect(css).toMatch(/\.cafebara-review-stars\s*\{/);
+});

@@ -16,6 +16,7 @@ files:
   - src/services/types.ts
 tests:
   - src/App.test.tsx
+  - src/pages/ProductDetail.test.tsx
   - src/services/catalogService.test.ts
   - src/services/cartService.test.ts
 data: []
@@ -27,7 +28,7 @@ connections:
 hubs:
   - hub-api-client: listProducts/getProduct unwrap the envelope and pagination meta
   - hub-ui-components: ProductCard and StateViews render every item and state
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Catalog browsing
@@ -51,8 +52,8 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 | Entry | Handler | Kind / access | Note |
 |---|---|---|---|
-| `/products` | `Products` | screen, public | Also the default drawer screen and `/` redirect target |
-| `/products/:id` | `ProductDetail` | screen, public | `id` read from `useParams` |
+| `/products` | `Products` | screen, public | Guest browse with `publicView`; signed-in users get the protected menu. |
+| `/products/:id` | `ProductDetail` | screen, public | Guest detail with `publicView`; `id` read from `useParams`. |
 | `-> hub-app-routing` | `IonMenu` Menu link | inherited | Drawer entry points at `/products` |
 
 ## Chain
@@ -60,18 +61,18 @@ npm run test:unit -- src/services/catalogService.test.ts
 - Entry: `Products`, `ProductDetail` in `src/pages/`.
 - Logic: `listProducts`, `listCategories`, `getProduct` in `catalogService`; `addToCart` in `cartService`.
 - Data: `Product` and `Category` rows from public endpoints; no local cache.
-- Presentation: `ProductCard` with badges and rating/stock meta; `StateViews`, labelled filters, `Load more` and `IonRefresher`.
-- Config: public auth is declared by `auth: false` on the service calls.
+- Presentation: `ProductCard` with badges, rating/stock meta and `RatingStars`; `StateViews`, labelled filters, `Load more` and `IonRefresher`.
+- Config: public auth is declared by `auth: false` on catalog calls and `getReviews(id, false)` for guests.
 
 ## Flow
 
-1. `useIonViewWillEnter` calls `Products.load` on first render and every return.
+1. `useIonViewWillEnter` calls `Products.load` for signed-in users; guests use `useEffect` because public screens sit outside the router outlet.
 2. `listProducts` sends `page`, `q` and `category_id` with `auth:false`; categories load once.
-3. The first page, favorites and highlights load in parallel; errors go to `firstError`.
+3. The first page and highlights load for everyone; favorites load only for signed-in users. Errors go to `firstError`.
 4. Search and Clear set active filters then reload page 0; Load more appends the next page from `meta.pagination`.
-5. `ProductCard` renders name, price, badges, stock label, rating, heart and Add; card click opens detail.
-6. `ProductDetail.load` fetches one product by `Number(id)`.
-7. Detail Add normalizes the selected integer quantity, calls `addToCart`, shows a top toast and navigates to `/cart`.
+5. `ProductCard` renders name, price, category, badges, stock label, rating, optional heart and Add; card click opens detail.
+6. `ProductDetail.load` fetches one product by `Number(id)` plus public reviews; guests skip favorites.
+7. Guest Add routes to `/login` with `from` set to the detail path; signed-in Add normalizes the quantity, calls `addToCart` and navigates to `/cart`.
 8. `IonRefresher` re-runs `load` and completes on both success and failure.
 
 ## Gotchas
@@ -83,16 +84,20 @@ npm run test:unit -- src/services/catalogService.test.ts
 - `image_url` is web-root relative; pass it through `assetUrl` before using it as an `IonImg` source.
 - `description` may be null; render it directly inside `IonText` only.
 - Product `status` is numeric and the backend filters inactive rows; the app does not re-filter.
+- Public screens are outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire there; use `useEffect`.
+- Guest detail hides the heart, quantity picker, View cart and review form; only browsing and public reviews remain.
+- `category_name` may be absent; cards and detail fall back to `Cafébara menu`.
 - `normalizeQuantity` falls back to 1 for blank, zero, negative or fractional input before calling the API.
 
 ## Tests
 
 `src/services/catalogService.test.ts` covers search, category, page and categories; `cartService.test.ts`
-covers quantity normalization and the POST payload; `App.test.tsx` proves the shell renders. Filter
-interaction, Load more and Add-to-cart still have no screen test.
+covers quantity normalization and the POST payload; `ProductDetail.test.tsx` proves guest detail loads
+public data and gates Add. Filter interaction and Load more still have no screen test.
 
 ## Changelog
 
+- 2026-11-29 (feat, local): guests were sent to login instead of the catalog -> screens were protected only -> public /products and /products/:id load data and gate writes. Test: ProductDetail
 - 2026-11-28 (fix, local): results sat below highlights and specials looked plain -> render order and flags -> results lead, highlights hide when filtered, badges added. Test: Products
 - 2026-11-28 (feat, local): menu showed only nine unfiltered products with no rating or stock -> API lacked search and card fields -> added server filters, Load more and card meta. Test: listProducts
 - 2026-11-28 (fix, local): product images failed in the browser -> detail used a backend-relative path as-is -> rendered through assetUrl. Test: assetUrl

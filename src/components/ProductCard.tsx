@@ -1,13 +1,16 @@
 import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonImg, IonText } from '@ionic/react';
-import { addOutline, heart, heartOutline, starOutline } from 'ionicons/icons';
+import { addOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
 
 import { assetUrl } from '../services/api';
 import type { Product } from '../services/types';
+
+import RatingStars from './RatingStars';
 
 interface Props {
   product: Product;
   onOpen: () => void;
   onAdd: () => void;
+  addLabel?: string;
   busy?: boolean;
   favorite?: boolean;
   favoriteBusy?: boolean;
@@ -18,6 +21,7 @@ export default function ProductCard({
   product,
   onOpen,
   onAdd,
+  addLabel = 'Add',
   busy = false,
   favorite,
   favoriteBusy = false,
@@ -29,12 +33,32 @@ export default function ProductCard({
         <IonImg className="cafebara-product-image" src={assetUrl(product.image_url) ?? undefined} alt={product.name} />
       ) : null}
       <IonCardContent>
+        <div className="cafebara-product-labels">
+          <small className="cafebara-product-category">{product.category_name ?? 'Cafébara menu'}</small>
+          <IonBadge
+            className="cafebara-stock-badge"
+            color={product.stock_status === 'out' ? 'danger' : product.stock_status === 'low' ? 'warning' : 'success'}
+          >
+            {product.stock_label}
+          </IonBadge>
+        </div>
         {product.is_special || product.is_featured ? (
           <div className="cafebara-product-badges">
-            {product.is_special ? <IonBadge color="warning">Special</IonBadge> : null}
-            {product.is_featured ? <IonBadge color="primary">Featured</IonBadge> : null}
+            {product.is_special ? (
+              <IonBadge color="warning">
+                <IonIcon aria-hidden="true" icon={flash} slot="start" />
+                Today&apos;s special
+              </IonBadge>
+            ) : null}
+            {product.is_featured ? (
+              <IonBadge color="primary">
+                <IonIcon aria-hidden="true" icon={star} slot="start" />
+                Featured
+              </IonBadge>
+            ) : null}
           </div>
         ) : null}
+        <RatingStars rating={product.rating} />
         <div className="cafebara-product-row">
           <div>
             <h3>{product.name}</h3>
@@ -45,19 +69,6 @@ export default function ProductCard({
           <IonText color="primary">
             <strong>₱{Number(product.price).toFixed(2)}</strong>
           </IonText>
-        </div>
-        <div className="cafebara-product-meta">
-          <IonText color={product.stock_status === 'out' ? 'danger' : 'medium'}>
-            <small>{product.stock_label}</small>
-          </IonText>
-          {product.rating && product.rating.count > 0 ? (
-            <IonText color="primary">
-              <small>
-                <IonIcon aria-hidden="true" icon={starOutline} /> {product.rating.average.toFixed(1)} (
-                {product.rating.count})
-              </small>
-            </IonText>
-          ) : null}
         </div>
         <div className="cafebara-product-actions">
           {onToggleFavorite ? (
@@ -76,14 +87,14 @@ export default function ProductCard({
           ) : null}
           <IonButton
             fill="outline"
-            disabled={busy}
+            disabled={busy || product.stock_status === 'out'}
             onClick={(event) => {
               event.stopPropagation();
               onAdd();
             }}
           >
             <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-            Add
+            {addLabel}
           </IonButton>
         </div>
       </IonCardContent>

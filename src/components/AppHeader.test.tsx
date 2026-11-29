@@ -25,3 +25,25 @@ test('shows web-style quick links and an unread ping on the three-dot button', a
   const more = baseElement.querySelector('.cafebara-more-button');
   await waitFor(() => expect(more).toHaveAttribute('data-unread', '3'));
 });
+
+test('hides quick nav when a public screen passes the route flag', () => {
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/products/7']}>
+      <AppHeader title="Product details" publicRoute />
+    </MemoryRouter>,
+  );
+
+  expect(baseElement.querySelector('.cafebara-more-button')).toBeNull();
+  expect(baseElement.querySelector('.cafebara-quick-nav')).toBeNull();
+});
+
+test('hides quick nav and count badges on the public landing route', () => {
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/']}>
+      <AppHeader title="Cafébara" />
+    </MemoryRouter>,
+  );
+
+  expect(baseElement.querySelector('.cafebara-more-button')).toBeNull();
+  expect(baseElement.querySelector('.cafebara-quick-nav')).toBeNull();
+});

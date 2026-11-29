@@ -16,12 +16,14 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { addOutline, cartOutline, heart, heartOutline, starOutline } from 'ionicons/icons';
-import { useCallback, useState } from 'react';
+import { addOutline, cartOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
+import RatingStars from '../components/RatingStars';
 import { ErrorState, LoadingState } from '../components/StateViews';
+import { useAuth } from '../context/AuthContext';
 import { assetUrl, firstError } from '../services/api';
 import { addToCart, normalizeQuantity } from '../services/cartService';
 import { getProduct } from '../services/catalogService';
@@ -29,8 +31,14 @@ import { addFavorite, isFavorite, listFavorites, removeFavorite } from '../servi
 import { createReview, getReviews } from '../services/reviewService';
 import type { Product, ReviewList } from '../services/types';
 
-export default function ProductDetail(): React.JSX.Element {
+interface Props {
+  publicView?: boolean;
+}
+
+export default function ProductDetail({ publicView = false }: Props): React.JSX.Element {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const isGuest = publicView || !user;
   const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [product, setProduct] = useState<Product | null>(null);
@@ -51,6 +59,15 @@ export default function ProductDetail(): React.JSX.Element {
     setError(null);
     try {
       const productId = Number(id);
+      if (isGuest) {
+        const [nextProduct, nextReviews] = await Promise.all([getProduct(productId), getReviews(productId, false)]);
+        setProduct(nextProduct);
+        setReviews(nextReviews);
+        setFavorite(false);
+        setOrderId(null);
+        return;
+      }
+
       const [nextProduct, saved, nextReviews] = await Promise.all([
         getProduct(productId),
         listFavorites(),
@@ -65,14 +82,26 @@ export default function ProductDetail(): React.JSX.Element {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, isGuest]);
+
+  useEffect(() => {
+    if (isGuest) {
+      void Promise.resolve().then(() => load());
+    }
+  }, [isGuest, load]);
 
   useIonViewWillEnter(() => {
-    void load();
+    if (!isGuest) {
+      void load();
+    }
   });
 
   async function add() {
     if (!product) {
+      return;
+    }
+    if (isGuest) {
+      navigate('/login', { state: { from: `/products/${product.id}` } });
       return;
     }
     setBusy(true);
@@ -138,7 +167,7 @@ export default function ProductDetail(): React.JSX.Element {
 
   return (
     <IonPage>
-      <AppHeader title="Product details" />
+      <AppHeader title="Product details" publicRoute={isGuest} />
       <IonContent className="ion-padding">
         {loading ? (
           <LoadingState label="Loading product…" />
@@ -155,55 +184,66 @@ export default function ProductDetail(): React.JSX.Element {
             ) : null}
             <div className="cafebara-detail-head">
               <IonText>
-                {product.is_special || product.is_featured ? (
-                  <div className="cafebara-product-badges">
-                    {product.is_special ? <IonBadge color="warning">Special</IonBadge> : null}
-                    {product.is_featured ? <IonBadge color="primary">Featured</IonBadge> : null}
-                  </div>
-                ) : null}
+                <div className="cafebara-product-badges">
+                  <IonBadge color="medium">{product.category_name ?? 'Cafébara menu'}</IonBadge>
+                  {product.is_featured ? (
+                    <IonBadge color="primary">
+                      <IonIcon aria-hidden="true" icon={star} slot="start" />
+                      Featured
+                    </IonBadge>
+                  ) : null}
+                  {product.is_special ? (
+                    <IonBadge color="warning">
+                      <IonIcon aria-hidden="true" icon={flash} slot="start" />
+                      Today&apos;s special
+                    </IonBadge>
+                  ) : null}
+                </div>
+                <RatingStars rating={product.rating} />
                 <h1>{product.name}</h1>
                 <p>{product.description}</p>
                 <h2 className="cafebara-price">₱{Number(product.price).toFixed(2)}</h2>
               </IonText>
-              <IonButton
-                fill="clear"
-                color={favorite ? 'danger' : 'medium'}
-                aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
-                disabled={favoriteBusy}
-                onClick={() => void toggleFavorite()}
-              >
-                <IonIcon aria-hidden="true" icon={favorite ? heart : heartOutline} />
-              </IonButton>
+              {isGuest ? null : (
+                <IonButton
+                  fill="clear"
+                  color={favorite ? 'danger' : 'medium'}
+                  aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+                  disabled={favoriteBusy}
+                  onClick={() => void toggleFavorite()}
+                >
+                  <IonIcon aria-hidden="true" icon={favorite ? heart : heartOutline} />
+                </IonButton>
+              )}
             </div>
-            <div className="cafebara-add-quantity">
-              <IonInput
-                label="Quantity"
-                labelPlacement="stacked"
-                fill="outline"
-                type="number"
-                min={1}
-                max={99}
-                value={quantity}
-                onIonInput={(event) => setQuantity(String(event.detail.value ?? '1'))}
-              />
-            </div>
-            <IonButton expand="block" disabled={busy} onClick={() => void add()}>
+            {isGuest ? null : (
+              <div className="cafebara-add-quantity">
+                <IonInput
+                  label="Quantity"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={quantity}
+                  onIonInput={(event) => setQuantity(String(event.detail.value ?? '1'))}
+                />
+              </div>
+            )}
+            <IonButton expand="block" disabled={busy || product.stock_status === 'out'} onClick={() => void add()}>
               <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-              {busy ? 'Adding…' : 'Add selected to cart'}
+              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Add selected to cart'}
             </IonButton>
-            <IonButton expand="block" fill="outline" routerLink="/cart">
-              <IonIcon aria-hidden="true" icon={cartOutline} slot="start" />
-              View cart
-            </IonButton>
+            {isGuest ? null : (
+              <IonButton expand="block" fill="outline" routerLink="/cart">
+                <IonIcon aria-hidden="true" icon={cartOutline} slot="start" />
+                View cart
+              </IonButton>
+            )}
             {reviews ? (
               <section className="cafebara-reviews">
-                <h3>Ratings &amp; reviews</h3>
-                <IonText color="primary">
-                  <strong>
-                    <IonIcon aria-hidden="true" icon={starOutline} /> {reviews.summary.average.toFixed(1)}
-                  </strong>{' '}
-                  <small>({reviews.summary.count} reviews)</small>
-                </IonText>
+                <h3>Customer reviews</h3>
+                <RatingStars rating={reviews.summary} />
                 {reviews.reviews.length === 0 ? (
                   <IonText color="medium">
                     <p>No reviews yet.</p>
@@ -213,15 +253,24 @@ export default function ProductDetail(): React.JSX.Element {
                     {reviews.reviews.map((review) => (
                       <IonItem key={review.id}>
                         <IonLabel className="ion-text-wrap">
-                          <h3>{review.rating} / 5 stars</h3>
+                          <div className="cafebara-review-head">
+                            <h3>{review.customer_name ?? 'Customer'}</h3>
+                            <span className="cafebara-review-stars" aria-label={`${review.rating} out of 5 stars`}>
+                              {'★'.repeat(review.rating)}
+                              <span>{'★'.repeat(5 - review.rating)}</span>
+                            </span>
+                          </div>
                           <p>{review.review}</p>
-                          <small>{new Date(review.created_at * 1000).toLocaleDateString()}</small>
+                          <small>
+                            {new Date(review.created_at * 1000).toLocaleDateString()} · Order{' '}
+                            {review.order_number ?? '—'}
+                          </small>
                         </IonLabel>
                       </IonItem>
                     ))}
                   </IonList>
                 )}
-                {reviews.eligible_orders.length > 0 ? (
+                {!isGuest && reviews.eligible_orders.length > 0 ? (
                   <div className="cafebara-review-form">
                     <h3>Write a review</h3>
                     <IonItem>

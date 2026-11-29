@@ -1,0 +1,122 @@
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, expect, test, vi } from 'vitest';
+
+import { getProduct } from '../services/catalogService';
+import { getReviews } from '../services/reviewService';
+
+import ProductDetail from './ProductDetail';
+
+const state = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  presentToast: vi.fn(),
+}));
+
+vi.mock('@ionic/react', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return { ...actual, useIonToast: () => [state.presentToast, state.presentToast] };
+});
+
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    useNavigate: () => state.navigate,
+    useParams: () => ({ id: '7' }),
+  };
+});
+
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => ({ user: null }),
+}));
+
+vi.mock('../services/catalogService', () => ({
+  getProduct: vi.fn().mockResolvedValue({
+    id: 7,
+    name: 'Iced Latte',
+    description: 'Espresso over ice',
+    price: '95.00',
+    category_id: 1,
+    category_name: 'Coffee',
+    is_featured: 1,
+    is_special: 1,
+    status: 1,
+    image_url: null,
+    rating: { average: 4.5, count: 2 },
+    stock_status: 'in',
+    stock_label: 'In Stock',
+  }),
+}));
+
+vi.mock('../services/reviewService', () => ({
+  getReviews: vi.fn().mockResolvedValue({
+    product_id: 7,
+    reviews: [
+      {
+        id: 1,
+        rating: 5,
+        review: 'Great latte',
+        created_at: 1794932526,
+        customer_name: 'Ana',
+        order_number: 'ORD-7',
+      },
+    ],
+    summary: { average: 5, count: 1 },
+    eligible_orders: [],
+  }),
+  createReview: vi.fn(),
+}));
+
+vi.mock('../services/cartService', () => ({
+  addToCart: vi.fn(),
+  getCart: vi.fn().mockResolvedValue({ lines: [], total: '0.00', count: 0 }),
+}));
+
+vi.mock('../services/favoriteService', () => ({
+  listFavorites: vi.fn(),
+  addFavorite: vi.fn(),
+  removeFavorite: vi.fn(),
+  isFavorite: vi.fn(),
+}));
+
+vi.mock('../services/notificationService', () => ({
+  unreadCount: vi.fn().mockResolvedValue(0),
+}));
+
+vi.mock('../services/themeService', () => ({
+  getEffectiveTheme: vi.fn().mockResolvedValue('light'),
+  setTheme: vi.fn().mockResolvedValue(undefined),
+}));
+
+beforeEach(() => {
+  state.navigate.mockReset();
+  state.presentToast.mockReset();
+  vi.mocked(getProduct).mockClear();
+  vi.mocked(getReviews).mockClear();
+});
+
+test('lets a guest read product detail and reviews but sends Add to sign in', async () => {
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/products/7']}>
+      <ProductDetail publicView />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
+  expect(baseElement.textContent).toContain('Coffee');
+  expect(baseElement.textContent).toContain("Today's special");
+  expect(baseElement.textContent).toContain('Featured');
+  expect(baseElement.textContent).toContain('Customer reviews');
+  expect(baseElement.textContent).toContain('Ana');
+  expect(baseElement.textContent).toContain('ORD-7');
+  expect(getReviews).toHaveBeenCalledWith(7, false);
+
+  const addButton = [...baseElement.querySelectorAll('ion-button')].find((button) =>
+    button.textContent?.includes('Sign in to add to cart'),
+  );
+  expect(addButton).toBeDefined();
+  expect(baseElement.textContent).not.toContain('View cart');
+  fireEvent.click(addButton as Element);
+
+  expect(state.navigate).toHaveBeenCalledWith('/login', { state: { from: '/products/7' } });
+});

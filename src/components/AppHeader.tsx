@@ -35,6 +35,7 @@ import type { ThemeMode } from '../services/themeService';
 interface Props {
   title: string;
   actions?: ReactNode;
+  publicRoute?: boolean;
 }
 
 interface QuickLink {
@@ -51,8 +52,9 @@ const QUICK_LINKS: QuickLink[] = [
   { label: 'Account', path: '/account', icon: personCircleOutline },
 ];
 
-export default function AppHeader({ title, actions }: Props): React.JSX.Element {
+export default function AppHeader({ title, actions, publicRoute = false }: Props): React.JSX.Element {
   const location = useLocation();
+  const isPublicRoute = publicRoute || ['/', '/login', '/register'].includes(location.pathname);
   const [popoverEvent, setPopoverEvent] = useState<Event | undefined>();
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [cartCount, setCartCount] = useState(0);
@@ -71,6 +73,9 @@ export default function AppHeader({ title, actions }: Props): React.JSX.Element 
   }, []);
 
   useEffect(() => {
+    if (isPublicRoute) {
+      return;
+    }
     let active = true;
 
     const refreshCounts = async () => {
@@ -101,9 +106,9 @@ export default function AppHeader({ title, actions }: Props): React.JSX.Element 
       window.clearInterval(timer);
       window.removeEventListener('cafebara:cartchange', onCartChange);
     };
-  }, [location.pathname]);
+  }, [location.pathname, isPublicRoute]);
 
-  const showQuickNav = location.pathname !== '/login' && location.pathname !== '/register';
+  const showQuickNav = !isPublicRoute;
 
   async function toggleTheme() {
     const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';

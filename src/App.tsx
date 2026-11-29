@@ -38,6 +38,7 @@ import OrderDetail from './pages/OrderDetail';
 import Orders from './pages/Orders';
 import ProductDetail from './pages/ProductDetail';
 import Products from './pages/Products';
+import PublicHome from './pages/PublicHome';
 import Register from './pages/Register';
 import Rewards from './pages/Rewards';
 import { applyTheme, getTheme } from './services/themeService';
@@ -91,7 +92,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function ProtectedShell(): React.JSX.Element {
+function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   const location = useLocation();
 
   return (
@@ -122,31 +123,67 @@ function ProtectedShell(): React.JSX.Element {
         </IonContent>
       </IonMenu>
       <IonRouterOutlet id="main-content">
-        <Routes>
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/:id" element={<OrderDetail />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/account/settings" element={<AccountSettings />} />
-          <Route path="/rewards" element={<Rewards />} />
-          <Route path="/favorites" element={<Favorites />} />
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/" element={<Navigate to="/products" replace />} />
-        </Routes>
+        {view ? (
+          <Routes>
+            <Route path="*" element={view} />
+          </Routes>
+        ) : (
+          <Routes>
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:id" element={<ProductDetail />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:id" element={<OrderDetail />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/account/settings" element={<AccountSettings />} />
+            <Route path="/rewards" element={<Rewards />} />
+            <Route path="/favorites" element={<Favorites />} />
+            <Route path="/notifications" element={<Notifications />} />
+          </Routes>
+        )}
       </IonRouterOutlet>
     </RequireAuth>
   );
+}
+
+function PublicWhenGuest({
+  children,
+  protectedView,
+}: {
+  children: ReactNode;
+  protectedView: ReactNode;
+}): React.JSX.Element {
+  const { user, ready } = useAuth();
+  if (!ready) {
+    return <LoadingState label="Starting Cafébara…" />;
+  }
+  return user ? <ProtectedShell view={protectedView} /> : <>{children}</>;
 }
 
 function AppRoutes(): React.JSX.Element {
   return (
     <IonReactRouter>
       <Routes>
+        <Route path="/" element={<PublicHome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route
+          path="/products"
+          element={
+            <PublicWhenGuest protectedView={<Products />}>
+              <Products publicView />
+            </PublicWhenGuest>
+          }
+        />
+        <Route
+          path="/products/:id"
+          element={
+            <PublicWhenGuest protectedView={<ProductDetail />}>
+              <ProductDetail publicView />
+            </PublicWhenGuest>
+          }
+        />
         <Route path="/*" element={<ProtectedShell />} />
       </Routes>
     </IonReactRouter>
