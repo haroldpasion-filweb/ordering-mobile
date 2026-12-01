@@ -48,6 +48,7 @@ interface QuickLink {
 }
 
 const QUICK_LINKS: QuickLink[] = [
+  { label: 'Menu', path: '/products', icon: cartOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, count: 'cart' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline },
   { label: 'Notifications', path: '/notifications', icon: notificationsOutline, count: 'unread' },
@@ -58,7 +59,7 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
   const { user, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const isPublicRoute = publicRoute || ['/', '/login', '/register'].includes(location.pathname);
+  const isPublicRoute = publicRoute || ['/', '/login', '/register', '/contact'].includes(location.pathname);
   const showQuickNav = !isPublicRoute;
   const { cartCount, unread, loyalty } = useHeaderCounts(showQuickNav);
   const [popoverEvent, setPopoverEvent] = useState<Event | undefined>();
@@ -99,10 +100,7 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
         <IonButtons slot="start">
           {backHref ? <IonBackButton className="cafebara-back-button" defaultHref={backHref} text="" /> : null}
           <IonMenuButton menu="main" />
-          {backHref ? null : (
-            <>
-            </>
-          )}
+          {backHref ? null : <span className="cafebara-brand-caption"></span>}
         </IonButtons>
         <IonTitle className="cafebara-toolbar-title">{title}</IonTitle>
         <IonButtons slot="end">

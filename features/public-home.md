@@ -20,10 +20,10 @@ connections:
   - cart-manage: signed-in cards call addToCart from the shared cart service.
   - menu-highlights: product strips reuse getHighlights() data from the public catalog endpoint.
 hubs:
-  - hub-app-routing: / is a public route declared before ProtectedShell.
+  - hub-app-routing: / is wrapped by PublicShell (drawer menu) before protected routes.
   - hub-ui-components: the guest screen reuses AppHeader and ProductCard with public-route badges disabled.
   - hub-theme: hero and shared highlight classes live in app.css.
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # Public landing page
@@ -33,6 +33,7 @@ updated: 2026-11-29
 Guests land on a Cafébara-branded hero instead of being sent straight to sign-in. The page shows the
 same special and featured product cards as the web home plus ranked most-ordered items. Cards open
 public detail; only ordering sends guests to sign-in. Signed-in customers can add cards to the cart.
+Public routes use the shared drawer (`PublicShell`) with Home/Menu/Sign in/Create account links.
 
 ## Example use
 

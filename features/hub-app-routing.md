@@ -28,12 +28,12 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Contract
 
-- Public: `/` renders `PublicHome`; `/login` and `/register` render auth screens.
-- Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests see public screens, signed-in users get `ProtectedShell` with the page rendered directly in `#main-content`.
+- Public: `/` renders `PublicShell > PublicHome`; `/login` and `/register` render auth screens.
+- Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests get `PublicShell` (drawer: Home/Menu/Sign in/Create account), signed-in users get `ProtectedShell`.
 - Protected: `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/account`, `/account/settings`, `/rewards`, `/favorites`, `/notifications`.
 - `/*` renders `ProtectedShell` inside `RequireAuth`.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
-- `IonMenu menuId="main"` pairs with `IonRouterOutlet id="main-content"`; links close the menu on tap.
+- `IonMenu menuId="main"` with `#main-content`; public/protected shells render page directly in `#main-content`; protected catch-all uses `IonRouterOutlet` inside it.
 - Drawer: Browse menu, My cart, Orders, My rewards, Saved favorites, Notifications, Account. Cart/Notifications show primary count badges; Account → Edit account opens settings.
 
 ## Example use
@@ -53,6 +53,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-01 (feat, local): guest public view had no drawer -> added PublicShell sidebar menu for `/`, guest products and detail. Test: tsc --noEmit
 - 2026-12-01 (fix, local): React Router emitted v7 future-flag warnings -> IonReactRouter had no future config -> pass v7_startTransition and v7_relativeSplatPath. Test: tsc --noEmit
 - 2026-11-30 (fix, local): signed-in catalog sometimes showed a blank shell -> nested outlet delayed page mount -> render the catalog view directly in #main-content. Test: App
 - 2026-11-29 (feat, local): drawer had no live cart/unread counts -> links were static -> ProtectedShell badges show primary counts. Test: drawer badge test

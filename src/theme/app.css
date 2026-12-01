@@ -1316,6 +1316,13 @@ ion-content ion-label {
   margin: 0;
 }
 
+.cafebara-public-actions ion-button[fill='outline'] {
+  --background: rgba(255, 255, 255, 0.08);
+  --background-hover: rgba(255, 255, 255, 0.16);
+  --border-color: rgba(255, 255, 255, 0.85);
+  --color: #ffffff;
+}
+
 .cafebara-public-highlights {
   max-width: 620px;
   margin: 0 auto;
@@ -1339,3 +1346,23 @@ ion-content ion-label {
     font-size: 22px;
   }
 }
+
+.cafebara-menu-section-title {
+  margin: 14px 10px 8px;
+  color: var(--cafebara-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cafebara-contact-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cafebara-border);
+}
+.cafebara-contact-row:last-of-type { border-bottom: 0; }
+.cafebara-contact-row ion-icon { font-size: 20px; color: var(--ion-color-primary); margin-top: 2px; }
+.cafebara-contact-row p { margin: 2px 0 0; color: var(--cafebara-muted); }

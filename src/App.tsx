@@ -17,6 +17,7 @@ import {
   giftOutline,
   heartOutline,
   homeOutline,
+  mailOutline,
   notificationsOutline,
   personCircleOutline,
   receiptOutline,
@@ -32,7 +33,8 @@ import Account from './pages/Account';
 import AccountSettings from './pages/AccountSettings';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
-import Favorites from './pages/Favorites';
+import Contact from './pages/Contact';
+import Favorites from './pages/Favorites';  
 import Login from './pages/Login';
 import Notifications from './pages/Notifications';
 import OrderDetail from './pages/OrderDetail';
@@ -106,7 +108,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
             <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
             <span>
               <strong>Cafébara</strong>
-              <small style={{ fontFamily: 'monospace' }}>Café &amp; ordering</small>
+              <small style={{ fontFamily: 'monospace' }}></small>
             </span>
           </div>
           <IonList lines="none" className="cafebara-menu-list">
@@ -160,6 +162,59 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   );
 }
 
+function PublicShell({ view }: { view: ReactNode }): React.JSX.Element {
+  const location = useLocation();
+  const links: NavLink[] = [
+    { label: 'Home', path: '/', icon: homeOutline, exact: true },
+    { label: 'Menu', path: '/products', icon: cartOutline },
+    { label: 'Contact', path: '/contact', icon: mailOutline, exact: true },
+  ];
+
+  return (
+    <>
+      <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
+        <IonContent className="cafebara-menu-content ion-padding">
+          <div className="cafebara-menu-brand">
+            <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
+            <span>
+              <strong>Cafébara</strong>
+              <small style={{ fontFamily: 'monospace' }}></small>
+            </span>
+          </div>
+          <div className="cafebara-menu-section cafebara-menu-section-title">Browse</div>
+          <IonList lines="none" className="cafebara-menu-list">
+            {links.map((link) => {
+              const active = link.exact ? location.pathname === link.path : location.pathname.startsWith(link.path);
+              return (
+                <IonItem
+                  key={link.path}
+                  routerLink={link.path}
+                  className={active ? 'is-active' : ''}
+                  onClick={() => void menuController.close('main')}
+                >
+                  <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
+                  <IonLabel>{link.label}</IonLabel>
+                </IonItem>
+              );
+            })}
+          </IonList>
+          <div className="cafebara-menu-section cafebara-menu-section-title">Account</div>
+          <IonList lines="none" className="cafebara-menu-list">
+            <IonItem routerLink="/login" onClick={() => void menuController.close('main')}>
+              <IonIcon aria-hidden="true" icon={personCircleOutline} slot="start" />
+              <IonLabel>Sign in</IonLabel>
+            </IonItem>
+          </IonList>
+          <p className="cafebara-menu-footnote">Find a favorite, place an order, and follow its progress.</p>
+        </IonContent>
+      </IonMenu>
+      <div className="ion-page" id="main-content">
+        {view}
+      </div>
+    </>
+  );
+}
+
 function PublicWhenGuest({
   children,
   protectedView,
@@ -171,14 +226,15 @@ function PublicWhenGuest({
   if (!ready) {
     return <LoadingState label="Starting Cafébara…" />;
   }
-  return user ? <ProtectedShell view={protectedView} /> : <>{children}</>;
+  return user ? <ProtectedShell view={protectedView} /> : <PublicShell view={children} />;
 }
 
 function AppRoutes(): React.JSX.Element {
   return (
     <IonReactRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
-        <Route path="/" element={<PublicHome />} />
+        <Route path="/" element={<PublicShell view={<PublicHome />} />} />
+        <Route path="/contact" element={<PublicShell view={<Contact />} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route
