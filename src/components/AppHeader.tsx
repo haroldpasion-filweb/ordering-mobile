@@ -22,6 +22,7 @@ import {
   moonOutline,
   notificationsOutline,
   personCircleOutline,
+  receiptOutline,
   sunnyOutline,
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
@@ -44,12 +45,13 @@ interface QuickLink {
   label: string;
   path: string;
   icon: string;
-  count?: 'cart' | 'unread';
+  count?: 'cart' | 'unread' | 'orders' | 'favorites';
 }
 
 const QUICK_LINKS: QuickLink[] = [
   { label: 'Menu', path: '/products', icon: cartOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, count: 'cart' },
+  { label: 'Orders', path: '/orders', icon: receiptOutline, count: 'orders' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline },
   { label: 'Notifications', path: '/notifications', icon: notificationsOutline, count: 'unread' },
   { label: 'Account', path: '/account', icon: personCircleOutline },
@@ -61,7 +63,14 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
   const navigate = useNavigate();
   const isPublicRoute = publicRoute || ['/', '/login', '/register', '/contact'].includes(location.pathname);
   const showQuickNav = !isPublicRoute;
-  const { cartCount, unread, loyalty } = useHeaderCounts(showQuickNav);
+  const { cartCount, unread, activeOrderCount, favoriteCount, loyalty } = useHeaderCounts(showQuickNav);
+  const badgeValue = (count?: QuickLink['count']): number => {
+    if (count === 'cart') return cartCount;
+    if (count === 'unread') return unread;
+    if (count === 'orders') return activeOrderCount;
+    if (count === 'favorites') return favoriteCount;
+    return 0;
+  };
   const [popoverEvent, setPopoverEvent] = useState<Event | undefined>();
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [signingOut, setSigningOut] = useState(false);
@@ -156,34 +165,26 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
             </div>
           ) : null}
           <IonList lines="none" className="cafebara-quick-nav">
-            {QUICK_LINKS.map((link) => (
-              <IonItem
-                key={link.path}
-                button
-                routerLink={link.path}
-                aria-label={
-                  link.count === 'cart' && cartCount > 0
-                    ? `${link.label}, ${cartCount} item(s)`
-                    : link.count === 'unread' && unread > 0
-                      ? `${link.label}, ${unread} unread`
-                      : link.label
-                }
-                onClick={() => setPopoverEvent(undefined)}
-              >
-                <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
-                <IonLabel>{link.label}</IonLabel>
-                {link.count === 'cart' && cartCount > 0 ? (
-                  <IonBadge slot="end" color="primary" className="cafebara-count-badge">
-                    {cartCount > 99 ? '99+' : cartCount}
-                  </IonBadge>
-                ) : null}
-                {link.count === 'unread' && unread > 0 ? (
-                  <IonBadge slot="end" color="primary" className="cafebara-count-badge">
-                    {unread > 99 ? '99+' : unread}
-                  </IonBadge>
-                ) : null}
-              </IonItem>
-            ))}
+            {QUICK_LINKS.map((link) => {
+              const count = badgeValue(link.count);
+              return (
+                <IonItem
+                  key={link.path}
+                  button
+                  routerLink={link.path}
+                  aria-label={count > 0 ? `${link.label}, ${count}` : link.label}
+                  onClick={() => setPopoverEvent(undefined)}
+                >
+                  <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
+                  <IonLabel>{link.label}</IonLabel>
+                  {count > 0 ? (
+                    <IonBadge slot="end" color="primary" className="cafebara-count-badge">
+                      {count > 99 ? '99+' : count}
+                    </IonBadge>
+                  ) : null}
+                </IonItem>
+              );
+            })}
           </IonList>
           <IonButton
             expand="block"

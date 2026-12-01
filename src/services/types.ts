@@ -133,6 +133,7 @@ export const ORDER_TONES: Record<OrderStatus, string> = {
 
 export interface CustomerSummary {
   order_count: number;
+  active_order_count?: number;
   total_spent: string;
   favorite_count: number;
   favorite_product: Pick<Product, 'id' | 'name' | 'price'> | null;

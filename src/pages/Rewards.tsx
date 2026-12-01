@@ -134,7 +134,7 @@ export default function Rewards(): React.JSX.Element {
             </section>
             <h3 className="cafebara-section-title">Available treats</h3>
             {rewards.length === 0 ? (
-              <EmptyState title="No rewards yet" message="Check back after the next reward is added." />
+              <EmptyState title="No rewards yet" message="Check back after a next reward is added." />
             ) : (
               <div className="cafebara-reward-grid">
                 {rewards.map((reward) => (

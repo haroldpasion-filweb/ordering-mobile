@@ -70,15 +70,15 @@ interface NavLink {
   path: string;
   icon: string;
   exact?: boolean;
-  badge?: 'cart' | 'unread';
+  badge?: 'cart' | 'unread' | 'orders' | 'favorites';
 }
 
 const NAV_LINKS: NavLink[] = [
   { label: 'Browse menu', path: '/products', icon: homeOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, exact: true, badge: 'cart' },
-  { label: 'Orders', path: '/orders', icon: receiptOutline },
+  { label: 'Orders', path: '/orders', icon: receiptOutline, badge: 'orders' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true },
-  { label: 'Saved favorites', path: '/favorites', icon: heartOutline, exact: true },
+  { label: 'Saved favorites', path: '/favorites', icon: heartOutline, exact: true, badge: 'favorites' },
   { label: 'Notifications', path: '/notifications', icon: notificationsOutline, exact: true, badge: 'unread' },
   { label: 'Account', path: '/account', icon: personCircleOutline, exact: true },
 ];
@@ -98,7 +98,14 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   const location = useLocation();
-  const { cartCount, unread } = useHeaderCounts(true);
+  const { cartCount, unread, activeOrderCount, favoriteCount } = useHeaderCounts(true);
+  const badgeValue = (badge?: NavLink['badge']): number => {
+    if (badge === 'cart') return cartCount;
+    if (badge === 'unread') return unread;
+    if (badge === 'orders') return activeOrderCount;
+    if (badge === 'favorites') return favoriteCount;
+    return 0;
+  };
 
   return (
     <RequireAuth>
@@ -114,6 +121,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
           <IonList lines="none" className="cafebara-menu-list">
             {NAV_LINKS.map((link) => {
               const active = link.exact ? location.pathname === link.path : location.pathname.startsWith(link.path);
+              const count = badgeValue(link.badge);
               return (
                 <Fragment key={link.path}>
                   <IonItem
@@ -123,14 +131,9 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
                   >
                     <IonIcon aria-hidden="true" icon={link.icon} slot="start" />
                     <IonLabel>{link.label}</IonLabel>
-                    {link.badge === 'cart' && cartCount > 0 ? (
+                    {count > 0 ? (
                       <IonBadge slot="end" color="primary" className="cafebara-count-badge">
-                        {cartCount > 99 ? '99+' : cartCount}
-                      </IonBadge>
-                    ) : null}
-                    {link.badge === 'unread' && unread > 0 ? (
-                      <IonBadge slot="end" color="primary" className="cafebara-count-badge">
-                        {unread > 99 ? '99+' : unread}
+                        {count > 99 ? '99+' : count}
                       </IonBadge>
                     ) : null}
                   </IonItem>
