@@ -1,9 +1,9 @@
 import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 import App from './App';
 

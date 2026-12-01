@@ -45,9 +45,17 @@ test('three-dot menu and header pings mirror the web account menu', () => {
   expect(css).toMatch(/\.cafebara-quick-nav-content\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\)/s);
   expect(css).toMatch(/\.cafebara-quick-nav-account strong\s*\{[^}]*overflow-wrap:\s*anywhere/s);
   expect(css).toMatch(/\.cafebara-loyalty-snapshot > div\s*\{[^}]*flex-wrap:\s*wrap/s);
+  expect(css).toMatch(/\.cafebara-quick-nav\s*\{[^}]*background:\s*transparent/s);
+  expect(css).toMatch(/\.cafebara-quick-nav ion-item\s*\{[^}]*--background:\s*var\(--cafebara-surface\)/s);
   expect(css).toMatch(
     /ion-popover\.cafebara-quick-nav-popover::part\(content\)\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\)/s,
   );
+});
+
+test('product detail keeps review fields themed and constrains only the quantity input', () => {
+  expect(css).toMatch(/\.cafebara-review-form ion-item\s*\{[^}]*--background:\s*var\(--cafebara-surface\)/s);
+  expect(css).toMatch(/\.cafebara-add-quantity ion-input\s*\{[^}]*max-width:\s*140px/s);
+  expect(css).not.toMatch(/\.cafebara-add-quantity\s*\{[^}]*max-width/s);
 });
 
 test('inbox mirrors web filters and mark-all control', () => {

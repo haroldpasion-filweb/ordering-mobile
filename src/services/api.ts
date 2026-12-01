@@ -59,6 +59,32 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   return page.items;
 }
 
+export async function requestProfileImage(): Promise<Blob> {
+  const token = await getToken();
+  if (!token) {
+    throw new ApiError(401, 'unauthorized', 'Sign in to view your profile photo.');
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/profile/image`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError(0, 'network_error', 'Cannot reach the Cafébara server.');
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      await removeToken();
+      window.dispatchEvent(new CustomEvent('cafebara:unauthorized'));
+    }
+    throw new ApiError(response.status, 'image_error', 'Could not load your profile photo.');
+  }
+  return response.blob();
+}
+
 export async function requestPage<T>(path: string, options: RequestOptions = {}): Promise<Page<T>> {
   const headers: Record<string, string> = {
     Accept: 'application/json',

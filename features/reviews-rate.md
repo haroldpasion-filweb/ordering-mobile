@@ -22,7 +22,7 @@ connections:
 hubs:
   - hub-api-client: review calls use request.
   - hub-ui-components: review form reuses Ionic inputs and StateViews conventions.
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Product reviews
@@ -76,6 +76,7 @@ without a view-enter event.
 
 ## Changelog
 
+- 2026-12-01 (fix, local): order label was squeezed on phones -> label and number shared a row -> stack select labels and use theme surface. Test: ProductDetail
 - 2026-11-30 (fix, local): review form copy and limit differed from web -> generic labels and no maxlength -> align headings, singular star label, placeholder and 1000-char limit. Test: ProductDetail
 - 2026-11-29 (fix, local): leaving a product fired reviews?product_id=NaN -> Ionic kept detail mounted with no route id -> detail skips invalid ids and dedupes StrictMode loads. Test: ProductDetail
 - 2026-11-29 (fix, local): reviews never appeared after returning to a product -> detail remounted without a view-enter event -> review reads load in useEffect with the product. Test: ProductDetail

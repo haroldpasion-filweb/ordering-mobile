@@ -63,6 +63,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Changelog
 
+- 2026-12-01 (fix, local): quick nav used native list background -> explicit surface tokens theme the list. Test: app.css.test.ts
 - 2026-12-01 (fix, local): Ionic warned IonImg deprecated -> replaced IonImg with native `<img loading="lazy">` in shared components/pages and updated CSS/test selector. Test: app.css.test.ts
 - 2026-11-30 (fix, local): product cards used a shorter Add label than web -> shared default was hard-coded -> default to Add to cart while guests keep Sign in. Test: ProductCard
 - 2026-11-30 (fix, local): quick nav scrolled sideways and lost header pings -> fixed width plus commented badges -> clamp popover, wrap text, restore pings. Test: AppHeader

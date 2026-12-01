@@ -1,5 +1,4 @@
 import {
-  IonBackButton,
   IonBadge,
   IonButton,
   IonButtons,
@@ -107,7 +106,6 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
     <IonHeader>
       <IonToolbar className="cafebara-toolbar">
         <IonButtons slot="start">
-          {backHref ? <IonBackButton className="cafebara-back-button" defaultHref={backHref} text="" /> : null}
           <IonMenuButton menu="main" />
           {backHref ? null : <span className="cafebara-brand-caption"></span>}
         </IonButtons>

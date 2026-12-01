@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
+import { syncAppBadge } from '../services/appBadge';
 import { getCart } from '../services/cartService';
 import { getCustomerSummary } from '../services/customerService';
 import { getLoyalty } from '../services/loyaltyService';
 import { unreadCount } from '../services/notificationService';
-import { syncAppBadge } from '../services/appBadge';
 import type { LoyaltySummary } from '../services/types';
 
 interface HeaderCounts {
@@ -45,7 +45,7 @@ export function useHeaderCounts(enabled: boolean): HeaderCounts {
         setFavoriteCount(summaryResult.value.favorite_count ?? 0);
         setActiveOrderCount(summaryResult.value.active_order_count ?? 0);
       }
-      const nextUnread = unreadResult.status === 'fulfilled' ? unreadResult.value : unread;
+      const nextUnread = unreadResult.status === 'fulfilled' ? unreadResult.value : 0;
       void syncAppBadge(nextUnread);
     };
 

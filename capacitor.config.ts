@@ -2,9 +2,9 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.cafebara.ordering',
-  appName: 'Cafebara',
+  appName: 'Cafébara',
   webDir: 'dist',
-  server: {
+  server: { 
     androidScheme: 'http',
   },
   plugins: {

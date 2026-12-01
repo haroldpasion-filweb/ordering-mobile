@@ -19,6 +19,7 @@ files:
   - src/context/AuthContext.tsx
   - src/services/authService.ts
   - src/services/profileImage.ts
+  - src/hooks/useProfileImage.ts
 tests:
   - src/App.test.tsx
   - src/services/authService.test.ts
@@ -80,7 +81,7 @@ Backend equivalents: `POST /api/register` (multipart `imageFile`), `POST /api/lo
 7. `Register.submit` sends multipart FormData via `useAuth.signUp` including optional `imageFile`; same token path.
 8. `Account.logout` calls `useAuth.signOut` → `authService.logout`, then removes token and user.
 9. `request()` removes the token and emits `cafebara:unauthorized` on any 401; listener clears user.
-10. `AccountSettings.saveProfile` posts multipart profile update, replaces `user` and refreshes preview from `image_url`.
+10. `AccountSettings.saveProfile` posts multipart profile update; `useProfileImage` fetches the token owner's image bytes and revokes object URLs on changes or unmount.
 11. `savePassword` calls `authService.changePassword`, then `clearSession` and redirects to `/login`.
 12. `confirmDeactivate` confirms with `IonAlert`, calls `deactivateAccount`, clears local state and redirects.
 
@@ -103,6 +104,7 @@ Backend equivalents: `POST /api/register` (multipart `imageFile`), `POST /api/lo
 
 ## Changelog
 
+- 2026-12-01 (fix, local): profile photos failed -> browser URL needs a session -> fetch owner image with bearer token. Test: requestProfileImage
 - 2026-12-01 (feat, local): register/profile had no photo -> added multipart image upload, Capacitor Camera/photo/file picker and profile image preview. Test: tsc --noEmit
 - 2026-11-30 (fix, local): auth field labels were narrower or lowercase -> keys were used verbatim -> show Username or email, Full Name and Confirm password. Test: Login
 - 2026-11-29 (feat, local): settings and auth screens had no back affordance -> header only opened the drawer -> back buttons point to /account or /. Test: AppHeader

@@ -158,7 +158,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
         message: `${product.name} added to your cart.`,
         duration: 1800,
         color: 'success',
-        position: 'top',
+        position: 'bottom',
       });
     } catch (addError) {
       await presentToast({ message: firstError(addError), duration: 2500, color: 'danger' });

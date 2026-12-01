@@ -112,7 +112,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
         message: `${selected} × ${product.name} added to cart.`,
         duration: 1800,
         color: 'success',
-        position: 'top',
+        position: 'bottom',
       });
       navigate('/cart');
     } catch (addError) {
@@ -283,8 +283,9 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                       <p>Only completed orders can be reviewed.</p>
                     </IonText>
                     <IonItem>
-                      <IonLabel>Completed order</IonLabel>
                       <IonSelect
+                        label="Completed order"
+                        labelPlacement="stacked"
                         value={orderId}
                         interface="popover"
                         onIonChange={(event) => setOrderId(Number(event.detail.value))}
@@ -297,8 +298,9 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                       </IonSelect>
                     </IonItem>
                     <IonItem>
-                      <IonLabel>Rating</IonLabel>
                       <IonSelect
+                        label="Rating"
+                        labelPlacement="stacked"
                         value={rating}
                         interface="popover"
                         onIonChange={(event) => setRating(Number(event.detail.value))}

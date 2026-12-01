@@ -12,13 +12,13 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { heartOutline, trashOutline } from 'ionicons/icons';
+import { imageOutline, trashOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { firstError } from '../services/api';
+import { assetUrl, firstError } from '../services/api';
 import { listFavorites, removeFavorite } from '../services/favoriteService';
 import type { Favorite } from '../services/types';
 
@@ -92,7 +92,17 @@ export default function Favorites(): React.JSX.Element {
                 routerLink={`/products/${favorite.product_id}`}
                 disabled={removing === favorite.product_id}
               >
-                <IonIcon aria-hidden="true" icon={heartOutline} slot="start" color="primary" />
+                {favorite.product?.image_url ? (
+                  <img
+                    className="cafebara-favorite-image"
+                    slot="start"
+                    src={assetUrl(favorite.product.image_url) ?? undefined}
+                    alt=""
+                    loading="lazy"
+                  />
+                ) : (
+                  <IonIcon aria-hidden="true" icon={imageOutline} slot="start" color="primary" />
+                )}
                 <IonLabel>
                   <h3>{favorite.product?.name ?? `Product #${favorite.product_id}`}</h3>
                   {favorite.product ? <p>₱{Number(favorite.product.price).toFixed(2)}</p> : null}

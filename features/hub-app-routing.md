@@ -12,6 +12,7 @@ exposed_as: default App component and route paths in src/App.tsx
 files:
   - src/App.tsx
   - src/main.tsx
+  - package.json
 tests:
   - src/App.test.tsx
 data: []
@@ -53,6 +54,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-01 (fix, local): Android startup crashed -> unused Maps plugin initialized without an API key -> remove it. Test: Android launch
 - 2026-12-01 (feat, local): guest public view had no drawer -> added PublicShell sidebar menu for `/`, guest products and detail. Test: tsc --noEmit
 - 2026-12-01 (fix, local): React Router emitted v7 future-flag warnings -> IonReactRouter had no future config -> pass v7_startTransition and v7_relativeSplatPath. Test: tsc --noEmit
 - 2026-11-30 (fix, local): signed-in catalog sometimes showed a blank shell -> nested outlet delayed page mount -> render the catalog view directly in #main-content. Test: App

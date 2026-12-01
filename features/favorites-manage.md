@@ -22,7 +22,7 @@ hubs:
   - hub-api-client: favorite calls use request and requestPage.
   - hub-ui-components: ProductCard gained the optional favorite props; StateViews covers states.
   - hub-app-routing: /favorites is a protected route.
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # Favorites
@@ -54,7 +54,7 @@ http://localhost:8100/favorites
 
 ## Flow
 
-1. `Favorites` calls `listFavorites()` on enter and shows product name and price.
+1. `Favorites` calls `listFavorites()` on enter and shows the product image, name and price; missing images use a placeholder.
 2. Tapping a row opens `/products/{productId}`.
 3. The remove button calls `removeFavorite(productId)` then reloads.
 4. `ProductCard` receives `favorite` and `onToggleFavorite` and shows a filled or outline heart.
@@ -72,5 +72,6 @@ http://localhost:8100/favorites
 
 ## Changelog
 
+- 2026-12-01 (fix, local): saved products showed hearts -> list omitted thumbnails -> render API product images with fallback. Test: favoriteService
 - 2026-11-29 (feat, local): favorites had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader
 - 2026-11-28 (feat, local): mobile had no favorites -> added saved list and product heart. Test: addFavorite

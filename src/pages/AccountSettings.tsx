@@ -14,12 +14,13 @@ import {
   useIonToast,
 } from '@ionic/react';
 import { cameraOutline, keyOutline, personOutline, saveOutline, trashOutline } from 'ionicons/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
-import { assetUrl, firstError } from '../services/api';
+import { useProfileImage } from '../hooks/useProfileImage';
+import { firstError } from '../services/api';
 import * as authService from '../services/authService';
 import { pickProfileImage } from '../services/profileImage';
 
@@ -27,6 +28,7 @@ type Busy = 'profile' | 'password' | 'deactivate' | null;
 
 export default function AccountSettings(): React.JSX.Element {
   const { user, updateProfile, clearSession } = useAuth();
+  const photo = useProfileImage(user);
   const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [presentAlert] = useIonAlert();
@@ -36,7 +38,7 @@ export default function AccountSettings(): React.JSX.Element {
     email: user?.email ?? '',
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(assetUrl(user?.image_url));
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [showImagePicker, setShowImagePicker] = useState(false);
   const [password, setPassword] = useState({
     currentPassword: '',
@@ -45,6 +47,10 @@ export default function AccountSettings(): React.JSX.Element {
   });
   const [currentPassword, setCurrentPassword] = useState('');
   const [busy, setBusy] = useState<Busy>(null);
+
+  useEffect(() => () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
 
   async function chooseImage(source: 'camera' | 'photos' | 'file') {
     const file = await pickProfileImage(source);
@@ -60,14 +66,14 @@ export default function AccountSettings(): React.JSX.Element {
     }
     setBusy('profile');
     try {
-      const updated = await updateProfile({
+      await updateProfile({
         fullName: profile.fullName.trim(),
         username: profile.username.trim(),
         email: profile.email.trim(),
         imageFile,
       });
       setImageFile(null);
-      setImagePreview(assetUrl(updated.image_url));
+      setImagePreview(null);
       await presentToast({ message: 'Profile updated.', duration: 1800, color: 'success' });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
@@ -134,17 +140,18 @@ export default function AccountSettings(): React.JSX.Element {
           </IonText>
         </div>
         <div className="ion-margin-bottom" style={{ textAlign: 'center' }}>
-          {imagePreview ? (
-            <img src={imagePreview} alt="Profile preview" style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: '50%' }} />
+          {imagePreview || photo.src ? (
+            <img src={imagePreview ?? photo.src ?? undefined} alt="Profile preview" className="cafebara-profile-image" />
           ) : (
             <IonIcon aria-hidden="true" icon={personOutline} style={{ fontSize: 72 }} />
           )}
           <div>
             <IonButton fill="outline" size="small" onClick={() => setShowImagePicker(true)}>
               <IonIcon aria-hidden="true" icon={cameraOutline} slot="start" />
-              {imagePreview ? 'Change photo' : 'Add photo'}
+              {imagePreview || user?.image_url ? 'Change photo' : 'Add photo'}
             </IonButton>
           </div>
+          {photo.error && !imagePreview ? <p>Could not load your profile photo.</p> : null}
         </div>
         <IonList lines="full" className="cafebara-settings-list">
           <IonItem>

@@ -26,7 +26,7 @@ tests:
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Cafébara theme tokens
@@ -68,6 +68,7 @@ Token changes reach the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-12-01 (fix, local): quick menu and review fields used native colors -> apply surface tokens and stack narrow review selectors. Test: app.css.test.ts
 - 2026-11-30 (fix, local): quick nav scrolled sideways -> fixed min-width -> clamp to viewport and wrap text. Test: app.css.test.ts
 - 2026-11-29 (feat, local): pings and order cards missed web -> danger ping and untoned cards -> primary pings, status tones and badge styles. Test: app.css.test.ts
 - 2026-11-29 (feat, local): web panels missing -> added welcome/order classes, removed timeline CSS. Test: app.css.test.ts

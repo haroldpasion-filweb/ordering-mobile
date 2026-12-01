@@ -28,7 +28,7 @@ connections:
 hubs:
   - hub-api-client: listProducts/getProduct unwrap the envelope and pagination meta
   - hub-ui-components: ProductCard and StateViews render every item and state
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Catalog browsing
@@ -95,6 +95,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Changelog
 
+- 2026-12-01 (fix, local): order copy wrapped too narrowly -> quantity container constrained all content -> constrain only the input. Test: ProductDetail
 - 2026-11-30 (fix, local): catalog copy/CTA and empty state differed from web -> thin labels and panels -> align Add to cart, order panel and Browse menu. Test: Products
 - 2026-11-30 (fix, local): signed-in menu and detail sometimes blank -> nested outlet delayed page mount -> render catalog view directly under #main-content. Test: App
 - 2026-11-29 (feat, local): mobile menu lacked web sort and price range -> service only sent q/category -> added sort and min/max filters with a service test. Test: listProducts

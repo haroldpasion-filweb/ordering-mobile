@@ -50,7 +50,7 @@ export default function PublicHome(): React.JSX.Element {
         message: `${product.name} added to your cart.`,
         duration: 1800,
         color: 'success',
-        position: 'top',
+        position: 'bottom',
       });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });

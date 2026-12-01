@@ -188,7 +188,7 @@ export interface AppNotification {
 export interface Favorite {
   id: number;
   product_id: number;
-  product: Pick<Product, 'id' | 'name' | 'price'> | null;
+  product: Pick<Product, 'id' | 'name' | 'price' | 'image_url'> | null;
 }
 
 export interface Review {
