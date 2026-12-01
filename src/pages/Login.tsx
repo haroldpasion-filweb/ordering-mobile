@@ -1,7 +1,6 @@
 import {
   IonButton,
   IonContent,
-  IonImg,
   IonInput,
   IonInputPasswordToggle,
   IonItem,
@@ -54,7 +53,7 @@ export default function Login(): React.JSX.Element {
       <IonContent className="ion-padding cafebara-auth">
         <div className="cafebara-auth-panel">
           <div className="cafebara-auth-brand">
-            <IonImg className="cafebara-auth-logo" src="/Cafebara_logo-320.png" alt="Cafébara" />
+            <img className="cafebara-auth-logo" src="/Cafebara_logo-320.png" alt="Cafébara" loading="lazy" />
             <IonText>
               <h1>Welcome back</h1>
               <p>Sign in to order your Cafébara favorites.</p>

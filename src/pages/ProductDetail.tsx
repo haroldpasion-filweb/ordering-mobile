@@ -3,7 +3,6 @@ import {
   IonButton,
   IonContent,
   IonIcon,
-  IonImg,
   IonInput,
   IonItem,
   IonLabel,
@@ -177,10 +176,11 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
         ) : (
           <div className="cafebara-detail">
             {product.image_url ? (
-              <IonImg
+              <img
                 className="cafebara-detail-image"
                 src={assetUrl(product.image_url) ?? undefined}
                 alt={product.name}
+                loading="lazy"
               />
             ) : null}
             <div className="cafebara-detail-head">

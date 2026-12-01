@@ -5,7 +5,7 @@ kind: hub
 domain: shared
 area: shared
 status: active
-summary: One fetch wrapper adds bearer tokens, unwraps the success envelope and normalizes errors.
+summary: One fetch wrapper adds bearer tokens, FormData/JSON bodies, unwraps envelope and normalizes errors.
 aliases: []
 implicit: [all features]
 exposed_as: named imports from src/services/api.ts
@@ -17,7 +17,7 @@ tests:
   - src/services/api.test.ts
 data: []
 config: [VITE_API_BASE_URL]
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # API client wrapper
@@ -32,7 +32,8 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 
 - `API_BASE_URL`: `VITE_API_BASE_URL` or native/web fallback, trailing slash removed.
 - `request<T>(path, options)` → `T`; `requestPage<T>(path, options)` → `{items, pagination}`.
-- `options`: `method` (GET default), `body` (object, JSON-encoded), `auth` (default true).
+- `options`: `method` (GET default), `body` (object JSON-encoded, or `FormData` passed through), `auth` (default true).
+- FormData bodies omit `Content-Type` so the browser sets boundary; JSON bodies set `application/json`.
 - `ApiError(status, code, message, errors)`; `firstError(error)` prefers the first field error.
 - `forbidden` errors show an access-changed message; other errors keep the server message.
 - On 401 with `auth !== false`: remove token, dispatch `cafebara:unauthorized`, then throw.
@@ -53,6 +54,7 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 
 ## Changelog
 
+- 2026-12-01 (feat, local): profile image upload needed multipart -> request only JSON-encoded bodies -> support FormData pass-through and skip JSON Content-Type. Test: tsc --noEmit
 - 2026-11-29 (fix, local): notification status typed as number -> web search sends order-status strings -> shared type now mirrors nullable string contract. Test: notificationService
 - 2026-11-29 (feat, local): order tones had no shared map -> status colors lived only in CSS -> added ORDER_TONES to shared types. Test: app.css.test.ts
 - 2026-11-28 (fix, local): 403 toast was generic and Product lacked rating/stock -> wrapper kept raw text and type had no fields -> added friendly 403 text and card fields. Test: firstError

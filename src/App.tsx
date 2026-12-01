@@ -4,7 +4,6 @@ import {
   IonBadge,
   IonContent,
   IonIcon,
-  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -104,7 +103,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
       <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
         <IonContent className="cafebara-menu-content ion-padding">
           <div className="cafebara-menu-brand">
-            <IonImg aria-hidden="true" src="/Cafebara_logo-320.png" alt="" />
+            <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
             <span>
               <strong>Cafébara</strong>
               <small style={{ fontFamily: 'monospace' }}>Café &amp; ordering</small>
@@ -177,7 +176,7 @@ function PublicWhenGuest({
 
 function AppRoutes(): React.JSX.Element {
   return (
-    <IonReactRouter>
+    <IonReactRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route path="/" element={<PublicHome />} />
         <Route path="/login" element={<Login />} />

@@ -5,9 +5,8 @@ const css = readFileSync('src/theme/app.css', 'utf8');
 const variables = readFileSync('src/theme/variables.css', 'utf8');
 
 test('responsive guards wrap long rows, badges and narrow toolbars', () => {
-  expect(css).toMatch(/\.cafebara-menu-brand ion-img\s*\{[^}]*display:\s*block[^}]*width:\s*56px/s);
+  expect(css).toMatch(/\.cafebara-menu-brand img\s*\{[^}]*display:\s*block[^}]*width:\s*56px/s);
   expect(css).toMatch(/\.cafebara-menu-brand span\s*\{[^}]*min-width:\s*0/s);
-  expect(css).not.toMatch(/\.cafebara-menu-brand img\s*\{/);
   expect(css).toMatch(/\.cafebara-order-row[^{]*\{[^}]*flex-wrap:\s*wrap/s);
   expect(css).toMatch(/\.cafebara-order-row ion-badge[^{]*\{[^}]*white-space:\s*normal/s);
   expect(css).toMatch(/\.cafebara-checkout-line\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);

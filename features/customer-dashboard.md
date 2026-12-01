@@ -16,14 +16,14 @@ tests:
 data: [customer-summary]
 config: []
 connections:
-  - auth-session: logout clears the bearer session; Edit account opens settings from this screen.
+  - auth-session: logout clears the bearer session; Edit account opens settings/profile photo from this screen.
   - loyalty-rewards: reads the same loyalty summary for the tier KPI and progress bar.
   - favorites-manage: favorite_count and favorite_product KPIs come from saved products.
 hubs:
   - hub-api-client: summary comes from GET /api/customer/summary through request.
   - hub-ui-components: KPI grid uses StateViews for loading and error states.
   - hub-app-routing: /account is a protected drawer route.
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # Customer dashboard

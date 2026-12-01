@@ -499,7 +499,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   border-bottom: 1px solid var(--cafebara-border);
 }
 
-.cafebara-menu-brand ion-img {
+.cafebara-menu-brand img {
   display: block;
   flex: 0 0 56px;
   width: 56px;

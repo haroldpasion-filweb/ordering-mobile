@@ -11,6 +11,7 @@ export interface UserProfile {
   email: string;
   full_name: string;
   status: number;
+  image_url: string | null;
 }
 
 export interface AuthTokens {
@@ -26,12 +27,14 @@ export interface RegisterPayload {
   fullName: string;
   password: string;
   passwordConfirm: string;
+  imageFile?: File | null;
 }
 
 export interface ProfileUpdatePayload {
   fullName: string;
   username: string;
   email: string;
+  imageFile?: File | null;
 }
 
 export interface PasswordChangePayload {

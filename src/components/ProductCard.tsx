@@ -1,4 +1,4 @@
-import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonImg, IonText } from '@ionic/react';
+import { IonBadge, IonButton, IonCard, IonCardContent, IonIcon, IonText } from '@ionic/react';
 import { addOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
 
 import { assetUrl } from '../services/api';
@@ -30,7 +30,7 @@ export default function ProductCard({
   return (
     <IonCard className="cafebara-product-card" button onClick={onOpen}>
       {product.image_url ? (
-        <IonImg className="cafebara-product-image" src={assetUrl(product.image_url) ?? undefined} alt={product.name} />
+        <img className="cafebara-product-image" src={assetUrl(product.image_url) ?? undefined} alt={product.name} loading="lazy" />
       ) : null}
       <IonCardContent>
         <div className="cafebara-product-labels">

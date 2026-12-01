@@ -22,7 +22,7 @@ tests:
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Shared UI components
@@ -57,12 +57,13 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 - `StatusBadge` falls back to `medium` for unknown statuses.
 - Add-to-cart and the favorite heart stop propagation so the card's open handler does not fire.
 - Pass `favorite` only on authenticated screens; public screens pass `addLabel="Sign in"` and `publicRoute`.
-- Header logo uses decorative `/Cafebara_logo-320.png`; the title carries the page.
+- Header/logo/product/detail images use native `<img loading="lazy">` (IonImg deprecated); keep `alt`/`aria-hidden` as before.
 - `IonBadge` has no `start` slot; icons are direct `IonIcon` children aligned by `cafebara-product-badges`.
 - Product images go through `assetUrl`; cards render `rating` and `stock_label` from the same payload.
 
 ## Changelog
 
+- 2026-12-01 (fix, local): Ionic warned IonImg deprecated -> replaced IonImg with native `<img loading="lazy">` in shared components/pages and updated CSS/test selector. Test: app.css.test.ts
 - 2026-11-30 (fix, local): product cards used a shorter Add label than web -> shared default was hard-coded -> default to Add to cart while guests keep Sign in. Test: ProductCard
 - 2026-11-30 (fix, local): quick nav scrolled sideways and lost header pings -> fixed width plus commented badges -> clamp popover, wrap text, restore pings. Test: AppHeader
 - 2026-11-29 (feat, local): header menu lacked web account parity -> only theme/drawer actions existed -> added loyalty snapshot, quick links, pings and shared counts. Test: AppHeader

@@ -34,7 +34,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  body?: object;
+  body?: object | FormData;
   auth?: boolean;
 }
 
@@ -63,7 +63,8 @@ export async function requestPage<T>(path: string, options: RequestOptions = {})
   const headers: Record<string, string> = {
     Accept: 'application/json',
   };
-  if (options.body !== undefined) {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (options.body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
   if (options.auth !== false) {
@@ -78,7 +79,7 @@ export async function requestPage<T>(path: string, options: RequestOptions = {})
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined ? undefined : isFormData ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError(0, 'network_error', 'Cannot reach the Cafébara server.');

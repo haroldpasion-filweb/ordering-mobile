@@ -16,7 +16,7 @@ tests:
   - src/App.test.tsx
 data: []
 config: []
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # App routing and drawer shell
@@ -43,7 +43,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 ## Gotchas
 
 - React Router 6 requires `<Routes>` around `<Route>`; direct children of `IonRouterOutlet` throw.
-- `IonReactRouter` wraps `BrowserRouter`; `useNavigate`/`useLocation` work inside its tree only.
+- `IonReactRouter` wraps `BrowserRouter`; `useNavigate`/`useLocation` work inside its tree only. Pass `future={{ v7_startTransition: true, v7_relativeSplatPath: true }}` to silence v7 warnings.
 - `AuthProvider` must stay above `AppRoutes` or `useAuth` throws.
 - `AuthProvider.ready` prevents a login-screen flicker on reload.
 - `React.StrictMode` double-invokes effects in dev; loaders must tolerate two calls.
@@ -53,6 +53,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-01 (fix, local): React Router emitted v7 future-flag warnings -> IonReactRouter had no future config -> pass v7_startTransition and v7_relativeSplatPath. Test: tsc --noEmit
 - 2026-11-30 (fix, local): signed-in catalog sometimes showed a blank shell -> nested outlet delayed page mount -> render the catalog view directly in #main-content. Test: App
 - 2026-11-29 (feat, local): drawer had no live cart/unread counts -> links were static -> ProtectedShell badges show primary counts. Test: drawer badge test
 - 2026-11-29 (fix, local): drawer stayed open after tapping a link -> IonMenuToggle raced routerLink -> links call menuController.close. Test: menu link tap

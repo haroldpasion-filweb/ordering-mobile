@@ -6,7 +6,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -102,11 +101,6 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
           <IonMenuButton menu="main" />
           {backHref ? null : (
             <>
-              <IonImg aria-hidden="true" className="cafebara-brand-logo" src="/Cafebara_logo-320.png" alt="" />
-              <span className="cafebara-brand-copy">
-                <span className="cafebara-brand-name">Cafébara</span>
-                <span className="cafebara-brand-caption">Café &amp; ordering</span>
-              </span>
             </>
           )}
         </IonButtons>
@@ -124,13 +118,6 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
             <IonButton
               className="cafebara-more-button"
               fill="clear"
-              aria-label={
-                cartCount > 0 || unread > 0
-                  ? `More navigation, ${cartCount} item(s), ${unread} unread`
-                  : 'More navigation'
-              }
-              data-cart={cartCount > 0 ? (cartCount > 99 ? '99+' : String(cartCount)) : undefined}
-              data-unread={unread > 0 ? (unread > 99 ? '99+' : String(unread)) : undefined}
               onClick={(event) => setPopoverEvent(event.nativeEvent)}
             >
               <IonIcon aria-hidden="true" icon={ellipsisVerticalOutline} />
