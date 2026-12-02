@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { API_BASE_URL, assetUrl, requestProfileImage } from './api';
@@ -17,14 +18,18 @@ describe('assetUrl', () => {
   });
 
   describe('requestProfileImage', () => {
-    it('fetches the photo using a bearer header', async () => {
+    it.each([
+      [false, 'web'],
+      [true, 'mobile'],
+    ])('fetches the photo with bearer and client headers (native: %s)', async (native, client) => {
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(native);
       vi.mocked(getToken).mockResolvedValue('test-token');
       const blob = new Blob(['image'], { type: 'image/png' });
       const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(blob));
 
       expect(await requestProfileImage()).toEqual(blob);
       expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/profile/image`, {
-        headers: { Accept: 'application/json', Authorization: 'Bearer test-token' },
+        headers: { Accept: 'application/json', Authorization: 'Bearer test-token', 'X-Cafebara-Client': client },
         cache: 'no-store',
       });
     });

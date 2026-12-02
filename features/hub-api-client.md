@@ -48,13 +48,14 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 - `auth: false` suppresses both the Authorization header and the 401 cleanup.
 - Network failures become `ApiError(0, 'network_error', ...)`; non-JSON responses become `invalid_response`.
 - `data === undefined` is treated as an error, so an empty body can never be a valid success.
-- Android emulator uses `10.0.2.2`; physical devices need `VITE_API_BASE_URL` set to a LAN URL.
+- Android emulator uses `10.0.2.2`; physical devices need a LAN URL or `127.0.0.1` with USB `adb reverse`. Capacitor intercepts `localhost`.
 - List `page` is zero-based; `meta.pagination.current_page` is one-based.
 - Prices are decimal strings; `OrderStatus` values come from `src/services/types.ts`; notification `status` is a nullable order-status string.
 - Product `image_url` is web-root relative; `assetUrl` resolves it against the API origin. Profile images require `requestProfileImage()`.
 
 ## Changelog
 
+- 2026-12-02 (fix, local): USB requests failed -> localhost was intercepted and CORS blocked the client header -> document USB URL and test headers. Test: api.test.ts
 - 2026-12-02 (feat, local): cart product type omitted image URLs -> allow nullable image_url in cart responses. Test: Cart
 - 2026-12-02 (feat, local): reward payload lacked mobile image/count types -> add optional product_image_url and redeemable_rewards fields. Test: Rewards
 - 2026-12-01 (fix, local): mobile photo URL lacked bearer auth -> fetch image bytes with authenticated request. Test: requestProfileImage
@@ -64,4 +65,3 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 - 2026-11-28 (fix, local): 403 toast was generic and Product lacked rating/stock -> wrapper kept raw text and type had no fields -> added friendly 403 text and card fields. Test: firstError
 - 2026-11-28 (fix, local): product images were blank -> relative paths hit the SPA origin -> assetUrl resolves them against the API. Test: assetUrl
 - 2026-11-28 (feat, local): catalog had no highlights call -> added public getHighlights to catalogService. Test: getHighlights
-- 2026-11-28 (docs, initial): recorded envelope, 401 event and base URL resolution. Test: request

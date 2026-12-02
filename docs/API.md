@@ -12,7 +12,10 @@ transitions stay on the server. Canonical backend doc: `ordering_system/docs/API
 3. web: `http://localhost:8080/api`
 
 Android uses `androidScheme: 'http'` and `usesCleartextTraffic="true"` for local HTTP. A physical
-device needs `VITE_API_BASE_URL` set to a reachable LAN address; `10.0.2.2` only works in the emulator.
+device needs a reachable LAN address or USB forwarding; `10.0.2.2` only works in the emulator.
+For USB with Laragon Apache, set `VITE_API_BASE_URL=http://127.0.0.1/ordering_system/web/api` and
+run `adb -d reverse tcp:80 tcp:80`. Rebuild the app after changing the URL. Avoid `localhost`, which
+Capacitor intercepts for its own app files. Use HTTPS for deployed servers.
 
 ## Envelope
 

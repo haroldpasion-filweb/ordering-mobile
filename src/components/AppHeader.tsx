@@ -15,6 +15,7 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import {
+  cafeOutline,
   cartOutline,
   ellipsisVerticalOutline,
   giftOutline,
@@ -49,7 +50,7 @@ interface QuickLink {
 }
 
 const QUICK_LINKS: QuickLink[] = [
-  { label: 'Menu', path: '/products', icon: cartOutline },
+  { label: 'Menu', path: '/products', icon: cafeOutline},
   { label: 'My cart', path: '/cart', icon: cartOutline, count: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline, count: 'orders' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline, count: 'rewards' },

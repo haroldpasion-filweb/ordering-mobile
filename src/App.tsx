@@ -13,6 +13,7 @@ import {
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import {
+  cafeOutline,
   cartOutline,
   giftOutline,
   heartOutline,
@@ -170,7 +171,7 @@ function PublicShell({ view }: { view: ReactNode }): React.JSX.Element {
   const location = useLocation();
   const links: NavLink[] = [
     { label: 'Home', path: '/', icon: homeOutline, exact: true },
-    { label: 'Menu', path: '/products', icon: cartOutline },
+    { label: 'Menu', path: '/products', icon: cafeOutline },
     { label: 'Contact', path: '/contact', icon: mailOutline, exact: true },
   ];
 

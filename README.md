@@ -43,6 +43,18 @@ VITE_API_BASE_URL=http://192.168.1.20:8080/api npm run build
 
 Web-root-relative image paths from the API are resolved against that origin by `assetUrl`.
 
+For a physical phone connected over USB to Laragon's Apache server, use
+`VITE_API_BASE_URL=http://127.0.0.1/ordering_system/web/api` in `.env`, then run:
+
+```powershell
+adb -d reverse tcp:80 tcp:80
+npm.cmd run android:preview:debug
+```
+
+Re-run `adb reverse` after reconnecting the phone. Do not use `localhost` as the Android API host:
+Capacitor serves the app at that hostname and intercepts those requests. USB forwarding and HTTP
+are for local development; use HTTPS for deployed servers.
+
 ### Routes
 
 Public without a token: `/`, `/login`, `/register`, `/products` and `/products/:id`. Everything else
