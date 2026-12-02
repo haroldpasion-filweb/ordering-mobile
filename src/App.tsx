@@ -70,14 +70,14 @@ interface NavLink {
   path: string;
   icon: string;
   exact?: boolean;
-  badge?: 'cart' | 'unread' | 'orders' | 'favorites';
+  badge?: 'cart' | 'unread' | 'orders' | 'favorites' | 'rewards';
 }
 
 const NAV_LINKS: NavLink[] = [
   { label: 'Browse menu', path: '/products', icon: homeOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, exact: true, badge: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline, badge: 'orders' },
-  { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true },
+  { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true, badge: 'rewards' },
   { label: 'Saved favorites', path: '/favorites', icon: heartOutline, exact: true, badge: 'favorites' },
   { label: 'Notifications', path: '/notifications', icon: notificationsOutline, exact: true, badge: 'unread' },
   { label: 'Account', path: '/account', icon: personCircleOutline, exact: true },
@@ -98,12 +98,13 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   const location = useLocation();
-  const { cartCount, unread, activeOrderCount, favoriteCount } = useHeaderCounts(true);
+  const { cartCount, unread, activeOrderCount, favoriteCount, loyalty } = useHeaderCounts(true);
   const badgeValue = (badge?: NavLink['badge']): number => {
     if (badge === 'cart') return cartCount;
     if (badge === 'unread') return unread;
     if (badge === 'orders') return activeOrderCount;
     if (badge === 'favorites') return favoriteCount;
+    if (badge === 'rewards') return loyalty?.redeemable_rewards ?? 0;
     return 0;
   };
 

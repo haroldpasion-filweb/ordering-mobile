@@ -12,6 +12,7 @@ files:
   - src/pages/Favorites.tsx
   - src/services/favoriteService.ts
 tests:
+  - src/pages/Favorites.test.tsx
   - src/services/favoriteService.test.ts
 data: [favorites]
 config: []
@@ -22,7 +23,7 @@ hubs:
   - hub-api-client: favorite calls use request and requestPage.
   - hub-ui-components: ProductCard gained the optional favorite props; StateViews covers states.
   - hub-app-routing: /favorites is a protected route.
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Favorites
@@ -55,8 +56,8 @@ http://localhost:8100/favorites
 ## Flow
 
 1. `Favorites` calls `listFavorites()` on enter and shows the product image, name and price; missing images use a placeholder.
-2. Tapping a row opens `/products/{productId}`.
-3. The remove button calls `removeFavorite(productId)` then reloads.
+2. View opens `/products/{productId}`; the separate remove button or swipe action deletes without opening it.
+3. Removing calls `removeFavorite(productId)`, shows a toast, then reloads. Load more appends pages; over five rows scroll and Show less collapses them.
 4. `ProductCard` receives `favorite` and `onToggleFavorite` and shows a filled or outline heart.
 5. `ProductDetail` uses the same pair and refreshes the flag after a toggle.
 
@@ -72,6 +73,8 @@ http://localhost:8100/favorites
 
 ## Changelog
 
+- 2026-12-02 (feat, local): expanded saved products could not collapse -> no control -> Show less hides rows after five without discarding them. Test: Favorites
+- 2026-12-02 (fix, local): delete taps also opened products -> row combined actions -> separate buttons, swipe removal, feedback and pagination. Test: Favorites
 - 2026-12-01 (fix, local): saved products showed hearts -> list omitted thumbnails -> render API product images with fallback. Test: favoriteService
 - 2026-11-29 (feat, local): favorites had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader
 - 2026-11-28 (feat, local): mobile had no favorites -> added saved list and product heart. Test: addFavorite

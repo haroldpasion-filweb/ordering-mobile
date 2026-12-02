@@ -4,8 +4,6 @@ import {
   IonContent,
   IonInput,
   IonInputPasswordToggle,
-  IonItem,
-  IonLabel,
   IonPage,
   IonText,
   useIonToast,
@@ -102,7 +100,11 @@ export default function Register(): React.JSX.Element {
           <div className="cafebara-auth-form">
             <div className="ion-margin-bottom" style={{ textAlign: 'center' }}>
               {imagePreview ? (
-                <img src={imagePreview} alt="Profile preview" style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: '50%' }} />
+                <img
+                  src={imagePreview}
+                  alt="Profile preview"
+                  style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: '50%' }}
+                />
               ) : null}
               <div>
                 <IonButton fill="outline" size="small" onClick={() => setShowImagePicker(true)}>
@@ -111,17 +113,21 @@ export default function Register(): React.JSX.Element {
               </div>
             </div>
             {(Object.keys(EMPTY) as (keyof FormState)[]).map((key) => (
-              <IonItem className="cafebara-field" key={key}>
-                <IonLabel position="stacked">{LABELS[key] ?? key.replace(/([A-Z])/g, ' $1')}</IonLabel>
-                <IonInput
-                  fill="outline"
-                  type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
-                  value={form[key]}
-                  onIonInput={(event) => update(key, event.detail.value ?? '')}
-                >
-                  {key.includes('password') ? <IonInputPasswordToggle slot="end" color="medium" /> : null}
-                </IonInput>
-              </IonItem>
+              <IonInput
+                key={key}
+                className="cafebara-auth-input"
+                label={LABELS[key] ?? key.replace(/([A-Z])/g, ' $1')}
+                labelPlacement="stacked"
+                fill="outline"
+                type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
+                autocomplete={
+                  key === 'password' || key === 'passwordConfirm' ? 'new-password' : key === 'fullName' ? 'name' : key
+                }
+                value={form[key]}
+                onIonInput={(event) => update(key, event.detail.value ?? '')}
+              >
+                {key.includes('password') ? <IonInputPasswordToggle slot="end" color="medium" /> : null}
+              </IonInput>
             ))}
             <IonButton expand="block" disabled={busy} onClick={() => void submit()}>
               {busy ? 'Creating account…' : 'Create account'}

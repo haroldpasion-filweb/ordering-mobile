@@ -15,14 +15,16 @@ files:
   - src/components/ProductCard.tsx
   - src/components/RatingStars.tsx
   - src/components/StatusBadge.tsx
+  - src/components/ScrollableList.tsx
   - src/hooks/useHeaderCounts.ts
 tests:
   - src/App.test.tsx
   - src/components/AppHeader.test.tsx
+  - src/components/ScrollableList.test.tsx
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Shared UI components
@@ -36,14 +38,16 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 - `AppHeader({title, actions?, publicRoute?, backHref?})` → toolbar with drawer, toggle, actions, popover and optional back.
 - `backHref` adds `IonBackButton` before the drawer and hides the brand lockup on narrow toolbars.
-- Quick nav shows account, loyalty, links and sign out; cart/unread counts badge My cart/Notifications and ping the menu button.
+- Quick nav shows account, loyalty, links and sign out; links show their individual counts.
 - Three-dot popover uses `cafebara-quick-nav-popover`, clamps to the viewport and wraps account/loyalty text.
 - `useHeaderCounts(enabled)` supplies cart, unread and loyalty figures to header and drawer.
+- The account menu badge sums cart, active orders, affordable rewards and unread notifications; links retain individual counts.
 - `publicRoute` or `/`, `/login` and `/register` hides quick nav and skips polling.
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
 - `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail; add/heart stop propagation; `addLabel` gates guests.
 - `RatingStars({rating})`: five star states or `No reviews yet`.
 - `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic color.
+- `ScrollableList({count, label, children})`: limits lists to five measured rows and makes longer lists keyboard-scrollable.
 - Exports declare `: React.JSX.Element`.
 
 ## Example use
@@ -63,6 +67,9 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Changelog
 
+- 2026-12-02 (fix, local): menu ping showed only rewards -> sum visible counts and refresh on notification changes. Test: AppHeader
+- 2026-12-02 (feat, local): redeemable rewards had no menu ping -> count missing from header -> show the server count and refresh it. Test: AppHeader
+- 2026-12-02 (feat, local): long inbox and ledger lists grew without limit -> no shared measured viewport -> scroll after five rows. Test: ScrollableList
 - 2026-12-01 (fix, local): quick nav used native list background -> explicit surface tokens theme the list. Test: app.css.test.ts
 - 2026-12-01 (fix, local): Ionic warned IonImg deprecated -> replaced IonImg with native `<img loading="lazy">` in shared components/pages and updated CSS/test selector. Test: app.css.test.ts
 - 2026-11-30 (fix, local): product cards used a shorter Add label than web -> shared default was hard-coded -> default to Add to cart while guests keep Sign in. Test: ProductCard

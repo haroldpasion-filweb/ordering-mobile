@@ -2,8 +2,9 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 
+import { ApiError } from '../services/api';
 import { getProduct } from '../services/catalogService';
-import { listFavorites } from '../services/favoriteService';
+import { addFavorite, listFavorites } from '../services/favoriteService';
 import { getReviews } from '../services/reviewService';
 
 import ProductDetail from './ProductDetail';
@@ -154,4 +155,40 @@ test('does not request NaN when Ionic keeps detail mounted after navigation', as
   expect(getProduct).not.toHaveBeenCalled();
   expect(getReviews).not.toHaveBeenCalled();
   expect(listFavorites).not.toHaveBeenCalled();
+});
+
+test('keeps product details visible when favorite access is revoked', async () => {
+  state.user = { id: 3 };
+  vi.mocked(listFavorites).mockRejectedValueOnce(new ApiError(403, 'forbidden', 'Forbidden'));
+  const { baseElement } = render(
+    <MemoryRouter>
+      <ProductDetail />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(baseElement.textContent).toContain('Favorites are unavailable for your account.'));
+  expect(baseElement.textContent).toContain('Iced Latte');
+  expect(baseElement.querySelector('.cafebara-detail-head ion-button')).toBeNull();
+});
+
+test('shows feedback when a product is saved', async () => {
+  state.user = { id: 3 };
+  vi.mocked(listFavorites).mockResolvedValue({ favorites: [] });
+  vi.mocked(addFavorite).mockResolvedValue({ product_id: 7, added: true });
+  const { container } = render(
+    <MemoryRouter>
+      <ProductDetail />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(container.querySelector('.cafebara-detail-head ion-button')).not.toBeNull());
+  fireEvent.click(container.querySelector('.cafebara-detail-head ion-button')!);
+  await waitFor(() =>
+    expect(state.presentToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Iced Latte added to your favorites.',
+        position: 'bottom',
+      }),
+    ),
+  );
 });

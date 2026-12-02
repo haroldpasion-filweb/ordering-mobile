@@ -15,7 +15,11 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "android:build:debug": "npm run build && cap sync android && cd android && gradlew.bat :app:assembleDebug",
+    "android:build:release": "npm run build && cap sync android && cd android && gradlew.bat :app:assembleRelease",
+    "android:preview:debug": "npm run build && cap run android",
+    "android:preview:live": "npm run build && cap run android --live-reload --port 5173"
   },
   "dependencies": {
     "@capacitor/action-sheet": "^8.1.1",

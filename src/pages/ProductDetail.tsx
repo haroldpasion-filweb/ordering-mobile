@@ -22,7 +22,7 @@ import AppHeader from '../components/AppHeader';
 import RatingStars from '../components/RatingStars';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
-import { assetUrl, firstError } from '../services/api';
+import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart, normalizeQuantity } from '../services/cartService';
 import { getProduct } from '../services/catalogService';
 import { addFavorite, isFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
@@ -46,6 +46,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
   const [busy, setBusy] = useState(false);
   const [favorite, setFavorite] = useState(false);
   const [favoriteBusy, setFavoriteBusy] = useState(false);
+  const [favoriteAccessDenied, setFavoriteAccessDenied] = useState(false);
   const [quantity, setQuantity] = useState('1');
   const [orderId, setOrderId] = useState<number | null>(null);
   const [rating, setRating] = useState(5);
@@ -73,11 +74,15 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
 
       const [nextProduct, saved, nextReviews] = await Promise.all([
         getProduct(productId),
-        listFavorites(),
+        listFavorites().catch((error: unknown) => {
+          if (error instanceof ApiError && error.status === 403) return null;
+          throw error;
+        }),
         getReviews(productId),
       ]);
       setProduct(nextProduct);
-      setFavorite(isFavorite(saved.favorites, nextProduct.id));
+      setFavoriteAccessDenied(saved === null);
+      setFavorite(saved !== null && isFavorite(saved.favorites, nextProduct.id));
       setReviews(nextReviews);
       setOrderId(nextReviews.eligible_orders[0]?.id ?? null);
     } catch (loadError) {
@@ -134,6 +139,12 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
         await addFavorite(product.id);
       }
       setFavorite(!favorite);
+      await presentToast({
+        message: `${product.name} ${favorite ? 'removed from' : 'added to'} your favorites.`,
+        duration: 1800,
+        color: 'success',
+        position: 'bottom',
+      });
     } catch (favoriteError) {
       await presentToast({ message: firstError(favoriteError), duration: 2500, color: 'danger' });
     } finally {
@@ -205,7 +216,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                 <p>{product.description}</p>
                 <h2 className="cafebara-price">₱{Number(product.price).toFixed(2)}</h2>
               </IonText>
-              {isGuest ? null : (
+              {isGuest || favoriteAccessDenied ? null : (
                 <IonButton
                   fill="clear"
                   color={favorite ? 'danger' : 'medium'}
@@ -217,14 +228,18 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                 </IonButton>
               )}
             </div>
+            {favoriteAccessDenied ? <p>Favorites are unavailable for your account.</p> : null}
             {isGuest ? null : (
               <div className="cafebara-add-quantity">
                 <IonText>
-                  <h3 className="cafebara-section-title">Order this item</h3>
-                  <p>Choose a quantity; only {product.name} will be added.</p>
-                  <strong>₱{Number(product.price).toFixed(2)} each</strong>
+                  <h3 className="mb-2 cafebara-section-title">Order this item</h3>
+                  <p>
+                    Choose a quantity for <strong>{product.name}</strong> to be added.
+                  </p>
+                  <strong>₱{Number(product.price).toFixed(2)} each</strong>{' '}
                 </IonText>
                 <IonInput
+                  className="mt-2"
                   label="Quantity"
                   labelPlacement="stacked"
                   fill="outline"

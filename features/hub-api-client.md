@@ -17,7 +17,7 @@ tests:
   - src/services/api.test.ts
 data: []
 config: [VITE_API_BASE_URL]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # API client wrapper
@@ -55,6 +55,8 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 
 ## Changelog
 
+- 2026-12-02 (feat, local): cart product type omitted image URLs -> allow nullable image_url in cart responses. Test: Cart
+- 2026-12-02 (feat, local): reward payload lacked mobile image/count types -> add optional product_image_url and redeemable_rewards fields. Test: Rewards
 - 2026-12-01 (fix, local): mobile photo URL lacked bearer auth -> fetch image bytes with authenticated request. Test: requestProfileImage
 - 2026-12-01 (feat, local): profile image upload needed multipart -> request only JSON-encoded bodies -> support FormData pass-through and skip JSON Content-Type. Test: tsc --noEmit
 - 2026-11-29 (fix, local): notification status typed as number -> web search sends order-status strings -> shared type now mirrors nullable string contract. Test: notificationService

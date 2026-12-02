@@ -77,7 +77,7 @@ export interface ProductHighlights {
 }
 
 export interface CartLine {
-  product: Pick<Product, 'id' | 'name' | 'price'>;
+  product: Pick<Product, 'id' | 'name' | 'price'> & { image_url?: string | null };
   quantity: number;
   subtotal: string;
 }
@@ -145,6 +145,7 @@ export interface LoyaltySummary {
   lifetimeRedeemed: number;
   tier: string;
   tier_label: string;
+  redeemable_rewards?: number;
 }
 
 export interface LoyaltyTransaction {
@@ -168,6 +169,7 @@ export interface Reward {
   point_cost: number;
   product_id: number;
   product_name: string | null;
+  product_image_url?: string | null;
 }
 
 export interface AppNotification {

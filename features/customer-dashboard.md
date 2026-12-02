@@ -12,6 +12,7 @@ files:
   - src/pages/Account.tsx
   - src/services/customerService.ts
 tests:
+  - src/pages/Account.test.tsx
   - src/services/customerService.test.ts
 data: [customer-summary]
 config: []
@@ -23,7 +24,7 @@ hubs:
   - hub-api-client: summary comes from GET /api/customer/summary through request.
   - hub-ui-components: KPI grid uses StateViews for loading and error states.
   - hub-app-routing: /account is a protected drawer route.
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Customer dashboard
@@ -75,10 +76,11 @@ http://localhost:8100/account
 
 ## Tests
 
-`src/services/customerService.test.ts` asserts the summary path and envelope unwrap.
+`Account.test.tsx` covers the welcome photo and actions; `customerService.test.ts` checks the summary path.
 
 ## Changelog
 
+- 2026-12-02 (fix, local): welcome content wasted card space -> photo shared the text flow -> align it right and spread actions. Test: Account
 - 2026-11-29 (feat, local): account looked generic next to web dashboard -> added brown welcome panel and matched web KPI labels. Test: Account
 - 2026-11-28 (feat, local): settings lived in the drawer instead of the profile -> account had no edit entry -> added Edit account on the Account screen. Test: Account
 - 2026-11-28 (refactor, local): quick links duplicated the new drawer and header navigation -> removed the in-screen service list and its unread fetch. Test: Account

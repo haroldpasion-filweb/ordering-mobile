@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: loyalty calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
   - hub-app-routing: /rewards is a protected route.
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Loyalty and rewards
@@ -60,7 +60,9 @@ http://localhost:8100/rewards
 3. Redeem shows `Need N more points` when `current` is below `point_cost`; the card also names the menu treat.
 4. Tapping Redeem asks `IonAlert`; confirming calls `redeemReward(id)` and returns the transaction with `order_number`.
 5. A success toast is shown and `load()` refreshes the figures.
-6. `listTransactions(page)` appends more ledger rows on request.
+6. Load more calls `listTransactions(page)` to append ledger rows; more than five scroll.
+7. While visible, rewards and loaded ledger pages refresh every 30 seconds; failed refreshes show an inline error.
+8. Reward cards show their product image, and further reward pages can be loaded. Show less collapses history to five rows.
 
 ## Gotchas
 
@@ -76,6 +78,8 @@ asserts remaining-points copy, menu treat and confirmation.
 
 ## Changelog
 
+- 2026-12-02 (feat, local): rewards were stale and lacked photos -> no refresh/image data -> refresh visible pages and show mapped photos. Test: Rewards
+- 2026-12-02 (fix, local): later points history was unreachable -> only first ledger page loaded -> add pagination and five-row scrolling. Test: ScrollableList
 - 2026-11-30 (fix, local): redeem was instant and hid web cues -> no confirm, no treat name or shortfall -> add alert, `Menu treat` and `Need N more points`. Test: Rewards
 - 2026-11-29 (docs, local): points copy promised only floor points -> backend now adds a random bonus -> Rewards explains the 1-5 bonus. Test: Rewards
 - 2026-11-29 (feat, local): rewards had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader

@@ -30,7 +30,7 @@ hubs:
   - hub-api-client: token header, 401 cleanup, FormData and error text all come from request()
   - hub-app-routing: RequireAuth wraps ProtectedTabs and redirects to /login
   - hub-ui-components: auth screens use AppHeader and StateViews; settings uses Ionic list inputs
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Authentication session
@@ -104,6 +104,7 @@ Backend equivalents: `POST /api/register` (multipart `imageFile`), `POST /api/lo
 
 ## Changelog
 
+- 2026-12-02 (fix, local): auth inputs had nested outlines -> use directly labeled themed fields. Test: build
 - 2026-12-01 (fix, local): profile photos failed -> browser URL needs a session -> fetch owner image with bearer token. Test: requestProfileImage
 - 2026-12-01 (feat, local): register/profile had no photo -> added multipart image upload, Capacitor Camera/photo/file picker and profile image preview. Test: tsc --noEmit
 - 2026-11-30 (fix, local): auth field labels were narrower or lowercase -> keys were used verbatim -> show Username or email, Full Name and Confirm password. Test: Login

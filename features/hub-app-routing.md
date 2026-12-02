@@ -17,7 +17,7 @@ tests:
   - src/App.test.tsx
 data: []
 config: []
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # App routing and drawer shell
@@ -36,6 +36,8 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
 - `IonMenu menuId="main"` with `#main-content`; public/protected shells render page directly in `#main-content`; protected catch-all uses `IonRouterOutlet` inside it.
 - Drawer: Browse menu, My cart, Orders, My rewards, Saved favorites, Notifications, Account. Cart/Notifications show primary count badges; Account → Edit account opens settings.
+- My rewards displays the server's affordable, permission-gated reward count.
+- Android npm scripts build and sync Vite assets before Gradle APK builds or Capacitor device deployment.
 
 ## Example use
 
@@ -54,6 +56,8 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-02 (feat, local): redeemable rewards had no drawer badge -> count was absent -> display the server count. Test: AppHeader
+- 2026-12-01 (feat, local): Android builds required manual commands -> add npm scripts for APK builds and device previews. Test: android:build:debug
 - 2026-12-01 (fix, local): Android startup crashed -> unused Maps plugin initialized without an API key -> remove it. Test: Android launch
 - 2026-12-01 (feat, local): guest public view had no drawer -> added PublicShell sidebar menu for `/`, guest products and detail. Test: tsc --noEmit
 - 2026-12-01 (fix, local): React Router emitted v7 future-flag warnings -> IonReactRouter had no future config -> pass v7_startTransition and v7_relativeSplatPath. Test: tsc --noEmit

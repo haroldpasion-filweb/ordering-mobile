@@ -14,23 +14,34 @@ import {
   IonText,
   useIonAlert,
   useIonToast,
+  useIonViewWillLeave,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { giftOutline, refreshOutline } from 'ionicons/icons';
-import { useCallback, useState } from 'react';
+import { imageOutline, refreshOutline } from 'ionicons/icons';
+import { useCallback, useEffect, useState } from 'react';
 
 import AppHeader from '../components/AppHeader';
+import ScrollableList from '../components/ScrollableList';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { firstError } from '../services/api';
+import { assetUrl, firstError } from '../services/api';
 import { getLoyalty, listRewards, listTransactions, redeemReward, tierProgress } from '../services/loyaltyService';
-import type { LoyaltySummary, LoyaltyTransaction, Reward } from '../services/types';
+import type { LoyaltySummary, LoyaltyTransaction, PaginationMeta, Reward } from '../services/types';
 
 export default function Rewards(): React.JSX.Element {
   const [presentToast] = useIonToast();
   const [presentAlert] = useIonAlert();
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
+  const [rewardPagination, setRewardPagination] = useState<PaginationMeta | null>(null);
+  const [rewardPage, setRewardPage] = useState(0);
   const [transactions, setTransactions] = useState<LoyaltyTransaction[]>([]);
+  const [transactionPagination, setTransactionPagination] = useState<PaginationMeta | null>(null);
+  const [transactionPage, setTransactionPage] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingMoreRewards, setLoadingMoreRewards] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -46,7 +57,13 @@ export default function Rewards(): React.JSX.Element {
       ]);
       setLoyalty(nextLoyalty);
       setRewards(nextRewards.rewards);
+      setRewardPagination(nextRewards.pagination ?? null);
+      setRewardPage(0);
       setTransactions(nextTransactions.transactions);
+      setTransactionPagination(nextTransactions.pagination ?? null);
+      setTransactionPage(0);
+      setCollapsed(false);
+      setLiveError(null);
     } catch (loadError) {
       setError(firstError(loadError));
     } finally {
@@ -55,8 +72,55 @@ export default function Rewards(): React.JSX.Element {
   }, []);
 
   useIonViewWillEnter(() => {
+    setVisible(true);
     void load();
   });
+
+  useIonViewWillLeave(() => {
+    setVisible(false);
+  });
+
+  useEffect(() => {
+    if (!visible || loading || loadingMore || loadingMoreRewards || busyId !== null) return;
+    let active = true;
+    let pending = false;
+    const refresh = async () => {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const [nextLoyalty, rewardPages, transactionPages] = await Promise.all([
+          getLoyalty(),
+          Promise.all(Array.from({ length: rewardPage + 1 }, (_, page) => listRewards(page))),
+          Promise.all(Array.from({ length: transactionPage + 1 }, (_, page) => listTransactions(page))),
+        ]);
+        if (!active) return;
+        const rewardsMeta = rewardPages[0].pagination;
+        const transactionsMeta = transactionPages[0].pagination;
+        setLoyalty(nextLoyalty);
+        setRewards(rewardPages.flatMap((page) => page.rewards));
+        setRewardPagination(rewardsMeta ?? null);
+        setRewardPage(Math.min(rewardPage, Math.max((rewardsMeta?.page_count ?? 1) - 1, 0)));
+        setTransactions(transactionPages.flatMap((page) => page.transactions));
+        setTransactionPagination(transactionsMeta ?? null);
+        setTransactionPage(Math.min(transactionPage, Math.max((transactionsMeta?.page_count ?? 1) - 1, 0)));
+        setLiveError(null);
+      } catch (refreshError) {
+        if (active) setLiveError(`Could not refresh rewards: ${firstError(refreshError)}`);
+      } finally {
+        pending = false;
+      }
+    };
+    const timer = window.setInterval(() => void refresh(), 30000);
+    const onVisibility = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [visible, loading, loadingMore, loadingMoreRewards, busyId, rewardPage, transactionPage]);
 
   function confirmRedeem(reward: Reward) {
     void presentAlert({
@@ -67,6 +131,34 @@ export default function Rewards(): React.JSX.Element {
         { text: 'Redeem', handler: () => void redeem(reward) },
       ],
     });
+  }
+
+  async function loadMoreTransactions() {
+    setLoadingMore(true);
+    try {
+      const next = await listTransactions(transactionPage + 1);
+      setTransactions((current) => [...current, ...next.transactions]);
+      setTransactionPagination(next.pagination ?? null);
+      setTransactionPage(transactionPage + 1);
+    } catch (loadError) {
+      await presentToast({ message: firstError(loadError), duration: 2500, color: 'danger', position: 'bottom' });
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  async function loadMoreRewards() {
+    setLoadingMoreRewards(true);
+    try {
+      const next = await listRewards(rewardPage + 1);
+      setRewards((current) => [...current, ...next.rewards]);
+      setRewardPagination(next.pagination ?? null);
+      setRewardPage(rewardPage + 1);
+    } catch (loadError) {
+      await presentToast({ message: firstError(loadError), duration: 2500, color: 'danger', position: 'bottom' });
+    } finally {
+      setLoadingMoreRewards(false);
+    }
   }
 
   async function redeem(reward: Reward) {
@@ -81,6 +173,7 @@ export default function Rewards(): React.JSX.Element {
         color: 'success',
       });
       await load();
+      window.dispatchEvent(new Event('cafebara:rewardschange'));
     } catch (redeemError) {
       await presentToast({ message: firstError(redeemError), duration: 2500, color: 'danger' });
     } finally {
@@ -103,6 +196,11 @@ export default function Rewards(): React.JSX.Element {
         <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
           <IonRefresherContent />
         </IonRefresher>
+        {liveError ? (
+          <IonText color="danger">
+            <p role="status">{liveError}</p>
+          </IonText>
+        ) : null}
         {loading ? (
           <LoadingState label="Loading rewards…" />
         ) : error || !loyalty || !progress ? (
@@ -140,7 +238,16 @@ export default function Rewards(): React.JSX.Element {
                 {rewards.map((reward) => (
                   <IonCard key={reward.id} className="cafebara-reward-card">
                     <IonCardContent>
-                      <IonIcon aria-hidden="true" icon={giftOutline} color="primary" />
+                      {reward.product_image_url ? (
+                        <img
+                          className="cafebara-reward-image"
+                          src={assetUrl(reward.product_image_url) ?? undefined}
+                          alt={reward.product_name ?? reward.name}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <IonIcon aria-hidden="true" icon={imageOutline} color="primary" />
+                      )}
                       <h3>{reward.name}</h3>
                       <IonText color="medium">
                         <p>{reward.description ?? 'A Cafébara treat.'}</p>
@@ -166,33 +273,65 @@ export default function Rewards(): React.JSX.Element {
                 ))}
               </div>
             )}
+            {rewardPagination && rewardPage + 1 < rewardPagination.page_count ? (
+              <IonButton
+                expand="block"
+                fill="outline"
+                disabled={loadingMoreRewards}
+                onClick={() => void loadMoreRewards()}
+              >
+                {loadingMoreRewards ? 'Loading…' : 'Load more rewards'}
+              </IonButton>
+            ) : null}
             <h3 className="cafebara-section-title">Points history</h3>
             {transactions.length === 0 ? (
               <EmptyState title="No points yet" message="Complete an order to start earning points." />
             ) : (
-              <IonList lines="none" className="cafebara-ledger">
-                {transactions.map((transaction) => (
-                  <IonItem key={transaction.id}>
-                    <IonIcon
-                      aria-hidden="true"
-                      icon={refreshOutline}
-                      slot="start"
-                      color={transaction.points < 0 ? 'warning' : 'primary'}
-                    />
-                    <IonLabel>
-                      <h3>{transaction.typeLabel || transaction.transaction_type}</h3>
-                      <p>{transaction.remarks}</p>
-                      <small>{new Date(transaction.created_at * 1000).toLocaleDateString()}</small>
-                    </IonLabel>
-                    <IonText color={transaction.points < 0 ? 'danger' : 'primary'} slot="end">
-                      <strong>
-                        {transaction.points > 0 ? '+' : ''}
-                        {transaction.points}
-                      </strong>
-                    </IonText>
-                  </IonItem>
-                ))}
-              </IonList>
+              <>
+                <ScrollableList
+                  count={collapsed ? Math.min(transactions.length, 5) : transactions.length}
+                  label="Points history"
+                >
+                  <IonList lines="none" className="cafebara-ledger">
+                    {(collapsed ? transactions.slice(0, 5) : transactions).map((transaction) => (
+                      <IonItem key={transaction.id}>
+                        <IonIcon
+                          aria-hidden="true"
+                          icon={refreshOutline}
+                          slot="start"
+                          color={transaction.points < 0 ? 'warning' : 'kb-ready'}
+                        />
+                        <IonLabel>
+                          <h3>{transaction.typeLabel || transaction.transaction_type}</h3>
+                          <p>{transaction.remarks}</p>
+                          <small>{new Date(transaction.created_at * 1000).toLocaleDateString()}</small>
+                        </IonLabel>
+                        <IonText color={transaction.points < 0 ? 'danger' : 'primary'} slot="end">
+                          <strong>
+                            {transaction.points > 0 ? '+' : ''}
+                            {transaction.points}
+                          </strong>
+                        </IonText>
+                      </IonItem>
+                    ))}
+                  </IonList>
+                </ScrollableList>
+                {transactions.length > 5 ? (
+                  <IonButton expand="block" fill="clear" onClick={() => setCollapsed(!collapsed)}>
+                    {collapsed ? 'Show more' : 'Show less'}
+                  </IonButton>
+                ) : null}
+                {!collapsed && transactionPagination && transactionPage + 1 < transactionPagination.page_count ? (
+                  <IonButton
+                    expand="block"
+                    fill="outline"
+                    disabled={loadingMore}
+                    onClick={() => void loadMoreTransactions()}
+                  >
+                    {loadingMore ? 'Loading…' : 'Load more'}
+                  </IonButton>
+                ) : null}
+              </>
             )}
           </>
         )}

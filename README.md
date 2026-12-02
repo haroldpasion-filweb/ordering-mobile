@@ -12,7 +12,8 @@ Ionic React + TypeScript app for Cafébara customers. It talks to the same Yii2 
 ## Prerequisites
 
 - Node.js with npm, and the backend running first (see `../ordering_system/README.md`)
-- JDK 21 for Android builds (the project pins Android Studio's JBR in `android/gradle.properties`)
+- JDK 21, the Android SDK and `JAVA_HOME` for Android CLI builds. The project pins a local JDK path
+  in `android/gradle.properties`; update it if your JDK is installed elsewhere.
 
 ## Run the app
 
@@ -71,14 +72,32 @@ requests finish.
 
 ## Android
 
-```bash
-npm run build
-npx cap sync android
-cd android && ./gradlew.bat :app:assembleDebug
+Run these commands from the mobile project root on Windows:
+
+```powershell
+npm.cmd run android:build:debug    # build the debug APK
+npm.cmd run android:build:release  # build the release-variant APK
+npm.cmd run android:preview:debug  # build, install and launch on a connected device
 ```
 
-Output: `android/app/build/outputs/apk/debug/app-debug.apk`. This is a debug build; there is no signed
-release APK yet. Do not hand-edit `android/app/src/main/assets/public/` — `cap sync` overwrites it.
+The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`; the release variant is
+`android/app/build/outputs/apk/release/app-release.apk`. The current release variant uses the
+**debug signing key** and is not suitable for distribution. Configure a private release signing key
+before publishing. Android Studio remains useful for emulators, logs, SDK management and signing.
+
+For live reload, start the Vite server in one terminal and deploy from another:
+
+```powershell
+npm.cmd run dev -- --host 0.0.0.0 --port 5173 --strictPort
+npm.cmd run android:preview:live -- --host YOUR_PC_LAN_IP
+```
+
+The device must reach the PC on port 5173. Allow the LAN origin in the backend's `API_CORS_ORIGINS`
+for API access. Stop both commands with Ctrl+C; a live-reload install needs the development server and
+is not a standalone APK. Build again without live reload for a standalone app.
+
+All commands use the existing Vite build and Capacitor sync; they do not require the Ionic CLI.
+Do not hand-edit `android/app/src/main/assets/public/` — `cap sync` overwrites it.
 
 ## About `cafebara/`
 

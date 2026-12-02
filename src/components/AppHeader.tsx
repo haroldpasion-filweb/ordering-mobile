@@ -1,5 +1,6 @@
 import {
   IonBadge,
+  IonBackButton,
   IonButton,
   IonButtons,
   IonContent,
@@ -44,14 +45,14 @@ interface QuickLink {
   label: string;
   path: string;
   icon: string;
-  count?: 'cart' | 'unread' | 'orders' | 'favorites';
+  count?: 'cart' | 'unread' | 'orders' | 'favorites' | 'rewards';
 }
 
 const QUICK_LINKS: QuickLink[] = [
   { label: 'Menu', path: '/products', icon: cartOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, count: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline, count: 'orders' },
-  { label: 'My rewards', path: '/rewards', icon: giftOutline },
+  { label: 'My rewards', path: '/rewards', icon: giftOutline, count: 'rewards' },
   { label: 'Notifications', path: '/notifications', icon: notificationsOutline, count: 'unread' },
   { label: 'Account', path: '/account', icon: personCircleOutline },
 ];
@@ -63,11 +64,13 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
   const isPublicRoute = publicRoute || ['/', '/login', '/register', '/contact'].includes(location.pathname);
   const showQuickNav = !isPublicRoute;
   const { cartCount, unread, activeOrderCount, favoriteCount, loyalty } = useHeaderCounts(showQuickNav);
+  const totalCount = cartCount + unread + activeOrderCount + (loyalty?.redeemable_rewards ?? 0);
   const badgeValue = (count?: QuickLink['count']): number => {
     if (count === 'cart') return cartCount;
     if (count === 'unread') return unread;
     if (count === 'orders') return activeOrderCount;
     if (count === 'favorites') return favoriteCount;
+    if (count === 'rewards') return loyalty?.redeemable_rewards ?? 0;
     return 0;
   };
   const [popoverEvent, setPopoverEvent] = useState<Event | undefined>();
@@ -107,7 +110,7 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
       <IonToolbar className="cafebara-toolbar">
         <IonButtons slot="start">
           <IonMenuButton menu="main" />
-          {backHref ? null : <span className="cafebara-brand-caption"></span>}
+          {backHref ? <IonBackButton className="cafebara-back-button" defaultHref={backHref} /> : null}
         </IonButtons>
         <IonTitle className="cafebara-toolbar-title">{title}</IonTitle>
         <IonButtons slot="end">
@@ -123,9 +126,15 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
             <IonButton
               className="cafebara-more-button"
               fill="clear"
+              aria-label={totalCount > 0 ? `Open account menu, ${totalCount} total updates` : 'Open account menu'}
               onClick={(event) => setPopoverEvent(event.nativeEvent)}
             >
               <IonIcon aria-hidden="true" icon={ellipsisVerticalOutline} />
+              {totalCount > 0 ? (
+                <IonBadge className="cafebara-more-count-badge" color="primary" aria-hidden="true">
+                  {totalCount > 99 ? '99+' : totalCount}
+                </IonBadge>
+              ) : null}
             </IonButton>
           ) : null}
         </IonButtons>

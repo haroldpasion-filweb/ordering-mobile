@@ -26,7 +26,7 @@ tests:
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Cafébara theme tokens
@@ -43,8 +43,9 @@ Token changes reach the whole app, including Android WebView.
 - Dark: `#160d09`/`#21130d`/`#f8eee4` via `ion-palette-dark`; key `cafebara.app.theme`.
 - Brand: master `Cafebara_logo.png`; screens use `-320`, manifest `-512`, plus favicon.
 - Drawer logo 56×56 `ion-img` host, header 30px; HTML/manifest carry title and theme color.
+- Drawer content adds Ionic safe-area insets to its normal padding so system bars do not cover it.
 - `cafebara-*` covers toolbar, auth, welcome, cards, orders; badges inline-flex with 4px gap.
-- Pings: `cafebara-more-button[data-cart]`/`[data-unread]`; badges use `cafebara-count-badge`.
+- Menu count uses `cafebara-more-count-badge`; individual links use `cafebara-count-badge`.
 - Quick-nav popover clamps to viewport; account and loyalty text wraps.
 - `--kb-*` tokens mirror web kitchen status colors; light/dark pairs stay together.
 - Rows wrap; children get `min-width:0`, long text `overflow-wrap:anywhere`.
@@ -68,6 +69,11 @@ Token changes reach the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-12-02 (fix, local): welcome card and auth inputs wasted space -> align card content and theme inputs. Test: app.css.test.ts
+- 2026-12-02 (feat, local): cart thumbnails needed matching dimensions -> share favorite image styling. Test: Cart
+- 2026-12-02 (fix, local): nested list edges trapped page scrolling -> overscroll was contained -> allow scroll chaining and style reward images. Test: ScrollableList
+- 2026-12-02 (fix, local): detail controls and order summary crowded on mobile -> wrapping and spacing gaps -> align controls and use theme surfaces. Test: app.css.test.ts
+- 2026-12-01 (fix, local): status bar covered drawer logo -> drawer padding ignored safe areas -> include top and bottom insets. Test: app.css.test.ts
 - 2026-12-01 (fix, local): quick menu and review fields used native colors -> apply surface tokens and stack narrow review selectors. Test: app.css.test.ts
 - 2026-11-30 (fix, local): quick nav scrolled sideways -> fixed min-width -> clamp to viewport and wrap text. Test: app.css.test.ts
 - 2026-11-29 (feat, local): pings and order cards missed web -> danger ping and untoned cards -> primary pings, status tones and badge styles. Test: app.css.test.ts

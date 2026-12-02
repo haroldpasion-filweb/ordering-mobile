@@ -16,6 +16,15 @@ test('responsive guards wrap long rows, badges and narrow toolbars', () => {
   expect(css).toMatch(/ion-content ion-label[^{]*\{[^}]*overflow-wrap:\s*anywhere/s);
 });
 
+test('drawer keeps its content clear of system bars', () => {
+  expect(css).toMatch(
+    /\.cafebara-menu-content\s*\{[^}]*--padding-top:\s*calc\(var\(--ion-padding,\s*16px\)\s*\+\s*var\(--ion-safe-area-top,\s*0px\)\)/s,
+  );
+  expect(css).toMatch(
+    /\.cafebara-menu-content\s*\{[^}]*--padding-bottom:\s*calc\(var\(--ion-padding,\s*16px\)\s*\+\s*var\(--ion-safe-area-bottom,\s*0px\)\)/s,
+  );
+});
+
 test('product cards and detail mirror web badge, rating and stock states', () => {
   expect(css).toMatch(/\.cafebara-product-category\s*\{/);
   expect(css).toMatch(/\.cafebara-stock-badge\s*\{/);
@@ -37,9 +46,7 @@ test('customer dashboard and order screens mirror web mobile panels', () => {
 });
 
 test('three-dot menu and header pings mirror the web account menu', () => {
-  expect(css).toMatch(/\.cafebara-more-button\[data-cart\]::before[^{]*\{[^}]*content:\s*attr\(data-cart\)/s);
-  expect(css).toMatch(/\.cafebara-more-button\[data-unread\]::after[^{]*\{[^}]*content:\s*attr\(data-unread\)/s);
-  expect(css).toMatch(/background:\s*var\(--ion-color-primary\)/);
+  expect(css).toMatch(/\.cafebara-more-count-badge\s*\{[^}]*position:\s*absolute/s);
   expect(css).toMatch(/\.cafebara-loyalty-snapshot\s*\{/);
   expect(css).toMatch(/\.cafebara-quick-nav-signout\s*\{/);
   expect(css).toMatch(/\.cafebara-quick-nav-content\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\)/s);
@@ -61,6 +68,10 @@ test('product detail keeps review fields themed and constrains only the quantity
 test('inbox mirrors web filters and mark-all control', () => {
   expect(css).toMatch(/\.cafebara-notification-filters\s*\{/);
   expect(css).toMatch(/\.cafebara-notification-list ion-item\.is-unread\s*\{/);
+});
+
+test('nested lists allow the page to scroll at their edges', () => {
+  expect(css).toMatch(/\.cafebara-scrollable-list\s*\{[^}]*overscroll-behavior-y:\s*auto/s);
 });
 
 test('customer order cards reuse web kitchen status tones', () => {
