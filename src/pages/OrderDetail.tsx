@@ -148,7 +148,7 @@ export default function OrderDetail(): React.JSX.Element {
     { label: 'Placed', at: order.created_at },
     { label: 'Confirmed', at: order.confirmed_at },
     { label: 'Processing', at: order.processing_at },
-    { label: 'Ready for pickup', at: order.ready_at },
+    { label: 'Pickup', at: order.ready_at },
     { label: 'Completed', at: order.completed_at },
     ...(order.status === 'cancelled' ? [{ label: 'Cancelled', at: order.updated_at }] : []),
   ].flatMap(({ label, at }) => (at === null ? [] : [{ label, at }]));

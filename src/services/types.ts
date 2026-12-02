@@ -117,7 +117,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: 'Pending',
   confirmed: 'Confirmed',
   processing: 'Processing',
-  ready_for_pickup: 'Ready for pickup',
+  ready_for_pickup: 'Pickup',
   completed: 'Completed',
   cancelled: 'Cancelled',
 };
