@@ -4,6 +4,9 @@ import {
   IonIcon,
   IonInput,
   IonItem,
+  IonItemOption,
+  IonItemOptions,
+  IonItemSliding,
   IonLabel,
   IonList,
   IonPage,
@@ -21,6 +24,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
+import ScrollableList from '../components/ScrollableList';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { firstError } from '../services/api';
 import {
@@ -60,9 +64,11 @@ export default function Notifications(): React.JSX.Element {
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState<InboxFilters>(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeFilters, setActiveFilters] = useState<InboxFilters>(EMPTY_FILTERS);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -76,6 +82,7 @@ export default function Notifications(): React.JSX.Element {
         setNotifications((current) => (nextPage === 0 ? list.notifications : [...current, ...list.notifications]));
         setPagination(list.pagination ?? null);
         setPage(nextPage);
+        if (nextPage === 0) setCollapsed(false);
         setUnread(count);
       } catch (loadError) {
         setError(firstError(loadError));
@@ -133,6 +140,7 @@ export default function Notifications(): React.JSX.Element {
     try {
       await removeNotification(notification.id);
       await load(0);
+      await presentToast({ message: 'Notification deleted.', duration: 1800, color: 'success', position: 'bottom' });
     } catch (removeError) {
       await presentToast({ message: firstError(removeError), duration: 2500, color: 'danger' });
     } finally {
@@ -162,6 +170,11 @@ export default function Notifications(): React.JSX.Element {
     activeFilters.status !== '' ||
     activeFilters.read !== '' ||
     activeFilters.sort !== 'latest';
+  const activeOptions =
+    activeFilters.category !== '' ||
+    activeFilters.status !== '' ||
+    activeFilters.read !== '' ||
+    activeFilters.sort !== 'latest';
 
   return (
     <IonPage>
@@ -187,60 +200,71 @@ export default function Notifications(): React.JSX.Element {
             value={filters.q}
             onIonInput={(event) => setFilters({ ...filters, q: String(event.detail.value ?? '') })}
           />
-          <IonSelect
-            label="Category"
-            labelPlacement="stacked"
+          <IonButton
+            size="small"
             fill="outline"
-            value={filters.category}
-            interface="popover"
-            onIonChange={(event) => setFilters({ ...filters, category: String(event.detail.value ?? '') })}
+            aria-expanded={filtersOpen}
+            aria-controls="inbox-filter-options"
+            onClick={() => setFiltersOpen(!filtersOpen)}
           >
-            <IonSelectOption value="">All categories</IonSelectOption>
-            {CATEGORIES.map((category) => (
-              <IonSelectOption key={category} value={category}>
-                {category.charAt(0).toUpperCase() + category.slice(1)}
-              </IonSelectOption>
-            ))}
-          </IonSelect>
-          <IonSelect
-            label="Status"
-            labelPlacement="stacked"
-            fill="outline"
-            value={filters.status}
-            interface="popover"
-            onIonChange={(event) => setFilters({ ...filters, status: String(event.detail.value ?? '') })}
-          >
-            <IonSelectOption value="">All statuses</IonSelectOption>
-            {Object.entries(STATUS_LABELS).map(([value, label]) => (
-              <IonSelectOption key={value} value={value}>
-                {label}
-              </IonSelectOption>
-            ))}
-          </IonSelect>
-          <IonSelect
-            label="Read state"
-            labelPlacement="stacked"
-            fill="outline"
-            value={filters.read}
-            interface="popover"
-            onIonChange={(event) => setFilters({ ...filters, read: String(event.detail.value ?? '') })}
-          >
-            <IonSelectOption value="">All read states</IonSelectOption>
-            <IonSelectOption value="unread">Unread</IonSelectOption>
-            <IonSelectOption value="read">Read</IonSelectOption>
-          </IonSelect>
-          <IonSelect
-            label="Sort"
-            labelPlacement="stacked"
-            fill="outline"
-            value={filters.sort}
-            interface="popover"
-            onIonChange={(event) => setFilters({ ...filters, sort: String(event.detail.value ?? 'latest') })}
-          >
-            <IonSelectOption value="latest">Latest first</IonSelectOption>
-            <IonSelectOption value="oldest">Oldest first</IonSelectOption>
-            <IonSelectOption value="unread">Unread first</IonSelectOption>
-          </IonSelect>
+            {filtersOpen ? 'Hide filters' : activeOptions ? 'Show filters (active)' : 'Show filters'}
+          </IonButton>
+          <div id="inbox-filter-options" className="cafebara-filter-options" hidden={!filtersOpen}>
+            <IonSelect
+              label="Category"
+              labelPlacement="stacked"
+              fill="outline"
+              value={filters.category}
+              interface="popover"
+              onIonChange={(event) => setFilters({ ...filters, category: String(event.detail.value ?? '') })}
+            >
+              <IonSelectOption value="">All categories</IonSelectOption>
+              {CATEGORIES.map((category) => (
+                <IonSelectOption key={category} value={category}>
+                  {category.charAt(0).toUpperCase() + category.slice(1)}
+                </IonSelectOption>
+              ))}
+            </IonSelect>
+            <IonSelect
+              label="Status"
+              labelPlacement="stacked"
+              fill="outline"
+              value={filters.status}
+              interface="popover"
+              onIonChange={(event) => setFilters({ ...filters, status: String(event.detail.value ?? '') })}
+            >
+              <IonSelectOption value="">All statuses</IonSelectOption>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <IonSelectOption key={value} value={value}>
+                  {label}
+                </IonSelectOption>
+              ))}
+            </IonSelect>
+            <IonSelect
+              label="Read state"
+              labelPlacement="stacked"
+              fill="outline"
+              value={filters.read}
+              interface="popover"
+              onIonChange={(event) => setFilters({ ...filters, read: String(event.detail.value ?? '') })}
+            >
+              <IonSelectOption value="">All read states</IonSelectOption>
+              <IonSelectOption value="unread">Unread</IonSelectOption>
+              <IonSelectOption value="read">Read</IonSelectOption>
+            </IonSelect>
+            <IonSelect
+              label="Sort"
+              labelPlacement="stacked"
+              fill="outline"
+              value={filters.sort}
+              interface="popover"
+              onIonChange={(event) => setFilters({ ...filters, sort: String(event.detail.value ?? 'latest') })}
+            >
+              <IonSelectOption value="latest">Latest first</IonSelectOption>
+              <IonSelectOption value="oldest">Oldest first</IonSelectOption>
+              <IonSelectOption value="unread">Unread first</IonSelectOption>
+            </IonSelect>
+          </div>
           <IonButton
             size="small"
             onClick={() => {
@@ -277,46 +301,66 @@ export default function Notifications(): React.JSX.Element {
           />
         ) : (
           <>
-            <IonList lines="none" className="cafebara-notification-list">
-              {notifications.map((notification) => (
-                <IonItem
-                  key={notification.id}
-                  button
-                  className={notification.read_at === null ? 'is-unread' : ''}
-                  disabled={busyId === notification.id}
-                  onClick={() => void open(notification)}
-                >
-                  <IonIcon
-                    aria-hidden="true"
-                    icon={notificationsOutline}
-                    slot="start"
-                    color={notification.read_at === null ? 'primary' : 'medium'}
-                  />
-                  <IonLabel className="ion-text-wrap">
-                    <h3>{notification.label || notification.categoryLabel}</h3>
-                    <p>{notification.message}</p>
-                    <small>{new Date(notification.created_at * 1000).toLocaleString()}</small>
-                  </IonLabel>
-                  {notification.read_at !== null ? (
-                    <IonIcon aria-hidden="true" icon={checkmarkCircleOutline} slot="end" color="medium" />
-                  ) : null}
-                  <IonButton
-                    slot="end"
-                    fill="clear"
-                    color="danger"
-                    aria-label="Delete notification"
-                    disabled={busyId === notification.id}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      confirmRemove(notification);
-                    }}
-                  >
-                    <IonIcon aria-hidden="true" icon={trashOutline} />
-                  </IonButton>
-                </IonItem>
-              ))}
-            </IonList>
-            {pagination && page + 1 < pagination.page_count ? (
+            <ScrollableList
+              count={collapsed ? Math.min(notifications.length, 5) : notifications.length}
+              label="Notifications"
+            >
+              <IonList lines="none" className="cafebara-notification-list">
+                {(collapsed ? notifications.slice(0, 5) : notifications).map((notification) => (
+                  <IonItemSliding key={notification.id}>
+                    <IonItem className={notification.read_at === null ? 'is-unread' : ''}>
+                      <IonIcon
+                        aria-hidden="true"
+                        icon={notificationsOutline}
+                        slot="start"
+                        color={notification.read_at === null ? 'primary' : 'medium'}
+                      />
+                      <IonLabel className="ion-text-wrap">
+                        <h3>{notification.label || notification.categoryLabel}</h3>
+                        <p>{notification.message}</p>
+                        <small>{new Date(notification.created_at * 1000).toLocaleString()}</small>
+                      </IonLabel>
+                      {notification.read_at !== null ? (
+                        <IonIcon aria-hidden="true" icon={checkmarkCircleOutline} slot="end" color="medium" />
+                      ) : null}
+                      <IonButton
+                        slot="end"
+                        fill="clear"
+                        disabled={busyId === notification.id}
+                        onClick={() => void open(notification)}
+                      >
+                        Open
+                      </IonButton>
+                      <IonButton
+                        slot="end"
+                        fill="clear"
+                        color="danger"
+                        aria-label="Delete notification"
+                        disabled={busyId === notification.id}
+                        onClick={() => confirmRemove(notification)}
+                      >
+                        <IonIcon aria-hidden="true" icon={trashOutline} />
+                      </IonButton>
+                    </IonItem>
+                    <IonItemOptions side="end">
+                      <IonItemOption
+                        color="danger"
+                        disabled={busyId === notification.id}
+                        onClick={() => confirmRemove(notification)}
+                      >
+                        Delete
+                      </IonItemOption>
+                    </IonItemOptions>
+                  </IonItemSliding>
+                ))}
+              </IonList>
+            </ScrollableList>
+            {notifications.length > 5 ? (
+              <IonButton expand="block" fill="clear" onClick={() => setCollapsed(!collapsed)}>
+                {collapsed ? 'Show more' : 'Show less'}
+              </IonButton>
+            ) : null}
+            {!collapsed && pagination && page + 1 < pagination.page_count ? (
               <IonButton expand="block" fill="outline" disabled={loadingMore} onClick={() => void loadMore()}>
                 {loadingMore ? 'Loading…' : 'Load more'}
               </IonButton>

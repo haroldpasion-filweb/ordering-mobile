@@ -1,4 +1,4 @@
-import { IonButton, IonContent, IonImg, IonItem, IonLabel, IonList, IonPage, IonText, useIonToast } from '@ionic/react';
+import { IonButton, IonContent, IonItem, IonLabel, IonList, IonPage, IonText, useIonToast } from '@ionic/react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -50,7 +50,7 @@ export default function PublicHome(): React.JSX.Element {
         message: `${product.name} added to your cart.`,
         duration: 1800,
         color: 'success',
-        position: 'top',
+        position: 'bottom',
       });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
@@ -113,7 +113,7 @@ export default function PublicHome(): React.JSX.Element {
       <AppHeader title="Cafébara" />
       <IonContent className="ion-padding cafebara-public">
         <section className="cafebara-public-hero">
-          <IonImg aria-hidden="true" className="cafebara-public-logo" src="/Cafebara_logo-320.png" alt="" />
+          <img aria-hidden="true" className="cafebara-public-logo" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
           <IonText>
             <h1>Good coffee, without the wait.</h1>
             <p>Browse featured drinks, see what everyone is ordering, and grab today&apos;s specials.</p>

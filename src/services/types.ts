@@ -11,6 +11,7 @@ export interface UserProfile {
   email: string;
   full_name: string;
   status: number;
+  image_url: string | null;
 }
 
 export interface AuthTokens {
@@ -26,12 +27,14 @@ export interface RegisterPayload {
   fullName: string;
   password: string;
   passwordConfirm: string;
+  imageFile?: File | null;
 }
 
 export interface ProfileUpdatePayload {
   fullName: string;
   username: string;
   email: string;
+  imageFile?: File | null;
 }
 
 export interface PasswordChangePayload {
@@ -74,7 +77,7 @@ export interface ProductHighlights {
 }
 
 export interface CartLine {
-  product: Pick<Product, 'id' | 'name' | 'price'>;
+  product: Pick<Product, 'id' | 'name' | 'price'> & { image_url?: string | null };
   quantity: number;
   subtotal: string;
 }
@@ -130,6 +133,7 @@ export const ORDER_TONES: Record<OrderStatus, string> = {
 
 export interface CustomerSummary {
   order_count: number;
+  active_order_count?: number;
   total_spent: string;
   favorite_count: number;
   favorite_product: Pick<Product, 'id' | 'name' | 'price'> | null;
@@ -141,6 +145,7 @@ export interface LoyaltySummary {
   lifetimeRedeemed: number;
   tier: string;
   tier_label: string;
+  redeemable_rewards?: number;
 }
 
 export interface LoyaltyTransaction {
@@ -164,6 +169,7 @@ export interface Reward {
   point_cost: number;
   product_id: number;
   product_name: string | null;
+  product_image_url?: string | null;
 }
 
 export interface AppNotification {
@@ -184,7 +190,7 @@ export interface AppNotification {
 export interface Favorite {
   id: number;
   product_id: number;
-  product: Pick<Product, 'id' | 'name' | 'price'> | null;
+  product: Pick<Product, 'id' | 'name' | 'price' | 'image_url'> | null;
 }
 
 export interface Review {

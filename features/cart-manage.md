@@ -13,6 +13,7 @@ files:
   - src/services/cartService.ts
 tests:
   - src/App.test.tsx
+  - src/pages/Cart.test.tsx
   - src/services/cartService.test.ts
 data: []
 config: []
@@ -22,7 +23,7 @@ connections:
 hubs:
   - hub-api-client: every cart call carries the bearer token and unwraps CartSummary
   - hub-ui-components: StateViews handles loading, error and empty states
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Cart management
@@ -61,10 +62,11 @@ npm run test:unit -- src/App.test.tsx
 1. `useIonViewWillEnter` calls `Cart.load` → `getCart` and stores `CartSummary`.
 2. Empty result renders the web-style first-drink `EmptyState` with a Browse menu action using `useNavigate`.
 3. Plus/minus buttons call `Cart.change(productId, quantity ± 1)` → `updateCartItem`.
-4. Zero quantity removes the line via `removeCartItem` instead of a PATCH with `0`.
-5. Responses replace the whole `cart` state; no optimistic local mutation.
-6. Errors surface as `useIonToast` via `firstError`; the current cart stays visible.
-7. Checkout button navigates to `/checkout` with the same server cart.
+4. Cart lines show product images from the API, or a placeholder when none is available.
+5. Zero quantity removes the line via `removeCartItem` instead of a PATCH with `0`.
+6. Responses replace the whole `cart` state; no optimistic local mutation.
+7. Errors surface as `useIonToast` via `firstError`; the current cart stays visible.
+8. Checkout button navigates to `/checkout` with the same server cart.
 
 ## Gotchas
 
@@ -77,11 +79,12 @@ npm run test:unit -- src/App.test.tsx
 
 ## Tests
 
-`src/services/cartService.test.ts` covers add quantity payloads and normalization; `App.test.tsx`
-proves the shell renders. No dedicated test for screen quantity branches or removal yet.
+`src/pages/Cart.test.tsx` covers product images, missing images and quantity updates.
+`src/services/cartService.test.ts` covers add quantity payloads and normalization.
 
 ## Changelog
 
+- 2026-12-02 (feat, local): cart lacked product photos -> summary omitted URLs -> display images and a missing-image placeholder. Test: Cart
 - 2026-11-30 (fix, local): cart empty and summary copy differed from web -> generic title and total-only panel -> align copy and show the item count. Test: Cart
 - 2026-11-29 (feat, local): cart had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /products. Test: AppHeader
 - 2026-11-28 (feat, local): header cart count stayed stale -> no mutation event -> cart service emits count on cafebara:cartchange. Test: addToCart

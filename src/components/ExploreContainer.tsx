@@ -1,4 +1,4 @@
-import './ExploreContainer.css';
+import 'src/theme/ExploreContainer.css';
 
 interface ContainerProps {
   name: string;

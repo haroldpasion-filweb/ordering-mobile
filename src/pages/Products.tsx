@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { firstError } from '../services/api';
+import { ApiError, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
 import { getHighlights, listCategories, listProducts } from '../services/catalogService';
 import { addFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
@@ -36,6 +36,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchText, setSearchText] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [categoryId, setCategoryId] = useState('');
   const [minAmount, setMinAmount] = useState('');
   const [maxAmount, setMaxAmount] = useState('');
@@ -53,6 +54,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   const [adding, setAdding] = useState<number | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [favoriteBusy, setFavoriteBusy] = useState<number | null>(null);
+  const [favoriteAccessDenied, setFavoriteAccessDenied] = useState(false);
 
   useEffect(() => {
     void listCategories()
@@ -81,12 +83,18 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
             page: 0,
           }),
           getHighlights(),
-          publicView ? Promise.resolve(null) : listFavorites(),
+          publicView
+            ? Promise.resolve(null)
+            : listFavorites().catch((error: unknown) => {
+                if (error instanceof ApiError && error.status === 403) return null;
+                throw error;
+              }),
         ]);
         setProducts(menu.products);
         setPagination(menu.pagination ?? null);
         setPage(0);
         setFavoriteIds(saved ? saved.favorites.map((favorite) => favorite.product_id) : []);
+        setFavoriteAccessDenied(!publicView && saved === null);
         setHighlights(featured);
       } catch (loadError) {
         setError(firstError(loadError));
@@ -158,7 +166,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
         message: `${product.name} added to your cart.`,
         duration: 1800,
         color: 'success',
-        position: 'top',
+        position: 'bottom',
       });
     } catch (addError) {
       await presentToast({ message: firstError(addError), duration: 2500, color: 'danger' });
@@ -175,6 +183,14 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
       } else {
         await addFavorite(product.id);
       }
+      await presentToast({
+        message: favoriteIds.includes(product.id)
+          ? `${product.name} removed from your favorites.`
+          : `${product.name} added to your favorites.`,
+        duration: 1800,
+        color: 'success',
+        position: 'bottom',
+      });
       const saved = await listFavorites();
       setFavoriteIds(saved.favorites.map((favorite) => favorite.product_id));
     } catch (favoriteError) {
@@ -191,9 +207,9 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
         product={product}
         busy={adding === product.id}
         addLabel={publicView ? 'Sign in' : 'Add to cart'}
-        favorite={publicView ? undefined : favoriteIds.includes(product.id)}
-        favoriteBusy={publicView ? undefined : favoriteBusy === product.id}
-        onToggleFavorite={publicView ? undefined : () => void toggleFavorite(product)}
+        favorite={publicView || favoriteAccessDenied ? undefined : favoriteIds.includes(product.id)}
+        favoriteBusy={publicView || favoriteAccessDenied ? undefined : favoriteBusy === product.id}
+        onToggleFavorite={publicView || favoriteAccessDenied ? undefined : () => void toggleFavorite(product)}
         onOpen={() => navigate(`/products/${product.id}`)}
         onAdd={() => void add(product)}
       />
@@ -218,6 +234,8 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     activeMinAmount !== '' ||
     activeMaxAmount !== '' ||
     activeSort !== 'name';
+  const activeOptions =
+    activeCategory !== '' || activeMinAmount !== '' || activeMaxAmount !== '' || activeSort !== 'name';
 
   return (
     <IonPage>
@@ -246,54 +264,65 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
             value={searchText}
             onIonInput={(event) => setSearchText(String(event.detail.value ?? ''))}
           />
-          <IonSelect
-            label="Category"
-            labelPlacement="stacked"
+          <IonButton
+            size="small"
             fill="outline"
-            value={categoryId}
-            interface="popover"
-            onIonChange={(event) => setCategoryId(String(event.detail.value ?? ''))}
+            aria-expanded={filtersOpen}
+            aria-controls="menu-filter-options"
+            onClick={() => setFiltersOpen(!filtersOpen)}
           >
-            <IonSelectOption value="">All categories</IonSelectOption>
-            {categories.map((category) => (
-              <IonSelectOption key={category.id} value={String(category.id)}>
-                {category.name}
-              </IonSelectOption>
-            ))}
-          </IonSelect>
-          <IonInput
-            label="Min price"
-            labelPlacement="stacked"
-            fill="outline"
-            type="number"
-            min="0"
-            placeholder="0.00"
-            value={minAmount}
-            onIonInput={(event) => setMinAmount(String(event.detail.value ?? ''))}
-          />
-          <IonInput
-            label="Max price"
-            labelPlacement="stacked"
-            fill="outline"
-            type="number"
-            min="0"
-            placeholder="500.00"
-            value={maxAmount}
-            onIonInput={(event) => setMaxAmount(String(event.detail.value ?? ''))}
-          />
-          <IonSelect
-            label="Sort by"
-            labelPlacement="stacked"
-            fill="outline"
-            value={sort}
-            interface="popover"
-            onIonChange={(event) => setSort(String(event.detail.value ?? 'name'))}
-          >
-            <IonSelectOption value="name">Name: A to Z</IonSelectOption>
-            <IonSelectOption value="-name">Name: Z to A</IonSelectOption>
-            <IonSelectOption value="price">Price: low to high</IonSelectOption>
-            <IonSelectOption value="-price">Price: high to low</IonSelectOption>
-          </IonSelect>
+            {filtersOpen ? 'Hide filters' : activeOptions ? 'Show filters (active)' : 'Show filters'}
+          </IonButton>
+          <div id="menu-filter-options" className="cafebara-filter-options" hidden={!filtersOpen}>
+            <IonSelect
+              label="Category"
+              labelPlacement="stacked"
+              fill="outline"
+              value={categoryId}
+              interface="popover"
+              onIonChange={(event) => setCategoryId(String(event.detail.value ?? ''))}
+            >
+              <IonSelectOption value="">All categories</IonSelectOption>
+              {categories.map((category) => (
+                <IonSelectOption key={category.id} value={String(category.id)}>
+                  {category.name}
+                </IonSelectOption>
+              ))}
+            </IonSelect>
+            <IonInput
+              label="Min price"
+              labelPlacement="stacked"
+              fill="outline"
+              type="number"
+              min="0"
+              placeholder="0.00"
+              value={minAmount}
+              onIonInput={(event) => setMinAmount(String(event.detail.value ?? ''))}
+            />
+            <IonInput
+              label="Max price"
+              labelPlacement="stacked"
+              fill="outline"
+              type="number"
+              min="0"
+              placeholder="500.00"
+              value={maxAmount}
+              onIonInput={(event) => setMaxAmount(String(event.detail.value ?? ''))}
+            />
+            <IonSelect
+              label="Sort by"
+              labelPlacement="stacked"
+              fill="outline"
+              value={sort}
+              interface="popover"
+              onIonChange={(event) => setSort(String(event.detail.value ?? 'name'))}
+            >
+              <IonSelectOption value="name">Name: A to Z</IonSelectOption>
+              <IonSelectOption value="-name">Name: Z to A</IonSelectOption>
+              <IonSelectOption value="price">Price: low to high</IonSelectOption>
+              <IonSelectOption value="-price">Price: high to low</IonSelectOption>
+            </IonSelect>
+          </div>
           <IonButton size="small" onClick={applyFilters}>
             Search
           </IonButton>
@@ -301,6 +330,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
             Clear
           </IonButton>
         </div>
+        {favoriteAccessDenied ? <p>Favorites are unavailable for your account.</p> : null}
         {loading ? (
           <LoadingState label="Loading menu…" />
         ) : error ? (

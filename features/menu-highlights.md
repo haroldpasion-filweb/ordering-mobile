@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: getHighlights uses request with auth disabled and unwraps the envelope.
   - hub-ui-components: highlight strips reuse ProductCard; best-seller rows use plain Ionic items.
   - hub-theme: highlight strip and rank chip classes live in app.css.
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Menu highlights
@@ -77,6 +77,11 @@ http://localhost:8100/products
 
 ## Changelog
 
+- 2026-12-02 (fix, local): menu filters took excessive space -> collapse optional controls by default. Test: Products
+
+- 2026-12-02 (feat, local): cart thumbnails needed existing sizing -> share favorite image styling. Test: Cart
+
+- 2026-12-02 (fix, local): nested list edge gestures trapped page scroll -> shared theme now permits scroll chaining. Test: ScrollableList
 - 2026-11-30 (fix, local): empty menu hid the best-seller panel -> highlights lived inside the non-empty branch -> render the panel with a web-style empty message. Test: Products
 - 2026-11-29 (fix, local): price/sort filters could mix highlights with results -> filtered flag ignored them -> highlights hide for every active catalog filter. Test: Products
 - 2026-11-29 (fix, local): highlights stayed blank after returning from a product -> no view-enter event on remount -> load through shared useEffect loader. Test: catalogService

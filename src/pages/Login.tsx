@@ -1,15 +1,4 @@
-import {
-  IonButton,
-  IonContent,
-  IonImg,
-  IonInput,
-  IonInputPasswordToggle,
-  IonItem,
-  IonLabel,
-  IonPage,
-  IonText,
-  useIonToast,
-} from '@ionic/react';
+import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonPage, IonText, useIonToast } from '@ionic/react';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
@@ -54,34 +43,34 @@ export default function Login(): React.JSX.Element {
       <IonContent className="ion-padding cafebara-auth">
         <div className="cafebara-auth-panel">
           <div className="cafebara-auth-brand">
-            <IonImg className="cafebara-auth-logo" src="/Cafebara_logo-320.png" alt="Cafébara" />
+            <img className="cafebara-auth-logo" src="/Cafebara_logo-320.png" alt="Cafébara" loading="lazy" />
             <IonText>
               <h1>Welcome back</h1>
               <p>Sign in to order your Cafébara favorites.</p>
             </IonText>
           </div>
           <div className="cafebara-auth-form">
-            <IonItem className="cafebara-field">
-              <IonLabel position="stacked">Username or email</IonLabel>
-              <IonInput
-                fill="outline"
-                value={username}
-                autocomplete="username"
-                onIonInput={(event) => setUsername(event.detail.value ?? '')}
-              />
-            </IonItem>
-            <IonItem className="cafebara-field">
-              <IonLabel position="stacked">Password</IonLabel>
-              <IonInput
-                fill="outline"
-                type="password"
-                value={password}
-                autocomplete="current-password"
-                onIonInput={(event) => setPassword(event.detail.value ?? '')}
-              >
-                <IonInputPasswordToggle slot="end" color="medium" />
-              </IonInput>
-            </IonItem>
+            <IonInput
+              className="cafebara-auth-input"
+              label="Username or email"
+              labelPlacement="stacked"
+              fill="outline"
+              value={username}
+              autocomplete="username"
+              onIonInput={(event) => setUsername(event.detail.value ?? '')}
+            />
+            <IonInput
+              className="cafebara-auth-input"
+              label="Password"
+              labelPlacement="stacked"
+              fill="outline"
+              type="password"
+              value={password}
+              autocomplete="current-password"
+              onIonInput={(event) => setPassword(event.detail.value ?? '')}
+            >
+              <IonInputPasswordToggle slot="end" color="medium" />
+            </IonInput>
             <IonButton expand="block" disabled={busy} onClick={() => void submit()}>
               {busy ? 'Signing in…' : 'Sign in'}
             </IonButton>

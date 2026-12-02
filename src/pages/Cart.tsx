@@ -10,13 +10,13 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { addOutline, removeOutline, trashOutline } from 'ionicons/icons';
+import { addOutline, imageOutline, removeOutline, trashOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { firstError } from '../services/api';
+import { assetUrl, firstError } from '../services/api';
 import { getCart, removeCartItem, updateCartItem } from '../services/cartService';
 import type { CartSummary } from '../services/types';
 
@@ -74,6 +74,17 @@ export default function Cart(): React.JSX.Element {
             <IonList lines="full" className="cafebara-cart-list">
               {cart.lines.map((line) => (
                 <IonItem key={line.product.id}>
+                  {line.product.image_url ? (
+                    <img
+                      className="cafebara-cart-image"
+                      slot="start"
+                      src={assetUrl(line.product.image_url) ?? undefined}
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <IonIcon aria-hidden="true" icon={imageOutline} slot="start" color="primary" />
+                  )}
                   <IonLabel>
                     <h3>{line.product.name}</h3>
                     <p>₱{Number(line.product.price).toFixed(2)} each</p>

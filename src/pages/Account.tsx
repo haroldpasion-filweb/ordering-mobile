@@ -23,6 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
+import { useProfileImage } from '../hooks/useProfileImage';
 import { firstError } from '../services/api';
 import { getCustomerSummary } from '../services/customerService';
 import { getLoyalty, tierProgress } from '../services/loyaltyService';
@@ -51,6 +52,7 @@ function Kpi({
 
 export default function Account(): React.JSX.Element {
   const { user, signOut } = useAuth();
+  const photo = useProfileImage(user);
   const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [summary, setSummary] = useState<CustomerSummary | null>(null);
@@ -96,6 +98,11 @@ export default function Account(): React.JSX.Element {
       <AppHeader title="Account" />
       <IonContent className="ion-padding">
         <section className="cafebara-welcome-card">
+          <div className="cafebara-welcome-header">
+
+            {photo.src ? <img className="cafebara-profile-image" src={photo.src} alt="Your profile photo" /> : null}
+          </div>
+          {photo.error ? <p>Could not load your profile photo.</p> : null}
           <span className="cafebara-welcome-role">
             <IonIcon aria-hidden="true" icon={personCircleOutline} /> Customer
           </span>
@@ -112,7 +119,7 @@ export default function Account(): React.JSX.Element {
             </IonButton>
           </div>
         </section>
-        <IonButton expand="block" fill="outline" onClick={() => navigate('/account/settings')}>
+        <IonButton className="mb-2" expand="block" fill="outline" onClick={() => navigate('/account/settings')}>
           <IonIcon aria-hidden="true" icon={createOutline} slot="start" />
           Edit account
         </IonButton>

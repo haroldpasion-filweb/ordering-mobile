@@ -40,16 +40,22 @@ export async function unreadCount(): Promise<number> {
   return result.count;
 }
 
-export function markRead(id: number): Promise<AppNotification> {
-  return request<AppNotification>(`/notifications/${id}/read`, { method: 'POST' });
+export async function markRead(id: number): Promise<AppNotification> {
+  const result = await request<AppNotification>(`/notifications/${id}/read`, { method: 'POST' });
+  window.dispatchEvent(new Event('cafebara:notificationschange'));
+  return result;
 }
 
-export function markAllRead(): Promise<{ updated: number }> {
-  return request<{ updated: number }>('/notifications/read-all', { method: 'POST' });
+export async function markAllRead(): Promise<{ updated: number }> {
+  const result = await request<{ updated: number }>('/notifications/read-all', { method: 'POST' });
+  window.dispatchEvent(new Event('cafebara:notificationschange'));
+  return result;
 }
 
-export function removeNotification(id: number): Promise<{ deleted: boolean }> {
-  return request<{ deleted: boolean }>(`/notifications/${id}`, { method: 'DELETE' });
+export async function removeNotification(id: number): Promise<{ deleted: boolean }> {
+  const result = await request<{ deleted: boolean }>(`/notifications/${id}`, { method: 'DELETE' });
+  window.dispatchEvent(new Event('cafebara:notificationschange'));
+  return result;
 }
 
 export function notificationTarget(notification: AppNotification): string | null {

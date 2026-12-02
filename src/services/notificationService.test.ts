@@ -57,6 +57,8 @@ describe('notificationService', () => {
   });
 
   it('marks read and deletes by notification id', async () => {
+    const changed = vi.fn();
+    window.addEventListener('cafebara:notificationschange', changed);
     vi.mocked(request).mockResolvedValue({ id: 4, read_at: 123 });
     await markRead(4);
     expect(request).toHaveBeenCalledWith('/notifications/4/read', { method: 'POST' });
@@ -68,6 +70,8 @@ describe('notificationService', () => {
     vi.mocked(request).mockResolvedValue({ updated: 3 });
     await expect(markAllRead()).resolves.toEqual({ updated: 3 });
     expect(request).toHaveBeenCalledWith('/notifications/read-all', { method: 'POST' });
+    expect(changed).toHaveBeenCalledTimes(3);
+    window.removeEventListener('cafebara:notificationschange', changed);
   });
 
   it('maps product notifications to mobile product detail', () => {

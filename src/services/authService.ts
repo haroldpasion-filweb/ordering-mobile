@@ -10,11 +10,14 @@ export function login(username: string, password: string): Promise<AuthTokens> {
 }
 
 export function register(payload: RegisterPayload): Promise<AuthTokens> {
-  return request<AuthTokens>('/register', {
-    method: 'POST',
-    body: payload,
-    auth: false,
-  });
+  const body = new FormData();
+  body.append('username', payload.username);
+  body.append('email', payload.email);
+  body.append('fullName', payload.fullName);
+  body.append('password', payload.password);
+  body.append('passwordConfirm', payload.passwordConfirm);
+  if (payload.imageFile) body.append('imageFile', payload.imageFile);
+  return request<AuthTokens>('/register', { method: 'POST', body, auth: false });
 }
 
 export function profile(): Promise<UserProfile> {
@@ -22,7 +25,12 @@ export function profile(): Promise<UserProfile> {
 }
 
 export function updateProfile(payload: ProfileUpdatePayload): Promise<UserProfile> {
-  return request<UserProfile>('/profile', { method: 'PATCH', body: payload });
+  const body = new FormData();
+  body.append('fullName', payload.fullName);
+  body.append('username', payload.username);
+  body.append('email', payload.email);
+  if (payload.imageFile) body.append('imageFile', payload.imageFile);
+  return request<UserProfile>('/profile', { method: 'POST', body });
 }
 
 export function changePassword(payload: PasswordChangePayload): Promise<{ changed: boolean }> {

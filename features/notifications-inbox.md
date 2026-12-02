@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: inbox calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
   - hub-app-routing: /notifications is a protected route.
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Notifications inbox
@@ -57,9 +57,9 @@ http://localhost:8100/notifications
 
 1. `Notifications` calls `load()` on enter with `q`, `category`, `status`, `read` and `sort`.
 2. `IonRefresher` calls the same loader; Apply and Clear swap the active filters and immediately reload page 0 with them.
-3. Tapping an unread row calls `markRead(id)`; `notificationTarget` then opens its mobile route.
+3. Open calls `markRead(id)` for an unread notification; `notificationTarget` then opens its mobile route.
 4. `Mark all read` calls `markAllRead()`, reloads the list and reports the updated count.
-5. The delete icon opens an `IonAlert`; confirming calls `removeNotification(id)` then reloads.
+5. The delete icon or swipe action opens an `IonAlert`; confirming calls `removeNotification(id)`, reloads and shows feedback. More than five rows scroll; Load more appends pages and Show less collapses them.
 6. Errors surface as a danger toast through `firstError`.
 
 ## Gotchas
@@ -78,6 +78,10 @@ http://localhost:8100/notifications
 
 ## Changelog
 
+- 2026-12-02 (feat, local): inbox filters crowded search and badge lagged -> collapse filters and refresh counts on changes. Test: Notifications
+
+- 2026-12-02 (feat, local): expanded inbox could not collapse -> no control -> Show less hides rows after five without discarding them. Test: Notifications
+- 2026-12-02 (fix, local): delete taps also opened notifications -> row combined actions -> separate Open and confirmed swipe/delete with feedback. Test: Notifications
 - 2026-11-30 (fix, local): Oldest-first and other filters stayed on the default list -> Apply/Clear only changed state without reloading -> pass the next filters to `load(0)`. Test: Notifications
 - 2026-11-29 (fix, local): status typed as number but web sends order-status strings -> filter could not mirror search -> typed nullable string and aligned fixture. Test: notificationService
 - 2026-11-29 (feat, local): inbox lacked web filters and bulk read -> list used a page number only -> added filter controls, read-all and delete confirmation. Test: listNotifications

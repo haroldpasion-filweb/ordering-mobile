@@ -5,7 +5,7 @@ kind: hub
 domain: shared
 area: shared
 status: active
-summary: One fetch wrapper adds bearer tokens, unwraps the success envelope and normalizes errors.
+summary: One fetch wrapper adds bearer tokens, FormData/JSON bodies, unwraps envelope and normalizes errors.
 aliases: []
 implicit: [all features]
 exposed_as: named imports from src/services/api.ts
@@ -17,7 +17,7 @@ tests:
   - src/services/api.test.ts
 data: []
 config: [VITE_API_BASE_URL]
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # API client wrapper
@@ -32,7 +32,9 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 
 - `API_BASE_URL`: `VITE_API_BASE_URL` or native/web fallback, trailing slash removed.
 - `request<T>(path, options)` → `T`; `requestPage<T>(path, options)` → `{items, pagination}`.
-- `options`: `method` (GET default), `body` (object, JSON-encoded), `auth` (default true).
+- `requestProfileImage()` fetches private image bytes with a bearer header and applies 401 session cleanup.
+- `options`: `method` (GET default), `body` (object JSON-encoded, or `FormData` passed through), `auth` (default true).
+- FormData bodies omit `Content-Type` so the browser sets boundary; JSON bodies set `application/json`.
 - `ApiError(status, code, message, errors)`; `firstError(error)` prefers the first field error.
 - `forbidden` errors show an access-changed message; other errors keep the server message.
 - On 401 with `auth !== false`: remove token, dispatch `cafebara:unauthorized`, then throw.
@@ -49,10 +51,14 @@ Changing it affects every feature; a mistake here breaks auth, catalog, cart and
 - Android emulator uses `10.0.2.2`; physical devices need `VITE_API_BASE_URL` set to a LAN URL.
 - List `page` is zero-based; `meta.pagination.current_page` is one-based.
 - Prices are decimal strings; `OrderStatus` values come from `src/services/types.ts`; notification `status` is a nullable order-status string.
-- `image_url` is web-root relative; `assetUrl` resolves it against the API origin before rendering.
+- Product `image_url` is web-root relative; `assetUrl` resolves it against the API origin. Profile images require `requestProfileImage()`.
 
 ## Changelog
 
+- 2026-12-02 (feat, local): cart product type omitted image URLs -> allow nullable image_url in cart responses. Test: Cart
+- 2026-12-02 (feat, local): reward payload lacked mobile image/count types -> add optional product_image_url and redeemable_rewards fields. Test: Rewards
+- 2026-12-01 (fix, local): mobile photo URL lacked bearer auth -> fetch image bytes with authenticated request. Test: requestProfileImage
+- 2026-12-01 (feat, local): profile image upload needed multipart -> request only JSON-encoded bodies -> support FormData pass-through and skip JSON Content-Type. Test: tsc --noEmit
 - 2026-11-29 (fix, local): notification status typed as number -> web search sends order-status strings -> shared type now mirrors nullable string contract. Test: notificationService
 - 2026-11-29 (feat, local): order tones had no shared map -> status colors lived only in CSS -> added ORDER_TONES to shared types. Test: app.css.test.ts
 - 2026-11-28 (fix, local): 403 toast was generic and Product lacked rating/stock -> wrapper kept raw text and type had no fields -> added friendly 403 text and card fields. Test: firstError

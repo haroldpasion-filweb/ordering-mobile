@@ -1,4 +1,5 @@
 import {
+  IonActionSheet,
   IonButton,
   IonContent,
   IonIcon,
@@ -12,19 +13,22 @@ import {
   useIonAlert,
   useIonToast,
 } from '@ionic/react';
-import { keyOutline, personOutline, saveOutline, trashOutline } from 'ionicons/icons';
-import { useState } from 'react';
+import { cameraOutline, keyOutline, personOutline, saveOutline, trashOutline } from 'ionicons/icons';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
+import { useProfileImage } from '../hooks/useProfileImage';
 import { firstError } from '../services/api';
 import * as authService from '../services/authService';
+import { pickProfileImage } from '../services/profileImage';
 
 type Busy = 'profile' | 'password' | 'deactivate' | null;
 
 export default function AccountSettings(): React.JSX.Element {
   const { user, updateProfile, clearSession } = useAuth();
+  const photo = useProfileImage(user);
   const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [presentAlert] = useIonAlert();
@@ -33,6 +37,9 @@ export default function AccountSettings(): React.JSX.Element {
     username: user?.username ?? '',
     email: user?.email ?? '',
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [showImagePicker, setShowImagePicker] = useState(false);
   const [password, setPassword] = useState({
     currentPassword: '',
     newPassword: '',
@@ -40,6 +47,17 @@ export default function AccountSettings(): React.JSX.Element {
   });
   const [currentPassword, setCurrentPassword] = useState('');
   const [busy, setBusy] = useState<Busy>(null);
+
+  useEffect(() => () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
+
+  async function chooseImage(source: 'camera' | 'photos' | 'file') {
+    const file = await pickProfileImage(source);
+    if (!file) return;
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
 
   async function saveProfile() {
     if (Object.values(profile).some((value) => !value.trim())) {
@@ -52,7 +70,10 @@ export default function AccountSettings(): React.JSX.Element {
         fullName: profile.fullName.trim(),
         username: profile.username.trim(),
         email: profile.email.trim(),
+        imageFile,
       });
+      setImageFile(null);
+      setImagePreview(null);
       await presentToast({ message: 'Profile updated.', duration: 1800, color: 'success' });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
@@ -117,6 +138,20 @@ export default function AccountSettings(): React.JSX.Element {
             <h1>Your details</h1>
             <p>Update your profile or secure your account.</p>
           </IonText>
+        </div>
+        <div className="ion-margin-bottom" style={{ textAlign: 'center' }}>
+          {imagePreview || photo.src ? (
+            <img src={imagePreview ?? photo.src ?? undefined} alt="Profile preview" className="cafebara-profile-image" />
+          ) : (
+            <IonIcon aria-hidden="true" icon={personOutline} style={{ fontSize: 72 }} />
+          )}
+          <div>
+            <IonButton fill="outline" size="small" onClick={() => setShowImagePicker(true)}>
+              <IonIcon aria-hidden="true" icon={cameraOutline} slot="start" />
+              {imagePreview || user?.image_url ? 'Change photo' : 'Add photo'}
+            </IonButton>
+          </div>
+          {photo.error && !imagePreview ? <p>Could not load your profile photo.</p> : null}
         </div>
         <IonList lines="full" className="cafebara-settings-list">
           <IonItem>
@@ -203,6 +238,17 @@ export default function AccountSettings(): React.JSX.Element {
         <IonButton expand="block" fill="outline" color="danger" disabled={busy !== null} onClick={confirmDeactivate}>
           Deactivate account
         </IonButton>
+        <IonActionSheet
+          isOpen={showImagePicker}
+          onDidDismiss={() => setShowImagePicker(false)}
+          header="Profile photo"
+          buttons={[
+            { text: 'Take photo', handler: () => void chooseImage('camera') },
+            { text: 'Choose from photos', handler: () => void chooseImage('photos') },
+            { text: 'Choose file', handler: () => void chooseImage('file') },
+            { text: 'Cancel', role: 'cancel' },
+          ]}
+        />
       </IonContent>
     </IonPage>
   );

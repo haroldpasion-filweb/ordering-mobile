@@ -34,7 +34,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  body?: object;
+  body?: object | FormData;
   auth?: boolean;
 }
 
@@ -59,11 +59,38 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   return page.items;
 }
 
+export async function requestProfileImage(): Promise<Blob> {
+  const token = await getToken();
+  if (!token) {
+    throw new ApiError(401, 'unauthorized', 'Sign in to view your profile photo.');
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/profile/image`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError(0, 'network_error', 'Cannot reach the Cafébara server.');
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      await removeToken();
+      window.dispatchEvent(new CustomEvent('cafebara:unauthorized'));
+    }
+    throw new ApiError(response.status, 'image_error', 'Could not load your profile photo.');
+  }
+  return response.blob();
+}
+
 export async function requestPage<T>(path: string, options: RequestOptions = {}): Promise<Page<T>> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
   };
-  if (options.body !== undefined) {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (options.body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
   if (options.auth !== false) {
@@ -78,7 +105,7 @@ export async function requestPage<T>(path: string, options: RequestOptions = {})
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined ? undefined : isFormData ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError(0, 'network_error', 'Cannot reach the Cafébara server.');

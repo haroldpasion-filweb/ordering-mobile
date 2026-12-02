@@ -2,7 +2,7 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import { listNotifications } from '../services/notificationService';
+import { listNotifications, removeNotification } from '../services/notificationService';
 
 import Notifications from './Notifications';
 
@@ -67,8 +67,16 @@ test('Apply and Clear reload the inbox with the selected filters', async () => {
   await act(async () => {
     state.enter?.();
   });
+
   await waitFor(() => expect(listNotifications).toHaveBeenCalled());
 
+  const options = baseElement.querySelector('#inbox-filter-options');
+  expect(options).toHaveAttribute('hidden');
+  const toggle = [...baseElement.querySelectorAll('ion-button')].find(
+    (button) => button.textContent === 'Show filters',
+  );
+  fireEvent.click(toggle!);
+  expect(options).not.toHaveAttribute('hidden');
   const selects = baseElement.querySelectorAll('select');
   fireEvent.change(selects[3], { target: { value: 'oldest' } });
   const apply = [...baseElement.querySelectorAll('ion-button')].find((button) => button.textContent === 'Apply');
@@ -84,8 +92,85 @@ test('Apply and Clear reload the inbox with the selected filters', async () => {
       page: 0,
     }),
   );
+  fireEvent.click(toggle!);
+  expect(options).toHaveAttribute('hidden');
 
   const clear = [...baseElement.querySelectorAll('ion-button')].find((button) => button.textContent === 'Clear');
   fireEvent.click(clear!);
   await waitFor(() => expect(listNotifications).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'latest' })));
+});
+
+test.each(['ion-item ion-button[color="danger"]', 'ion-item-option'])(
+  'deleting a notification with %s confirms without navigating',
+  async (selector) => {
+    state.navigate.mockClear();
+    state.presentToast.mockClear();
+    vi.mocked(listNotifications).mockResolvedValue({
+      notifications: [
+        {
+          id: 1,
+          type: 'order',
+          status: null,
+          message: 'Order ready',
+          target_route: null,
+          target_id: null,
+          category: 'order',
+          created_at: 1,
+          read_at: null,
+          label: 'Order',
+          categoryLabel: 'Order',
+          targetUrl: null,
+        },
+      ],
+    });
+    vi.mocked(removeNotification).mockResolvedValue({ deleted: true });
+    const { container } = render(<Notifications />);
+    await act(async () => {
+      state.enter?.();
+    });
+    await waitFor(() => expect(container.querySelector('ion-item ion-button[color="danger"]')).not.toBeNull());
+    expect(container.querySelector('ion-item-option')).not.toBeNull();
+    fireEvent.click(container.querySelector(selector)!);
+    const options = state.presentAlert.mock.lastCall?.[0];
+    expect(options.header).toBe('Delete notification?');
+    await act(async () => {
+      options.buttons.find((button: { role?: string }) => button.role === 'destructive').handler();
+    });
+    await waitFor(() => expect(removeNotification).toHaveBeenCalledWith(1));
+    expect(state.navigate).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(state.presentToast).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Notification deleted.', position: 'bottom' }),
+      ),
+    );
+  },
+);
+
+test('show less collapses notifications without losing loaded rows', async () => {
+  vi.mocked(listNotifications).mockResolvedValue({
+    notifications: Array.from({ length: 6 }, (_, index) => ({
+      id: index + 1,
+      type: 'order',
+      status: null,
+      message: `Notification ${index + 1}`,
+      target_route: null,
+      target_id: null,
+      category: 'order',
+      created_at: 1,
+      read_at: null,
+      label: 'Order',
+      categoryLabel: 'Order',
+      targetUrl: null,
+    })),
+  });
+  const { container } = render(<Notifications />);
+  await act(async () => {
+    state.enter?.();
+  });
+  await waitFor(() => expect(container.textContent).toContain('Notification 6'));
+  const button = [...container.querySelectorAll('ion-button')].find((item) => item.textContent === 'Show less');
+  fireEvent.click(button!);
+  expect(container.textContent).not.toContain('Notification 6');
+  fireEvent.click(button!);
+  expect(container.textContent).toContain('Notification 6');
 });

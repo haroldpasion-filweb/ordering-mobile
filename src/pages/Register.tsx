@@ -1,11 +1,9 @@
 import {
+  IonActionSheet,
   IonButton,
   IonContent,
-  IonImg,
   IonInput,
   IonInputPasswordToggle,
-  IonItem,
-  IonLabel,
   IonPage,
   IonText,
   useIonToast,
@@ -16,6 +14,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
 import { firstError } from '../services/api';
+import { pickProfileImage } from '../services/profileImage';
 
 interface FormState {
   username: string;
@@ -43,10 +42,20 @@ export default function Register(): React.JSX.Element {
   const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [showImagePicker, setShowImagePicker] = useState(false);
   const [busy, setBusy] = useState(false);
 
   function update(key: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function chooseImage(source: 'camera' | 'photos' | 'file') {
+    const file = await pickProfileImage(source);
+    if (!file) return;
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   }
 
   async function submit() {
@@ -62,6 +71,7 @@ export default function Register(): React.JSX.Element {
         fullName: form.fullName.trim(),
         password: form.password,
         passwordConfirm: form.passwordConfirm,
+        imageFile,
       });
       navigate('/products', { replace: true });
     } catch (error) {
@@ -81,25 +91,43 @@ export default function Register(): React.JSX.Element {
       <IonContent className="ion-padding cafebara-auth">
         <div className="cafebara-auth-panel">
           <div className="cafebara-auth-brand">
-            <IonImg className="cafebara-auth-logo" src="/Cafebara_logo-320.png" alt="Cafébara" />
+            <img className="cafebara-auth-logo" src="/Cafebara_logo-320.png" alt="Cafébara" loading="lazy" />
             <IonText>
               <h1>Join Cafébara</h1>
               <p>Track orders and collect loyalty points.</p>
             </IonText>
           </div>
           <div className="cafebara-auth-form">
+            <div className="ion-margin-bottom" style={{ textAlign: 'center' }}>
+              {imagePreview ? (
+                <img
+                  src={imagePreview}
+                  alt="Profile preview"
+                  style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: '50%' }}
+                />
+              ) : null}
+              <div>
+                <IonButton fill="outline" size="small" onClick={() => setShowImagePicker(true)}>
+                  {imagePreview ? 'Change photo' : 'Add profile photo'}
+                </IonButton>
+              </div>
+            </div>
             {(Object.keys(EMPTY) as (keyof FormState)[]).map((key) => (
-              <IonItem className="cafebara-field" key={key}>
-                <IonLabel position="stacked">{LABELS[key] ?? key.replace(/([A-Z])/g, ' $1')}</IonLabel>
-                <IonInput
-                  fill="outline"
-                  type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
-                  value={form[key]}
-                  onIonInput={(event) => update(key, event.detail.value ?? '')}
-                >
-                  {key.includes('password') ? <IonInputPasswordToggle slot="end" color="medium" /> : null}
-                </IonInput>
-              </IonItem>
+              <IonInput
+                key={key}
+                className="cafebara-auth-input"
+                label={LABELS[key] ?? key.replace(/([A-Z])/g, ' $1')}
+                labelPlacement="stacked"
+                fill="outline"
+                type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
+                autocomplete={
+                  key === 'password' || key === 'passwordConfirm' ? 'new-password' : key === 'fullName' ? 'name' : key
+                }
+                value={form[key]}
+                onIonInput={(event) => update(key, event.detail.value ?? '')}
+              >
+                {key.includes('password') ? <IonInputPasswordToggle slot="end" color="medium" /> : null}
+              </IonInput>
             ))}
             <IonButton expand="block" disabled={busy} onClick={() => void submit()}>
               {busy ? 'Creating account…' : 'Create account'}
@@ -109,6 +137,17 @@ export default function Register(): React.JSX.Element {
             </IonButton>
           </div>
         </div>
+        <IonActionSheet
+          isOpen={showImagePicker}
+          onDidDismiss={() => setShowImagePicker(false)}
+          header="Profile photo"
+          buttons={[
+            { text: 'Take photo', handler: () => void chooseImage('camera') },
+            { text: 'Choose from photos', handler: () => void chooseImage('photos') },
+            { text: 'Choose file', handler: () => void chooseImage('file') },
+            { text: 'Cancel', role: 'cancel' },
+          ]}
+        />
       </IonContent>
     </IonPage>
   );

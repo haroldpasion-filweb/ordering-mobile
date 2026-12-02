@@ -35,6 +35,7 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 | POST | `/register` | public | `authService.register` |
 | POST | `/login` | public | `authService.login` |
 | GET | `/profile` | bearer | `authService.profile` |
+| GET | `/profile/image` | bearer | `requestProfileImage` fetches the current user's private image bytes |
 | PATCH | `/profile` | bearer | `authService.updateProfile` |
 | POST | `/profile/change-password` | bearer | `authService.changePassword` |
 | POST | `/profile/deactivate` | bearer | `authService.deactivateAccount` |
@@ -61,6 +62,7 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 | POST | `/notifications/read-all` | bearer | `notificationService.markAllRead` |
 | POST | `/notifications/{id}/read` | bearer | `notificationService.markRead` |
 | DELETE | `/notifications/{id}` | bearer | `notificationService.removeNotification` |
+| GET | `/favorites` | bearer | `favoriteService.listFavorites`, including product `image_url` |
 
 ## Payloads
 
