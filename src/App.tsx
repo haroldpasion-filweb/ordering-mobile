@@ -248,9 +248,10 @@ function ScreenReporter(): null {
   }, [signedIn, pathname]);
   useEffect(() => {
     if (!signedIn) return;
-    void startPush((path) => navigate(path));
-    void listenForReminderTaps((path) => navigate(path));
-  }, [signedIn, navigate]);
+    const open = (path: string) => navigate(path);
+    void startPush(open);
+    void listenForReminderTaps(open);
+  }, [navigate, signedIn]); // navigate stable in react-router v6; avoid re-registering push listeners on identity churn
   return null;
 }
 
