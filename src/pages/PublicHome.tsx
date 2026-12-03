@@ -130,9 +130,11 @@ export default function PublicHome(): React.JSX.Element {
     <IonPage>
       <AppHeader title="Cafébara" />
       <IonContent className="ion-padding cafebara-public">
-        <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
-          <IonRefresherContent />
-        </IonRefresher>
+        {user && (
+          <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+            <IonRefresherContent />
+          </IonRefresher>
+        )}
         <section className="cafebara-public-hero">
           <img aria-hidden="true" className="cafebara-public-logo" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
           <IonText>

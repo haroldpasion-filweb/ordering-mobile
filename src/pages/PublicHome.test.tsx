@@ -98,6 +98,7 @@ test('shows web-style product sections and sends guests to sign in before adding
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).toBeNull();
   expect(baseElement.textContent).toContain('Good coffee, without the wait.');
   await waitFor(() => expect(baseElement.textContent).toContain("Today's specials"));
   expect(baseElement.textContent).toContain('Featured drinks & bites');
@@ -131,6 +132,7 @@ test('adds a highlighted product to the cart for signed-in customers', async () 
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).not.toBeNull();
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   const addButton = [...baseElement.querySelectorAll('.cafebara-product-actions ion-button')].find((button) =>
     button.textContent?.includes('Add'),

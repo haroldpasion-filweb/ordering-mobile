@@ -49,6 +49,11 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => vi.fn() };
 });
 vi.mock('../components/AppHeader', () => ({ default: () => null }));
+vi.mock('../services/favoriteService', () => ({
+  listFavorites: vi.fn().mockResolvedValue({ favorites: [] }),
+  addFavorite: vi.fn(),
+  removeFavorite: vi.fn(),
+}));
 vi.mock('../services/catalogService', () => ({
   listProducts: vi.fn().mockResolvedValue({ products: [] }),
   listCategories: vi.fn().mockResolvedValue([{ id: 1, name: 'Coffee' }]),
@@ -61,8 +66,15 @@ vi.mock('../services/catalogService', () => ({
   }),
 }));
 
+test('shows pull-to-refresh for the signed-in menu', async () => {
+  const { container } = render(<Products />);
+  expect(container.querySelector('ion-refresher')).not.toBeNull();
+  await waitFor(() => expect(container.textContent).toContain('Brown Sugar Cold Brew'));
+});
+
 test('menu search works with filters collapsed and preserves selected filters when toggled', async () => {
   const { container, getByLabelText } = render(<Products publicView />);
+  expect(container.querySelector('ion-refresher')).toBeNull();
   await waitFor(() => expect(listProducts).toHaveBeenCalled());
   await waitFor(() =>
     expect(container.querySelector('.cafebara-best-sellers img')?.getAttribute('src')).toContain('/uploads/best.jpg'),

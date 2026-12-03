@@ -108,6 +108,7 @@ test('lets a guest read product detail and reviews but sends Add to sign in', as
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).toBeNull();
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   expect(baseElement.textContent).toContain('Coffee');
   expect(baseElement.textContent).toContain("Today's special");
@@ -137,6 +138,7 @@ test('loads the product for a signed-in customer without a view-enter event', as
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).not.toBeNull();
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   expect(getReviews).toHaveBeenCalledWith(7);
 });

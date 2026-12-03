@@ -60,7 +60,7 @@ http://localhost:8100/products
 2. Search results render first; highlights are hidden while a query, category, price or sort filter is active.
 3. Specials and featured products render as horizontal strips using `ProductCard`.
 4. Best sellers render with a product image or cup placeholder, `#1..#5` rank chips and units sold, or `No completed orders yet.` when empty.
-5. Pull-to-refresh reloads all three requests through the same loader.
+5. Signed-in users can pull to refresh the three requests through the same loader.
 6. Add and heart actions reuse the menu screen's existing handlers.
 
 ## Gotchas
@@ -78,6 +78,7 @@ http://localhost:8100/products
 
 ## Changelog
 
+- 2026-12-03 (fix, local): guests could refresh highlights -> menu refresher was unconditional -> restrict it to signed-in users. Test: Products
 - 2026-12-03 (feat, local): best sellers showed text only -> highlight rows lacked image data -> API now returns `image_url` and rows reuse `assetUrl` with a cup fallback. Test: Products
 - 2026-12-02 (fix, local): menu filters took excessive space -> collapse optional controls by default. Test: Products
 

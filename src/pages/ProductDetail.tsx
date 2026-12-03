@@ -182,9 +182,11 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
     <IonPage>
       <AppHeader title="Product details" publicRoute={isGuest} backHref="/products" />
       <IonContent className="ion-padding">
-        <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
-          <IonRefresherContent />
-        </IonRefresher>
+        {!isGuest && (
+          <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+            <IonRefresherContent />
+          </IonRefresher>
+        )}
         {loading ? (
           <LoadingState label="Loading product…" />
         ) : error || !product ? (

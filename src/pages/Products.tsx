@@ -254,9 +254,11 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
           </IonText>
           {publicView ? <IonButton routerLink="/login">Sign in to order</IonButton> : null}
         </div>
-        <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
-          <IonRefresherContent />
-        </IonRefresher>
+        {!publicView && (
+          <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+            <IonRefresherContent />
+          </IonRefresher>
+        )}
         <div className="cafebara-menu-filters">
           <IonInput
             label="Search the menu"

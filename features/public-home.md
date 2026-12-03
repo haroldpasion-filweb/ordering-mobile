@@ -59,7 +59,7 @@ http://localhost:8100/
 
 1. `AppRoutes` matches `/` before `ProtectedShell`, so guests are not redirected.
 2. `PublicHome` reads `useAuth().user` to choose CTAs and the card action label.
-3. `useEffect` calls `getHighlights()` through the public catalog service; `IonRefresher` reruns it on demand.
+3. `useEffect` calls `getHighlights()` through the public catalog service; signed-in users can rerun it with `IonRefresher`.
 4. Specials render in one `ProductCard` strip; featured items render in another; best sellers render as ranked links with an image or cup placeholder; empty strips hide.
 5. Any card tap opens `/products/:id`, where guests can read the product and reviews.
 6. The card action is `Sign in` for guests and routes to `/login` with `from` set to the detail path; signed-in cards call `addToCart` and show a toast.
@@ -67,7 +67,7 @@ http://localhost:8100/
 ## Gotchas
 
 - Highlight fetching is best-effort; a failed public request must not hide the hero.
-- Public routes sit outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire here; this screen fetches through a stable `useEffect` callback and exposes pull-to-refresh.
+- Public routes sit outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire here; this screen fetches through a stable `useEffect` callback and exposes pull-to-refresh only to signed-in users.
 - Public pages must not poll cart or notification counts; `AppHeader` skips those on `/`.
 - Guest cards open product detail; only the `Sign in` action routes to `/login` with a `from` return path.
 - Best sellers are ranked links to detail, not add-to-cart controls.
@@ -80,6 +80,7 @@ http://localhost:8100/
 
 ## Changelog
 
+- 2026-12-03 (fix, local): guests could pull to refresh -> home refresher was unconditional -> show it only after sign-in. Test: PublicHome
 - 2026-12-03 (feat, local): public highlights could go stale -> one mount-only fetch -> add pull-to-refresh and best-seller images from the highlight payload. Test: PublicHome
 - 2026-11-29 (feat, local): guest cards stopped at sign-in and home omitted best sellers -> public audit found missing web parity -> cards open detail and ranked best sellers link to it. Test: PublicHome
 - 2026-11-29 (feat, local): public cards were display-only -> web home showcases full product cards -> reuse ProductCard strips and gate Add behind auth. Test: PublicHome
