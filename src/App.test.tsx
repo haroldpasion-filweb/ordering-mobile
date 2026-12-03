@@ -33,6 +33,7 @@ vi.mock('@ionic/react', async (importOriginal) => {
   return { ...actual, useIonToast: () => [vi.fn(), vi.fn()] };
 });
 
+vi.mock('./services/activityService', () => ({ reportScreen: vi.fn(), resetScreenReport: vi.fn() }));
 vi.mock('./services/cartService', () => ({
   addToCart: vi.fn(),
   getCart: vi.fn().mockResolvedValue({ lines: [], total: '0.00', count: 2 }),

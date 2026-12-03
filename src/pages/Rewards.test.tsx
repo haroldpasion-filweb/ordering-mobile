@@ -6,6 +6,7 @@ import { getLoyalty, listRewards, listTransactions, redeemReward } from '../serv
 import Rewards from './Rewards';
 
 const state = vi.hoisted(() => ({
+  navigate: vi.fn(),
   enter: null as (() => void) | null,
   presentToast: vi.fn(),
   presentAlert: vi.fn(),
@@ -23,6 +24,10 @@ vi.mock('@ionic/react', async (importOriginal) => {
   };
 });
 
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return { ...actual, useNavigate: () => state.navigate };
+});
 vi.mock('../components/AppHeader', () => ({ default: () => null }));
 vi.mock('../services/loyaltyService', () => ({
   getLoyalty: vi.fn().mockResolvedValue({
@@ -73,6 +78,8 @@ test('rewards show remaining points and confirm before redeeming', async () => {
   });
 
   await waitFor(() => expect(baseElement.textContent).toContain('Need 30 more points'));
+  fireEvent.click(baseElement.querySelector('.cafebara-reward-open')!);
+  expect(state.navigate).toHaveBeenCalledWith('/products/4');
   expect(baseElement.textContent).toContain('Menu treat: Café Latte');
   expect(baseElement.querySelector('.cafebara-reward-image')?.getAttribute('src')).toContain('/images/latte.png');
 

@@ -19,15 +19,18 @@ import {
 } from '@ionic/react';
 import { imageOutline, refreshOutline } from 'ionicons/icons';
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import ScrollableList from '../components/ScrollableList';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { assetUrl, firstError } from '../services/api';
+import { syncVoucherReminder } from '../services/localReminders';
 import { getLoyalty, listRewards, listTransactions, redeemReward, tierProgress } from '../services/loyaltyService';
 import type { LoyaltySummary, LoyaltyTransaction, PaginationMeta, Reward } from '../services/types';
 
 export default function Rewards(): React.JSX.Element {
+  const navigate = useNavigate();
   const [presentToast] = useIonToast();
   const [presentAlert] = useIonAlert();
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
@@ -121,6 +124,20 @@ export default function Rewards(): React.JSX.Element {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [visible, loading, loadingMore, loadingMoreRewards, busyId, rewardPage, transactionPage]);
+
+  useEffect(() => {
+    if (!loyalty) return;
+    const affordable = rewards
+      .filter((reward) => reward.point_cost <= loyalty.current)
+      .sort((a, b) => (a.expires_at ?? Infinity) - (b.expires_at ?? Infinity))[0];
+    void syncVoucherReminder(
+      affordable ? { name: affordable.product_name ?? affordable.name, expiresAt: affordable.expires_at } : null,
+    );
+  }, [loyalty, rewards]);
+
+  function openProduct(reward: Reward) {
+    if (reward.product_id) navigate(`/products/${reward.product_id}`);
+  }
 
   function confirmRedeem(reward: Reward) {
     void presentAlert({
@@ -238,6 +255,19 @@ export default function Rewards(): React.JSX.Element {
                 {rewards.map((reward) => (
                   <IonCard key={reward.id} className="cafebara-reward-card">
                     <IonCardContent>
+                      <div
+                        role="link"
+                        tabIndex={0}
+                        className="cafebara-reward-open"
+                        aria-label={`View details for ${reward.product_name ?? reward.name}`}
+                        onClick={() => openProduct(reward)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openProduct(reward);
+                          }
+                        }}
+                      >
                       {reward.product_image_url ? (
                         <img
                           className="cafebara-reward-image"
@@ -252,7 +282,9 @@ export default function Rewards(): React.JSX.Element {
                       <IonText color="medium">
                         <p>{reward.description ?? 'A Cafébara treat.'}</p>
                         {reward.product_name ? <p>Menu treat: {reward.product_name}</p> : null}
+                        {reward.expires_at ? <p>Available until {new Date(reward.expires_at * 1000).toLocaleString()}</p> : null}
                       </IonText>
+                      </div>
                       <IonText color="primary">
                         <strong>{reward.point_cost} points</strong>
                       </IonText>

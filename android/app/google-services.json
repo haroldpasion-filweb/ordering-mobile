@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "875335195694",
+    "project_id": "ordering-ionic",
+    "storage_bucket": "ordering-ionic.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875335195694:android:8669cabb85b242a7b953bf",
+        "android_client_info": {
+          "package_name": "com.cafebara.ordering"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7Dj6g6MfcsnyJi1QL7xl1btOeLHgOCWw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

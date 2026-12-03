@@ -74,10 +74,10 @@ export default function Contact(): React.JSX.Element {
         <IonCard className="cafebara-card">
           <IonCardContent>
             <form onSubmit={(event) => void submit(event)} className="cafebara-form">
-              <IonInput label="Name" labelPlacement="stacked" fill="outline" value={form.name} onIonInput={(e) => set('name', e.detail.value ?? '')} required />
-              <IonInput label="Email" labelPlacement="stacked" fill="outline" type="email" value={form.email} onIonInput={(e) => set('email', e.detail.value ?? '')} required />
-              <IonInput label="Subject" labelPlacement="stacked" fill="outline" value={form.subject} onIonInput={(e) => set('subject', e.detail.value ?? '')} required />
-              <IonTextarea label="Message" labelPlacement="stacked" fill="outline" autoGrow rows={5} value={form.body} onIonInput={(e) => set('body', e.detail.value ?? '')} required />
+              <IonInput className="cafebara-form-control" label="Name" labelPlacement="stacked" fill="outline" value={form.name} onIonInput={(e) => set('name', e.detail.value ?? '')} required />
+              <IonInput className="cafebara-form-control" label="Email" labelPlacement="stacked" fill="outline" type="email" value={form.email} onIonInput={(e) => set('email', e.detail.value ?? '')} required />
+              <IonInput className="cafebara-form-control" label="Subject" labelPlacement="stacked" fill="outline" value={form.subject} onIonInput={(e) => set('subject', e.detail.value ?? '')} required />
+              <IonTextarea className="cafebara-form-control" label="Message" labelPlacement="stacked" fill="outline" autoGrow rows={5} value={form.body} onIonInput={(e) => set('body', e.detail.value ?? '')} required />
               <IonButton expand="block" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</IonButton>
             </form>
           </IonCardContent>

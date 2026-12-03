@@ -170,6 +170,7 @@ export interface Reward {
   product_id: number;
   product_name: string | null;
   product_image_url?: string | null;
+  expires_at?: number | null;
 }
 
 export interface AppNotification {

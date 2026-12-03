@@ -90,7 +90,7 @@
   margin-bottom: 8px;
 }
 
-.cafebara-loyalty-snapshot > div {
+.cafebara-loyalty-snapshot>div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -742,7 +742,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   content: '';
 }
 
-.cafebara-welcome-card > * {
+.cafebara-welcome-card>* {
   position: relative;
   z-index: 1;
 }
@@ -847,7 +847,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   margin: 14px 0;
 }
 
-.cafebara-order-summary > div {
+.cafebara-order-summary>div {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--cafebara-border);
@@ -1031,6 +1031,15 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   box-shadow: 0 6px 18px rgba(48, 18, 6, 0.06);
 }
 
+.cafebara-reward-open {
+  cursor: pointer;
+}
+
+.cafebara-reward-open:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  border-radius: 10px;
+}
+
 .cafebara-reward-image {
   width: 48px;
   height: 48px;
@@ -1060,7 +1069,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   gap: 8px;
 }
 
-.cafebara-detail-head > ion-text {
+.cafebara-detail-head>ion-text {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -1076,7 +1085,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   border: 1px solid var(--cafebara-border);
 }
 
-.cafebara-welcome-card + ion-button {
+.cafebara-welcome-card+ion-button {
   margin-bottom: 12px;
 }
 
@@ -1113,6 +1122,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   margin: 10px 0;
   border: 1px solid var(--cafebara-border);
   border-radius: 12px;
+  --padding-start: 12px;
 }
 
 .cafebara-product-meta {
@@ -1208,7 +1218,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
 .cafebara-welcome-card,
 .cafebara-orders-head,
 .cafebara-order-summary,
-.cafebara-order-summary > div,
+.cafebara-order-summary>div,
 .cafebara-checkout,
 .cafebara-auth-panel,
 .cafebara-panel,
@@ -1232,12 +1242,12 @@ ion-card-content {
   min-width: 0;
 }
 
-.cafebara-product-row > *,
-.cafebara-order-row > *,
-.cafebara-detail-head > *,
-.cafebara-progress-head > *,
-.cafebara-reward-stats > *,
-.cafebara-checkout-line > * {
+.cafebara-product-row>*,
+.cafebara-order-row>*,
+.cafebara-detail-head>*,
+.cafebara-progress-head>*,
+.cafebara-reward-stats>*,
+.cafebara-checkout-line>* {
   min-width: 0;
 }
 
@@ -1284,8 +1294,8 @@ ion-content ion-label {
 
 .cafebara-product-row ion-text,
 .cafebara-order-row ion-text,
-.cafebara-order-row > ion-icon,
-.cafebara-detail-head > ion-button {
+.cafebara-order-row>ion-icon,
+.cafebara-detail-head>ion-button {
   flex-shrink: 0;
 }
 
@@ -1445,6 +1455,54 @@ ion-content ion-label {
   padding: 10px 0;
   border-bottom: 1px solid var(--cafebara-border);
 }
-.cafebara-contact-row:last-of-type { border-bottom: 0; }
-.cafebara-contact-row ion-icon { font-size: 20px; color: var(--ion-color-primary); margin-top: 2px; }
-.cafebara-contact-row p { margin: 2px 0 0; color: var(--cafebara-muted); }
+
+.cafebara-card {
+  display: block;
+  border: 1px solid var(--cafebara-border);
+}
+
+.cafebara-form {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.cafebara-form-control {
+  --background: var(--ion-background-color, #fff);
+  --border-color: var(--cafebara-border);
+  --border-radius: 12px;
+  --border-style: solid;
+  --border-width: 1px;
+  --color: var(--ion-text-color);
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-invalid: var(--ion-color-danger);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --placeholder-color: var(--cafebara-muted);
+  margin: 0;
+}
+
+.cafebara-card:has(.cafebara-form) {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(48, 18, 6, 0.08);
+}
+
+.cafebara-card:has(.cafebara-form) ion-card-content {
+  padding: 22px;
+}
+
+.cafebara-form ion-button {
+  --border-radius: 12px;
+  --box-shadow: 0 5px 14px rgba(48, 18, 6, 0.16);
+  min-height: 48px;
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+@media (max-width: 380px) {
+  .cafebara-card:has(.cafebara-form) ion-card-content {
+    padding: 16px;
+  }
+}

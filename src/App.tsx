@@ -25,7 +25,7 @@ import {
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import { LoadingState } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -45,6 +45,9 @@ import Products from './pages/Products';
 import PublicHome from './pages/PublicHome';
 import Register from './pages/Register';
 import Rewards from './pages/Rewards';
+import { reportScreen, resetScreenReport } from './services/activityService';
+import { listenForReminderTaps } from './services/localReminders';
+import { startPush } from './services/pushService';
 import { applyTheme, getTheme } from './services/themeService';
 
 /* Core CSS required for Ionic components to work properly */
@@ -234,9 +237,27 @@ function PublicWhenGuest({
   return user ? <ProtectedShell view={protectedView} /> : <PublicShell view={children} />;
 }
 
+function ScreenReporter(): null {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const signedIn = user !== null;
+  useEffect(() => {
+    if (signedIn) reportScreen(pathname);
+    else resetScreenReport();
+  }, [signedIn, pathname]);
+  useEffect(() => {
+    if (!signedIn) return;
+    void startPush((path) => navigate(path));
+    void listenForReminderTaps((path) => navigate(path));
+  }, [signedIn, navigate]);
+  return null;
+}
+
 function AppRoutes(): React.JSX.Element {
   return (
     <IonReactRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <ScreenReporter />
       <Routes>
         <Route path="/" element={<PublicShell view={<PublicHome />} />} />
         <Route path="/contact" element={<PublicShell view={<Contact />} />} />
