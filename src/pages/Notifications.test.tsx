@@ -129,6 +129,8 @@ test.each(['ion-item ion-button[color="danger"]', 'ion-item-option'])(
       state.enter?.();
     });
     await waitFor(() => expect(container.querySelector('ion-item ion-button[color="danger"]')).not.toBeNull());
+    expect(container.querySelector('ion-label h3')?.textContent).toBe('Order');
+    expect(container.querySelector('ion-label p')?.textContent).toBe('Order ready');
     expect(container.querySelector('ion-item-option')).not.toBeNull();
     fireEvent.click(container.querySelector(selector)!);
     const options = state.presentAlert.mock.lastCall?.[0];

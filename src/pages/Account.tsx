@@ -5,7 +5,6 @@ import {
   IonPage,
   IonProgressBar,
   IonText,
-  useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
 import {
@@ -23,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
+import { useAppToast } from '../hooks/useAppToast';
 import { useProfileImage } from '../hooks/useProfileImage';
 import { firstError } from '../services/api';
 import { getCustomerSummary } from '../services/customerService';
@@ -54,7 +54,7 @@ export default function Account(): React.JSX.Element {
   const { user, signOut } = useAuth();
   const photo = useProfileImage(user);
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [summary, setSummary] = useState<CustomerSummary | null>(null);
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -99,7 +99,6 @@ export default function Account(): React.JSX.Element {
       <IonContent className="ion-padding">
         <section className="cafebara-welcome-card">
           <div className="cafebara-welcome-header">
-
             {photo.src ? <img className="cafebara-profile-image" src={photo.src} alt="Your profile photo" /> : null}
           </div>
           {photo.error ? <p>Could not load your profile photo.</p> : null}

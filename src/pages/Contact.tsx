@@ -7,11 +7,11 @@ import {
   IonPage,
   IonTextarea,
   IonText,
-  useIonToast,
 } from '@ionic/react';
 import { useState } from 'react';
 
 import AppHeader from '../components/AppHeader';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 
 interface ContactForm {
@@ -26,7 +26,7 @@ const INITIAL: ContactForm = { name: '', email: '', subject: '', body: '' };
 export default function Contact(): React.JSX.Element {
   const [form, setForm] = useState<ContactForm>(INITIAL);
   const [busy, setBusy] = useState(false);
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
 
   function set<K extends keyof ContactForm>(key: K, value: ContactForm[K]): void {
     setForm((current) => ({ ...current, [key]: value }));

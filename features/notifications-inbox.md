@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: inbox calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
   - hub-app-routing: /notifications is a protected route.
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Notifications inbox
@@ -31,7 +31,8 @@ updated: 2026-12-02
 ## Summary
 
 A customer-only inbox built on the existing notification API. Rows are scoped to the token owner;
-opening one marks it read and deleting one removes it. Pull-to-refresh reloads the list.
+opening one marks it read and deleting one removes it. Category is the heading and the stored message is
+shown as the body so order updates can identify the product or order. Pull-to-refresh reloads the list.
 
 ## Example use
 
@@ -57,7 +58,7 @@ http://localhost:8100/notifications
 
 1. `Notifications` calls `load()` on enter with `q`, `category`, `status`, `read` and `sort`.
 2. `IonRefresher` calls the same loader; Apply and Clear swap the active filters and immediately reload page 0 with them.
-3. Open calls `markRead(id)` for an unread notification; `notificationTarget` then opens its mobile route.
+3. Each row uses `categoryLabel` as its heading and `message` as its body (falling back to `label`); open calls `markRead(id)` for unread notifications, then `notificationTarget` opens its mobile route.
 4. `Mark all read` calls `markAllRead()`, reloads the list and reports the updated count.
 5. The delete icon or swipe action opens an `IonAlert`; confirming calls `removeNotification(id)`, reloads and shows feedback. More than five rows scroll; Load more appends pages and Show less collapses them.
 6. Errors surface as a danger toast through `firstError`.
@@ -78,6 +79,7 @@ http://localhost:8100/notifications
 
 ## Changelog
 
+- 2026-12-03 (fix, local): notifications showed generic labels alone -> message copy was hidden -> show category heading plus readable message body. Test: Notifications
 - 2026-12-02 (feat, local): inbox filters crowded search and badge lagged -> collapse filters and refresh counts on changes. Test: Notifications
 
 - 2026-12-02 (feat, local): expanded inbox could not collapse -> no control -> Show less hides rows after five without discarding them. Test: Notifications

@@ -1,9 +1,10 @@
-import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonPage, IonText, useIonToast } from '@ionic/react';
+import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonPage, IonText } from '@ionic/react';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 
 export default function Login(): React.JSX.Element {
@@ -12,7 +13,7 @@ export default function Login(): React.JSX.Element {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
   const destination = from?.startsWith('/') && !from.startsWith('//') ? from : '/products';
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);

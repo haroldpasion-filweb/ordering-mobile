@@ -7,7 +7,6 @@ import {
   IonList,
   IonPage,
   IonText,
-  useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
 import { addOutline, imageOutline, removeOutline, trashOutline } from 'ionicons/icons';
@@ -16,13 +15,14 @@ import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useAppToast } from '../hooks/useAppToast';
 import { assetUrl, firstError } from '../services/api';
 import { getCart, removeCartItem, updateCartItem } from '../services/cartService';
 import type { CartSummary } from '../services/types';
 
 export default function Cart(): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

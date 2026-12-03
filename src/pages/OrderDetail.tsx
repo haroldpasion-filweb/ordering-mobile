@@ -9,7 +9,6 @@ import {
   IonPage,
   IonText,
   useIonAlert,
-  useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
 import { refreshOutline } from 'ionicons/icons';
@@ -19,6 +18,7 @@ import { useParams } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import StatusBadge from '../components/StatusBadge';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 import { cancelOrder, getOrder } from '../services/orderService';
 import { ORDER_TONES, type Order } from '../services/types';
@@ -66,7 +66,7 @@ function priorityBadge(order: Order, now: number): { label: string; color: 'warn
 
 export default function OrderDetail(): React.JSX.Element {
   const { id } = useParams<{ id: string }>();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [presentAlert] = useIonAlert();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);

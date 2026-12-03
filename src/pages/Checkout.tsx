@@ -1,9 +1,10 @@
-import { IonButton, IonContent, IonPage, IonText, useIonToast, useIonViewWillEnter } from '@ionic/react';
+import { IonButton, IonContent, IonPage, IonText, useIonViewWillEnter } from '@ionic/react';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 import { clearCart, getCart } from '../services/cartService';
 import { placeOrder } from '../services/orderService';
@@ -11,7 +12,7 @@ import type { CartSummary } from '../services/types';
 
 export default function Checkout(): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

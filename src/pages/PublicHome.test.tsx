@@ -66,7 +66,9 @@ vi.mock('../services/catalogService', () => {
     getHighlights: vi.fn().mockResolvedValue({
       special_products: [special],
       featured_products: [featured],
-      best_sellers: [{ product_id: 9, product_name: 'Brown Sugar Cold Brew', quantity: 12 }],
+      best_sellers: [
+        { product_id: 9, product_name: 'Brown Sugar Cold Brew', quantity: 12, image_url: '/uploads/best.jpg' },
+      ],
     }),
   };
 });
@@ -103,6 +105,7 @@ test('shows web-style product sections and sends guests to sign in before adding
   expect(baseElement.textContent).toContain('Cafébara Cookie');
   expect(baseElement.textContent).toContain('Most ordered menu');
   expect(baseElement.textContent).toContain('12 sold');
+  expect(baseElement.querySelector('.cafebara-best-sellers img')?.getAttribute('src')).toContain('/uploads/best.jpg');
 
   const card = baseElement.querySelector('.cafebara-product-card');
   fireEvent.click(card as Element);

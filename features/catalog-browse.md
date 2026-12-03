@@ -29,7 +29,7 @@ connections:
 hubs:
   - hub-api-client: listProducts/getProduct unwrap the envelope and pagination meta
   - hub-ui-components: ProductCard and StateViews render every item and state
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Catalog browsing
@@ -54,7 +54,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 | Entry | Handler | Kind / access | Note |
 |---|---|---|---|
 | `/products` | `Products` | screen, public | Guest browse with `publicView`; signed-in users get the protected menu. |
-| `/products/:id` | `ProductDetail` | screen, public | Guest detail with `publicView`; `id` read from `useParams`. |
+| `/products/:id` | `ProductDetail` | screen, public | Guest detail with `publicView`; `id` read from `useParams`; pull-to-refresh reloads product and reviews. |
 | `-> hub-app-routing` | `IonMenu` Menu link | inherited | Drawer entry points at `/products` |
 
 ## Chain
@@ -74,7 +74,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 5. `ProductCard` renders name, price, category, badges, stock label, rating, optional heart and Add to cart; card click opens detail.
 6. `ProductDetail.load` rejects missing/invalid ids, then fetches one product by `Number(id)` plus public reviews; guests skip favorites.
 7. Guest Add routes to `/login` with `from` set to the detail path; signed-in Add normalizes the quantity, calls `addToCart` and navigates to `/cart`.
-8. `IonRefresher` re-runs `load` and completes on both success and failure.
+8. `IonRefresher` on the product menu and detail reruns the current loader and completes on success or failure.
 
 ## Gotchas
 
@@ -87,6 +87,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 - Public screens sit outside `IonRouterOutlet`, protected screens use nested `<Routes>`; view-enter events are unreliable, so loads run in `useEffect` keyed on `load`.
 - Ionic may keep detail mounted after navigation, hiding `useParams.id`; invalid ids skip requests and a `loadedKey` ref dedupes StrictMode loads. Signed-in catalog pages render directly under `#main-content` so auth flips do not unmount them.
 - Guest detail hides the heart, quantity picker, View cart and review form; only browsing and public reviews remain.
+- Product detail is not polled; pull down to reload the product, favorites and reviews.
 - If favorite listing is forbidden, catalog browsing remains available and an explicit notice replaces the hearts.
 - `normalizeQuantity` falls back to 1 for blank, zero, negative or fractional input before calling the API.
 
@@ -97,6 +98,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Changelog
 
+- 2026-12-03 (feat, local): product detail had no manual refresh -> product/review state was mount-only -> expose Ionic pull-to-refresh. Test: ProductDetail
 - 2026-12-02 (feat, local): menu filters crowded search -> show optional filters only on request. Test: Products
 - 2026-12-02 (feat, local): cart product type lacked photo URLs -> allow image_url in CartLine. Test: Cart
 

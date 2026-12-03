@@ -13,7 +13,6 @@ import {
   IonRefresherContent,
   IonText,
   useIonAlert,
-  useIonToast,
   useIonViewWillLeave,
   useIonViewWillEnter,
 } from '@ionic/react';
@@ -24,6 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import ScrollableList from '../components/ScrollableList';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useAppToast } from '../hooks/useAppToast';
 import { assetUrl, firstError } from '../services/api';
 import { syncVoucherReminder } from '../services/localReminders';
 import { getLoyalty, listRewards, listTransactions, redeemReward, tierProgress } from '../services/loyaltyService';
@@ -31,7 +31,7 @@ import type { LoyaltySummary, LoyaltyTransaction, PaginationMeta, Reward } from 
 
 export default function Rewards(): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [presentAlert] = useIonAlert();
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);

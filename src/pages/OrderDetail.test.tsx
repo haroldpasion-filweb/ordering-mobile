@@ -153,9 +153,11 @@ test('cancels a pending order and shows confirmation', async () => {
 
   await waitFor(() => expect(state.presentAlert).toHaveBeenCalled());
   await waitFor(() => expect(cancelOrder).toHaveBeenCalledWith(9));
-  expect(state.presentToast).toHaveBeenCalledWith({
-    message: 'Order cancelled.',
-    duration: 2000,
-    color: 'success',
-  });
+  expect(state.presentToast).toHaveBeenCalledWith(
+    expect.objectContaining({
+      message: 'Order cancelled.',
+      duration: 2000,
+      color: 'success',
+    }),
+  );
 });

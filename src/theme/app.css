@@ -1015,6 +1015,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   height: 88px;
   border-radius: 50%;
   object-fit: fill;
+  margin-left: auto;
 }
 
 .cafebara-reward-grid {
@@ -1202,6 +1203,23 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   --inner-padding-end: 12px;
   margin-bottom: 8px;
   border-radius: 12px;
+}
+
+.cafebara-best-seller-image {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.cafebara-best-seller-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cafebara-surface-raised);
+  color: var(--cafebara-muted);
+  font-size: 20px;
 }
 
 .cafebara-rank {

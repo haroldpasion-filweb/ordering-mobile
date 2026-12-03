@@ -1,11 +1,24 @@
-import { IonButton, IonContent, IonItem, IonLabel, IonList, IonPage, IonText, useIonToast } from '@ionic/react';
-import { useEffect, useState } from 'react';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonPage,
+  IonRefresher,
+  IonRefresherContent,
+  IonText,
+} from '@ionic/react';
+import { cafeOutline } from 'ionicons/icons';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
 import { useAuth } from '../context/AuthContext';
-import { firstError } from '../services/api';
+import { useAppToast } from '../hooks/useAppToast';
+import { assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
 import { getHighlights } from '../services/catalogService';
 import type { BestSeller, Product, ProductHighlights } from '../services/types';
@@ -13,29 +26,21 @@ import type { BestSeller, Product, ProductHighlights } from '../services/types';
 export default function PublicHome(): React.JSX.Element {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    void getHighlights()
-      .then((result) => {
-        if (active) {
-          setHighlights(result);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setHighlights(null);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
+  const load = useCallback(async () => {
+    try {
+      setHighlights(await getHighlights());
+    } catch {
+      setHighlights(null);
+    }
   }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => load());
+  }, [load]);
 
   async function add(product: Product): Promise<void> {
     if (!user) {
@@ -94,6 +99,19 @@ export default function PublicHome(): React.JSX.Element {
         <IonList lines="none" className="cafebara-best-sellers">
           {items.map((item, index) => (
             <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
+              {item.image_url ? (
+                <img
+                  className="cafebara-best-seller-image"
+                  src={assetUrl(item.image_url) ?? undefined}
+                  alt=""
+                  slot="start"
+                  loading="lazy"
+                />
+              ) : (
+                <span className="cafebara-best-seller-image cafebara-best-seller-placeholder" slot="start">
+                  <IonIcon aria-hidden="true" icon={cafeOutline} />
+                </span>
+              )}
               <span className="cafebara-rank" slot="start">
                 #{index + 1}
               </span>
@@ -112,6 +130,9 @@ export default function PublicHome(): React.JSX.Element {
     <IonPage>
       <AppHeader title="Cafébara" />
       <IonContent className="ion-padding cafebara-public">
+        <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+          <IonRefresherContent />
+        </IonRefresher>
         <section className="cafebara-public-hero">
           <img aria-hidden="true" className="cafebara-public-logo" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
           <IonText>

@@ -16,7 +16,6 @@ import {
   IonSelectOption,
   IonText,
   useIonAlert,
-  useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
 import { checkmarkCircleOutline, notificationsOutline, trashOutline } from 'ionicons/icons';
@@ -26,6 +25,7 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import ScrollableList from '../components/ScrollableList';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 import {
   listNotifications,
@@ -57,7 +57,7 @@ const CATEGORIES = ['order', 'inventory', 'system', 'report', 'loyalty'];
 
 export default function Notifications(): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [presentAlert] = useIonAlert();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -151,7 +151,7 @@ export default function Notifications(): React.JSX.Element {
   function confirmRemove(notification: AppNotification) {
     void presentAlert({
       header: 'Delete notification?',
-      message: notification.message,
+      message: notification.message || notification.label,
       buttons: [
         { text: 'Cancel', role: 'cancel' },
         { text: 'Delete', role: 'destructive', handler: () => void remove(notification) },
@@ -316,8 +316,8 @@ export default function Notifications(): React.JSX.Element {
                         color={notification.read_at === null ? 'primary' : 'medium'}
                       />
                       <IonLabel className="ion-text-wrap">
-                        <h3>{notification.label || notification.categoryLabel}</h3>
-                        <p>{notification.message}</p>
+                        <h3>{notification.categoryLabel}</h3>
+                        <p>{notification.message || notification.label}</p>
                         <small>{new Date(notification.created_at * 1000).toLocaleString()}</small>
                       </IonLabel>
                       {notification.read_at !== null ? (

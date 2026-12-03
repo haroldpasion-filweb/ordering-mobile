@@ -52,12 +52,21 @@ vi.mock('../components/AppHeader', () => ({ default: () => null }));
 vi.mock('../services/catalogService', () => ({
   listProducts: vi.fn().mockResolvedValue({ products: [] }),
   listCategories: vi.fn().mockResolvedValue([{ id: 1, name: 'Coffee' }]),
-  getHighlights: vi.fn().mockResolvedValue({ special_products: [], featured_products: [], best_sellers: [] }),
+  getHighlights: vi.fn().mockResolvedValue({
+    special_products: [],
+    featured_products: [],
+    best_sellers: [
+      { product_id: 9, product_name: 'Brown Sugar Cold Brew', quantity: 12, image_url: '/uploads/best.jpg' },
+    ],
+  }),
 }));
 
 test('menu search works with filters collapsed and preserves selected filters when toggled', async () => {
   const { container, getByLabelText } = render(<Products publicView />);
   await waitFor(() => expect(listProducts).toHaveBeenCalled());
+  await waitFor(() =>
+    expect(container.querySelector('.cafebara-best-sellers img')?.getAttribute('src')).toContain('/uploads/best.jpg'),
+  );
   const panel = container.querySelector('#menu-filter-options');
   expect(panel).toHaveAttribute('hidden');
   fireEvent.change(getByLabelText('Search the menu'), { target: { value: 'latte' } });

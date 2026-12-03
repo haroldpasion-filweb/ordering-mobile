@@ -1,6 +1,7 @@
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -11,15 +12,16 @@ import {
   IonSelect,
   IonSelectOption,
   IonText,
-  useIonToast,
 } from '@ionic/react';
+import { cafeOutline } from 'ionicons/icons';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { ApiError, firstError } from '../services/api';
+import { useAppToast } from '../hooks/useAppToast';
+import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
 import { getHighlights, listCategories, listProducts } from '../services/catalogService';
 import { addFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
@@ -31,7 +33,7 @@ interface Props {
 
 export default function Products({ publicView = false }: Props): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -364,6 +366,19 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
                 <IonList lines="none" className="cafebara-best-sellers">
                   {highlights.best_sellers.map((item, index) => (
                     <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
+                      {item.image_url ? (
+                        <img
+                          className="cafebara-best-seller-image"
+                          src={assetUrl(item.image_url) ?? undefined}
+                          alt=""
+                          slot="start"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="cafebara-best-seller-image cafebara-best-seller-placeholder" slot="start">
+                          <IonIcon aria-hidden="true" icon={cafeOutline} />
+                        </span>
+                      )}
                       <span className="cafebara-rank" slot="start">
                         #{index + 1}
                       </span>

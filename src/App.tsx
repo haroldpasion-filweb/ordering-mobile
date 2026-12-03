@@ -78,7 +78,7 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: 'Browse menu', path: '/products', icon: homeOutline },
+  { label: 'Browse menu', path: '/products', icon: cafeOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, exact: true, badge: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline, badge: 'orders' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true, badge: 'rewards' },
@@ -117,7 +117,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
       <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
         <IonContent className="cafebara-menu-content ion-padding">
           <div className="cafebara-menu-brand">
-            <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
+            <img aria-hidden="true" src="/Cafebara_logo-512.png" alt="" loading="lazy" />
             <span>
               <strong>Cafébara</strong>
               <small style={{ fontFamily: 'monospace' }}></small>
@@ -183,7 +183,7 @@ function PublicShell({ view }: { view: ReactNode }): React.JSX.Element {
       <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
         <IonContent className="cafebara-menu-content ion-padding">
           <div className="cafebara-menu-brand">
-            <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
+            <img aria-hidden="true" src="/Cafebara_logo-512.png" alt="" loading="lazy" />
             <span>
               <strong>Cafébara</strong>
               <small style={{ fontFamily: 'monospace' }}></small>

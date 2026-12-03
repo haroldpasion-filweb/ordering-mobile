@@ -68,6 +68,7 @@ export interface BestSeller {
   product_id: number;
   product_name: string;
   quantity: number;
+  image_url?: string | null;
 }
 
 export interface ProductHighlights {

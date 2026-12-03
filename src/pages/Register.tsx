@@ -6,13 +6,13 @@ import {
   IonInputPasswordToggle,
   IonPage,
   IonText,
-  useIonToast,
 } from '@ionic/react';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 import { pickProfileImage } from '../services/profileImage';
 
@@ -40,7 +40,7 @@ const LABELS: Partial<Record<keyof FormState, string>> = {
 export default function Register(): React.JSX.Element {
   const { user, signUp } = useAuth();
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
