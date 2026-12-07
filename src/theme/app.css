@@ -261,11 +261,16 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
 
 .cafebara-product-card {
   margin: 0 0 14px;
-  border: 1px solid var(--cafebara-border);
+  border: 1px solid rgba(137, 67, 28, 0.12);
   border-radius: 16px;
   --background: var(--cafebara-surface);
-  box-shadow: 0 6px 18px rgba(48, 18, 6, 0.06);
+  box-shadow: 0 2px 8px rgba(48, 18, 6, 0.05);
   cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.cafebara-product-card:active {
+  transform: scale(0.985);
 }
 
 .cafebara-product-open {
