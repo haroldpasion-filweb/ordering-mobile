@@ -9,7 +9,6 @@ import {
   IonPage,
   IonText,
   useIonAlert,
-  useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
 import { refreshOutline } from 'ionicons/icons';
@@ -19,6 +18,7 @@ import { useParams } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import StatusBadge from '../components/StatusBadge';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 import { cancelOrder, getOrder } from '../services/orderService';
 import { ORDER_TONES, type Order } from '../services/types';
@@ -66,7 +66,7 @@ function priorityBadge(order: Order, now: number): { label: string; color: 'warn
 
 export default function OrderDetail(): React.JSX.Element {
   const { id } = useParams<{ id: string }>();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [presentAlert] = useIonAlert();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -144,14 +144,16 @@ export default function OrderDetail(): React.JSX.Element {
   }
 
   const priority = priorityBadge(order, now);
-  const milestones = [
-    { label: 'Placed', at: order.created_at },
-    { label: 'Confirmed', at: order.confirmed_at },
-    { label: 'Processing', at: order.processing_at },
-    { label: 'Ready for pickup', at: order.ready_at },
-    { label: 'Completed', at: order.completed_at },
-    ...(order.status === 'cancelled' ? [{ label: 'Cancelled', at: order.updated_at }] : []),
-  ].flatMap(({ label, at }) => (at === null ? [] : [{ label, at }]));
+  const milestones: { label: string; status: Order['status']; at: number | null }[] = [
+    { label: 'Placed', status: 'pending', at: order.created_at },
+    { label: 'Confirmed', status: 'confirmed', at: order.confirmed_at },
+    { label: 'Processing', status: 'processing', at: order.processing_at },
+    { label: 'Ready for pickup', status: 'ready_for_pickup', at: order.ready_at },
+    { label: 'Completed', status: 'completed', at: order.completed_at },
+    ...(order.status === 'cancelled'
+      ? [{ label: 'Cancelled', status: 'cancelled' as const, at: order.updated_at }]
+      : []),
+  ].filter((milestone): milestone is { label: string; status: Order['status']; at: number } => milestone.at !== null);
 
   return (
     <IonPage>
@@ -216,13 +218,14 @@ export default function OrderDetail(): React.JSX.Element {
           <section className="cafebara-panel cafebara-order-panel">
             <h2>Status history</h2>
             <IonList lines="none" className="cafebara-order-history">
-              {milestones.map(({ label, at }) => (
+              {milestones.map(({ label, status, at }) => (
                 <IonItem key={`${label}-${at}`}>
                   <IonLabel>
                     <h3>{label}</h3>
+                    <StatusBadge status={status} />
                   </IonLabel>
                   <IonText color="medium" slot="end">
-                    <small>{new Date(at * 1000).toLocaleString()}</small>
+                    <small>{at ? new Date(at * 1000).toLocaleString() : ''}</small>
                   </IonText>
                 </IonItem>
               ))}

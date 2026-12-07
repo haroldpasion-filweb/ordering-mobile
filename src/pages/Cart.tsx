@@ -7,7 +7,7 @@ import {
   IonList,
   IonPage,
   IonText,
-  useIonToast,
+  useIonAlert,
   useIonViewWillEnter,
 } from '@ionic/react';
 import { addOutline, imageOutline, removeOutline, trashOutline } from 'ionicons/icons';
@@ -16,13 +16,15 @@ import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useAppToast } from '../hooks/useAppToast';
 import { assetUrl, firstError } from '../services/api';
-import { getCart, removeCartItem, updateCartItem } from '../services/cartService';
+import { clearCart, getCart, removeCartItem, updateCartItem } from '../services/cartService';
 import type { CartSummary } from '../services/types';
 
 export default function Cart(): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
+  const [presentAlert] = useIonAlert();
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +55,29 @@ export default function Cart(): React.JSX.Element {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function clear(): Promise<void> {
+    setBusy(true);
+    try {
+      setCart(await clearCart());
+      await presentToast({ message: 'Your cart has been cleared.', duration: 1800, color: 'success' });
+    } catch (clearError) {
+      await presentToast({ message: firstError(clearError), duration: 2500, color: 'danger' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function confirmClear(): void {
+    void presentAlert({
+      header: 'Clear your cart?',
+      message: 'This will remove every item from your cart.',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Clear cart', role: 'destructive', handler: () => void clear() },
+      ],
+    });
   }
 
   return (
@@ -133,6 +158,9 @@ export default function Cart(): React.JSX.Element {
                 <h2>₱{Number(cart.total).toFixed(2)}</h2>
               </IonText>
             </div>
+            <IonButton expand="block" fill="outline" color="danger" disabled={busy} onClick={confirmClear}>
+              Clear cart
+            </IonButton>
             <IonButton expand="block" routerLink="/checkout" disabled={busy}>
               Checkout
             </IonButton>

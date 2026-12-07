@@ -18,12 +18,12 @@ tests:
 data: []
 config: []
 connections:
-  - catalog-browse: menu Add seeds one unit; detail Add sends the selected integer quantity
+  - catalog-browse: card/detail adds offer View cart; detail sends the selected integer quantity
   - checkout: Checkout button navigates to /checkout
 hubs:
   - hub-api-client: every cart call carries the bearer token and unwraps CartSummary
   - hub-ui-components: StateViews handles loading, error and empty states
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 # Cart management
@@ -39,7 +39,7 @@ local copy of cart state beyond the last response.
 ```bash
 # http://localhost:5173/cart (requires login)
 curl -sS http://localhost:8080/api/cart -H 'Authorization: Bearer REPLACE_WITH_TOKEN'
-npm run test:unit -- src/App.test.tsx
+npm run test:unit -- src/pages/Cart.test.tsx
 ```
 
 ## Entry points
@@ -52,9 +52,9 @@ npm run test:unit -- src/App.test.tsx
 ## Chain
 
 - Entry: `Cart` in `src/pages/Cart.tsx`.
-- Logic: `getCart`, `updateCartItem`, `removeCartItem` in `cartService`.
+- Logic: `getCart`, `updateCartItem`, `removeCartItem`, `clearCart` in `cartService`.
 - Data: `CartSummary` (`lines`, `total`, `count`) from the backend cart service.
-- Presentation: `IonList`/`IonItem`, qty buttons, `StateViews`, `IonButton routerLink="/checkout"`.
+- Presentation: `IonList`/`IonItem`, qty buttons, confirmed Clear cart alert, `StateViews`, `IonButton routerLink="/checkout"`.
 - Config: token from `tokenStorage` via `hub-api-client`.
 
 ## Flow
@@ -66,7 +66,8 @@ npm run test:unit -- src/App.test.tsx
 5. Zero quantity removes the line via `removeCartItem` instead of a PATCH with `0`.
 6. Responses replace the whole `cart` state; no optimistic local mutation.
 7. Errors surface as `useIonToast` via `firstError`; the current cart stays visible.
-8. Checkout button navigates to `/checkout` with the same server cart.
+8. Clear cart asks for confirmation, then calls `clearCart` and renders the server's empty summary.
+9. Checkout button navigates to `/checkout` with the same server cart.
 
 ## Gotchas
 
@@ -79,11 +80,12 @@ npm run test:unit -- src/App.test.tsx
 
 ## Tests
 
-`src/pages/Cart.test.tsx` covers product images, missing images and quantity updates.
+`src/pages/Cart.test.tsx` covers product images, quantity updates and confirmed cart clearing.
 `src/services/cartService.test.ts` covers add quantity payloads and normalization.
 
 ## Changelog
 
+- 2026-12-07 (feat, local): cart could only be emptied by removing lines -> no bulk action -> add a confirmed Clear cart action. Test: Cart
 - 2026-12-02 (feat, local): cart lacked product photos -> summary omitted URLs -> display images and a missing-image placeholder. Test: Cart
 - 2026-11-30 (fix, local): cart empty and summary copy differed from web -> generic title and total-only panel -> align copy and show the item count. Test: Cart
 - 2026-11-29 (feat, local): cart had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /products. Test: AppHeader

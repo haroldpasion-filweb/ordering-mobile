@@ -8,11 +8,12 @@ import {
   IonLabel,
   IonList,
   IonPage,
+  IonRefresher,
+  IonRefresherContent,
   IonSelect,
   IonSelectOption,
   IonText,
   IonTextarea,
-  useIonToast,
 } from '@ionic/react';
 import { addOutline, cartOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -22,6 +23,7 @@ import AppHeader from '../components/AppHeader';
 import RatingStars from '../components/RatingStars';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
+import { useAppToast } from '../hooks/useAppToast';
 import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart, normalizeQuantity } from '../services/cartService';
 import { getProduct } from '../services/catalogService';
@@ -38,7 +40,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
   const { user } = useAuth();
   const isGuest = publicView || !user;
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<ReviewList | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,14 +114,14 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
     setBusy(true);
     try {
       const selected = normalizeQuantity(quantity);
-      await addToCart(product.id, selected);
+      const cart = await addToCart(product.id, selected);
       await presentToast({
-        message: `${selected} × ${product.name} added to cart.`,
+        message: `${selected} × ${product.name} added. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
         color: 'success',
         position: 'bottom',
+        buttons: [{ text: 'View cart', handler: () => navigate('/cart') }],
       });
-      navigate('/cart');
     } catch (addError) {
       await presentToast({ message: firstError(addError), duration: 2500, color: 'danger' });
     } finally {
@@ -180,6 +182,11 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
     <IonPage>
       <AppHeader title="Product details" publicRoute={isGuest} backHref="/products" />
       <IonContent className="ion-padding">
+        {!isGuest && (
+          <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+            <IonRefresherContent />
+          </IonRefresher>
+        )}
         {loading ? (
           <LoadingState label="Loading product…" />
         ) : error || !product ? (
@@ -253,7 +260,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
             )}
             <IonButton expand="block" disabled={busy || product.stock_status === 'out'} onClick={() => void add()}>
               <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Cart'}
+              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Add to cart'}
             </IonButton>
             {isGuest ? null : (
               <IonButton expand="block" fill="outline" routerLink="/cart">

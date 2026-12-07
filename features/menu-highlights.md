@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: getHighlights uses request with auth disabled and unwraps the envelope.
   - hub-ui-components: highlight strips reuse ProductCard; best-seller rows use plain Ionic items.
   - hub-theme: highlight strip and rank chip classes live in app.css.
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 # Menu highlights
@@ -59,8 +59,8 @@ http://localhost:8100/products
 1. `Products.load()` fetches highlights, the first menu page and favorites in parallel.
 2. Search results render first; highlights are hidden while a query, category, price or sort filter is active.
 3. Specials and featured products render as horizontal strips using `ProductCard`.
-4. Best sellers render with `#1..#5` rank chips and units sold, or `No completed orders yet.` when empty.
-5. Pull-to-refresh reloads all three requests through the same loader.
+4. Best sellers render with a product image or cup placeholder, `#1..#5` rank chips and units sold, or `No completed orders yet.` when empty.
+5. Signed-in users can pull to refresh the three requests through the same loader.
 6. Add and heart actions reuse the menu screen's existing handlers.
 
 ## Gotchas
@@ -68,7 +68,8 @@ http://localhost:8100/products
 - The endpoint is public; favorites are still loaded with the bearer token.
 - Specials and featured lists are server-filtered and capped at eight, so they are not derived from the
   first menu page.
-- Best sellers count only completed orders for active products; an empty list still renders the web-style section with `No completed orders yet.`
+- Best sellers count only completed orders for active products; the API supplies `image_url`, resolved through `assetUrl` with a cup fallback when null.
+- An empty best-seller list still renders the web-style section with `No completed orders yet.`
 - Highlights are unfiltered by design, so they stay hidden during any catalog filter to avoid mixing result sets.
 
 ## Tests
@@ -77,6 +78,10 @@ http://localhost:8100/products
 
 ## Changelog
 
+- 2026-12-07 (fix, local): home highlights were too narrow on desktop -> fixed-width layout -> widen home cards to match web. Test: PublicHome
+
+- 2026-12-03 (fix, local): guests could refresh highlights -> menu refresher was unconditional -> restrict it to signed-in users. Test: Products
+- 2026-12-03 (feat, local): best sellers showed text only -> highlight rows lacked image data -> API now returns `image_url` and rows reuse `assetUrl` with a cup fallback. Test: Products
 - 2026-12-02 (fix, local): menu filters took excessive space -> collapse optional controls by default. Test: Products
 
 - 2026-12-02 (feat, local): cart thumbnails needed existing sizing -> share favorite image styling. Test: Cart

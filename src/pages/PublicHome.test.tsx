@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import { getHighlights } from '../services/catalogService';
+import { getHighlights, listCategories } from '../services/catalogService';
 
 import PublicHome from './PublicHome';
 
@@ -15,7 +15,25 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@ionic/react', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
-  return { ...actual, useIonToast: () => [state.presentToast, state.presentToast] };
+  return {
+    ...actual,
+    useIonToast: () => [state.presentToast, state.presentToast],
+    IonInput: ({
+      label,
+      value,
+      onIonInput,
+    }: {
+      label: string;
+      value: string;
+      onIonInput: (event: { detail: { value: string } }) => void;
+    }) => (
+      <input
+        aria-label={label}
+        value={value}
+        onChange={(event) => onIonInput({ detail: { value: event.target.value } })}
+      />
+    ),
+  };
 });
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -63,10 +81,16 @@ vi.mock('../services/catalogService', () => {
     stock_label: 'In stock',
   };
   return {
+    listCategories: vi.fn().mockResolvedValue([
+      { id: 1, name: 'Coffee' },
+      { id: 2, name: 'Pastries' },
+    ]),
     getHighlights: vi.fn().mockResolvedValue({
       special_products: [special],
       featured_products: [featured],
-      best_sellers: [{ product_id: 9, product_name: 'Brown Sugar Cold Brew', quantity: 12 }],
+      best_sellers: [
+        { product_id: 9, product_name: 'Brown Sugar Cold Brew', quantity: 12, image_url: '/uploads/best.jpg' },
+      ],
     }),
   };
 });
@@ -87,6 +111,7 @@ beforeEach(() => {
   state.navigate.mockReset();
   state.presentToast.mockReset();
   vi.mocked(getHighlights).mockClear();
+  vi.mocked(listCategories).mockClear();
 });
 
 test('shows web-style product sections and sends guests to sign in before adding', async () => {
@@ -96,6 +121,7 @@ test('shows web-style product sections and sends guests to sign in before adding
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).toBeNull();
   expect(baseElement.textContent).toContain('Good coffee, without the wait.');
   await waitFor(() => expect(baseElement.textContent).toContain("Today's specials"));
   expect(baseElement.textContent).toContain('Featured drinks & bites');
@@ -103,9 +129,18 @@ test('shows web-style product sections and sends guests to sign in before adding
   expect(baseElement.textContent).toContain('Cafébara Cookie');
   expect(baseElement.textContent).toContain('Most ordered menu');
   expect(baseElement.textContent).toContain('12 sold');
+  expect(baseElement.querySelector('.cafebara-best-sellers img')?.getAttribute('src')).toContain('/uploads/best.jpg');
 
   const card = baseElement.querySelector('.cafebara-product-card');
   fireEvent.click(card as Element);
+  expect(state.navigate).toHaveBeenCalledWith('/products/7');
+
+  expect(card).not.toHaveAttribute('button');
+  const details = card?.querySelector('h3 button');
+  expect(details).not.toBeNull();
+  state.navigate.mockClear();
+  fireEvent.click(details as Element);
+  expect(state.navigate).toHaveBeenCalledTimes(1);
   expect(state.navigate).toHaveBeenCalledWith('/products/7');
 
   const signInButtons = [...baseElement.querySelectorAll('.cafebara-product-actions ion-button')].filter((button) =>
@@ -128,6 +163,7 @@ test('adds a highlighted product to the cart for signed-in customers', async () 
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).not.toBeNull();
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   const addButton = [...baseElement.querySelectorAll('.cafebara-product-actions ion-button')].find((button) =>
     button.textContent?.includes('Add'),
@@ -137,5 +173,44 @@ test('adds a highlighted product to the cart for signed-in customers', async () 
 
   await waitFor(() => expect(state.addToCart).toHaveBeenCalledWith(7));
   expect(state.presentToast).toHaveBeenCalledWith(expect.objectContaining({ color: 'success' }));
+  const toast = state.presentToast.mock.calls[0][0];
+  expect(toast.message).toContain('1 item in your cart.');
+  expect(toast.buttons[0].text).toBe('View cart');
   expect(state.navigate).not.toHaveBeenCalled();
+  toast.buttons[0].handler();
+  expect(state.navigate).toHaveBeenCalledWith('/cart');
+});
+
+test('home search and category shortcuts open filtered menu results', async () => {
+  const { baseElement, getByLabelText } = render(
+    <MemoryRouter initialEntries={['/']}>
+      <PublicHome />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(baseElement.querySelector('.cafebara-category-chips ion-button')).not.toBeNull());
+
+  fireEvent.change(getByLabelText('Search the menu'), { target: { value: 'matcha' } });
+  fireEvent.click([...baseElement.querySelectorAll('ion-button')].find((button) => button.textContent?.includes('Search menu'))!);
+  expect(state.navigate).toHaveBeenCalledWith('/products?q=matcha');
+
+  state.navigate.mockClear();
+  fireEvent.click(baseElement.querySelector('.cafebara-category-chips ion-button')!);
+  expect(state.navigate).toHaveBeenCalledWith('/products?q=matcha&category_id=1');
+});
+
+test('shows a retry when home highlights fail to load', async () => {
+  vi.mocked(getHighlights).mockRejectedValueOnce(new Error('Network error'));
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/']}>
+      <PublicHome />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(baseElement.textContent).toContain('Unable to load menu highlights.'));
+  expect(baseElement.textContent).toContain('Good coffee, without the wait.');
+  const retry = [...baseElement.querySelectorAll('ion-button')].find((button) => button.textContent?.includes('Retry'));
+  expect(retry).toBeDefined();
+  fireEvent.click(retry as Element);
+  await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
+  expect(baseElement.textContent).not.toContain('Unable to load menu highlights.');
 });

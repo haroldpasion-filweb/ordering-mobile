@@ -68,6 +68,7 @@ export interface BestSeller {
   product_id: number;
   product_name: string;
   quantity: number;
+  image_url?: string | null;
 }
 
 export interface ProductHighlights {
@@ -127,7 +128,7 @@ export const ORDER_TONES: Record<OrderStatus, string> = {
   confirmed: 'confirmed',
   processing: 'processing',
   ready_for_pickup: 'ready',
-  completed: 'ready',
+  completed: 'completed',
   cancelled: 'cancelled',
 };
 
@@ -170,6 +171,7 @@ export interface Reward {
   product_id: number;
   product_name: string | null;
   product_image_url?: string | null;
+  expires_at?: number | null;
 }
 
 export interface AppNotification {

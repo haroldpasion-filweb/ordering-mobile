@@ -12,7 +12,6 @@ import {
   IonRefresher,
   IonRefresherContent,
   IonText,
-  useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react';
 import { imageOutline, trashOutline } from 'ionicons/icons';
@@ -22,13 +21,14 @@ import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import ScrollableList from '../components/ScrollableList';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useAppToast } from '../hooks/useAppToast';
 import { assetUrl, firstError } from '../services/api';
 import { listFavorites, removeFavorite } from '../services/favoriteService';
 import type { Favorite, PaginationMeta } from '../services/types';
 
 export default function Favorites(): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

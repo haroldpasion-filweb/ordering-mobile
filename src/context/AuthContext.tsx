@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import * as authService from '../services/authService';
+import { cancelVoucherReminder } from '../services/localReminders';
+import { stopPush } from '../services/pushService';
 import { getToken, removeToken, setToken } from '../services/tokenStorage';
 import type { AuthTokens, ProfileUpdatePayload, RegisterPayload, UserProfile } from '../services/types';
 
@@ -67,6 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
 
   const signOut = useCallback(async () => {
     try {
+      await stopPush();
+      await cancelVoucherReminder();
       await authService.logout();
     } finally {
       await clearSession();

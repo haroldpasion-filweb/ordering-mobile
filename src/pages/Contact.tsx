@@ -7,11 +7,11 @@ import {
   IonPage,
   IonTextarea,
   IonText,
-  useIonToast,
 } from '@ionic/react';
 import { useState } from 'react';
 
 import AppHeader from '../components/AppHeader';
+import { useAppToast } from '../hooks/useAppToast';
 import { firstError } from '../services/api';
 
 interface ContactForm {
@@ -26,7 +26,7 @@ const INITIAL: ContactForm = { name: '', email: '', subject: '', body: '' };
 export default function Contact(): React.JSX.Element {
   const [form, setForm] = useState<ContactForm>(INITIAL);
   const [busy, setBusy] = useState(false);
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
 
   function set<K extends keyof ContactForm>(key: K, value: ContactForm[K]): void {
     setForm((current) => ({ ...current, [key]: value }));
@@ -74,10 +74,10 @@ export default function Contact(): React.JSX.Element {
         <IonCard className="cafebara-card">
           <IonCardContent>
             <form onSubmit={(event) => void submit(event)} className="cafebara-form">
-              <IonInput label="Name" labelPlacement="stacked" fill="outline" value={form.name} onIonInput={(e) => set('name', e.detail.value ?? '')} required />
-              <IonInput label="Email" labelPlacement="stacked" fill="outline" type="email" value={form.email} onIonInput={(e) => set('email', e.detail.value ?? '')} required />
-              <IonInput label="Subject" labelPlacement="stacked" fill="outline" value={form.subject} onIonInput={(e) => set('subject', e.detail.value ?? '')} required />
-              <IonTextarea label="Message" labelPlacement="stacked" fill="outline" autoGrow rows={5} value={form.body} onIonInput={(e) => set('body', e.detail.value ?? '')} required />
+              <IonInput className="cafebara-form-control" label="Name" labelPlacement="stacked" fill="outline" value={form.name} onIonInput={(e) => set('name', e.detail.value ?? '')} required />
+              <IonInput className="cafebara-form-control" label="Email" labelPlacement="stacked" fill="outline" type="email" value={form.email} onIonInput={(e) => set('email', e.detail.value ?? '')} required />
+              <IonInput className="cafebara-form-control" label="Subject" labelPlacement="stacked" fill="outline" value={form.subject} onIonInput={(e) => set('subject', e.detail.value ?? '')} required />
+              <IonTextarea className="cafebara-form-control" label="Message" labelPlacement="stacked" fill="outline" autoGrow rows={5} value={form.body} onIonInput={(e) => set('body', e.detail.value ?? '')} required />
               <IonButton expand="block" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</IonButton>
             </form>
           </IonCardContent>

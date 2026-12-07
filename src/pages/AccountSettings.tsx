@@ -11,7 +11,6 @@ import {
   IonPage,
   IonText,
   useIonAlert,
-  useIonToast,
 } from '@ionic/react';
 import { cameraOutline, keyOutline, personOutline, saveOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
@@ -19,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
+import { useAppToast } from '../hooks/useAppToast';
 import { useProfileImage } from '../hooks/useProfileImage';
 import { firstError } from '../services/api';
 import * as authService from '../services/authService';
@@ -30,7 +30,7 @@ export default function AccountSettings(): React.JSX.Element {
   const { user, updateProfile, clearSession } = useAuth();
   const photo = useProfileImage(user);
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [presentAlert] = useIonAlert();
   const [profile, setProfile] = useState({
     fullName: user?.full_name ?? '',

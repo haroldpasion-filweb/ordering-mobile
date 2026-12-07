@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import { ApiError } from '../services/api';
+import { addToCart } from '../services/cartService';
 import { getProduct } from '../services/catalogService';
 import { addFavorite, listFavorites } from '../services/favoriteService';
 import { getReviews } from '../services/reviewService';
@@ -71,10 +72,14 @@ vi.mock('../services/reviewService', () => ({
   createReview: vi.fn(),
 }));
 
-vi.mock('../services/cartService', () => ({
-  addToCart: vi.fn(),
-  getCart: vi.fn().mockResolvedValue({ lines: [], total: '0.00', count: 0 }),
-}));
+vi.mock('../services/cartService', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    addToCart: vi.fn(),
+    getCart: vi.fn().mockResolvedValue({ lines: [], total: '0.00', count: 0 }),
+  };
+});
 
 vi.mock('../services/favoriteService', () => ({
   listFavorites: vi.fn(),
@@ -108,6 +113,7 @@ test('lets a guest read product detail and reviews but sends Add to sign in', as
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).toBeNull();
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   expect(baseElement.textContent).toContain('Coffee');
   expect(baseElement.textContent).toContain("Today's special");
@@ -137,8 +143,32 @@ test('loads the product for a signed-in customer without a view-enter event', as
     </MemoryRouter>,
   );
 
+  expect(baseElement.querySelector('ion-refresher')).not.toBeNull();
   await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
   expect(getReviews).toHaveBeenCalledWith(7);
+});
+
+test('keeps the customer on product detail and offers View cart after adding', async () => {
+  state.user = { id: 3 };
+  vi.mocked(listFavorites).mockResolvedValue({ favorites: [] });
+  vi.mocked(addToCart).mockResolvedValue({ lines: [], total: '95.00', count: 1 });
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/products/7']}>
+      <ProductDetail />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
+
+  const addButton = baseElement.querySelector('.cafebara-add-quantity + ion-button');
+  expect(addButton).not.toBeNull();
+  fireEvent.click(addButton!);
+  await waitFor(() => expect(addToCart).toHaveBeenCalledWith(7, 1));
+  const toast = state.presentToast.mock.calls[0][0];
+  expect(toast.message).toContain('1 item in your cart.');
+  expect(toast.buttons[0].text).toBe('View cart');
+  expect(state.navigate).not.toHaveBeenCalled();
+  toast.buttons[0].handler();
+  expect(state.navigate).toHaveBeenCalledWith('/cart');
 });
 
 test('does not request NaN when Ionic keeps detail mounted after navigation', async () => {

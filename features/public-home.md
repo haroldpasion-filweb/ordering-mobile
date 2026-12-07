@@ -11,6 +11,7 @@ entry:
   - screen /
 files:
   - src/pages/PublicHome.tsx
+  - src/theme/app.css
 tests:
   - src/pages/PublicHome.test.tsx
 data: [highlights]
@@ -23,7 +24,7 @@ hubs:
   - hub-app-routing: / is wrapped by PublicShell (drawer menu) before protected routes.
   - hub-ui-components: the guest screen reuses AppHeader and ProductCard with public-route badges disabled.
   - hub-theme: hero and shared highlight classes live in app.css.
-updated: 2026-12-01
+updated: 2026-12-07
 ---
 
 # Public landing page
@@ -59,27 +60,31 @@ http://localhost:8100/
 
 1. `AppRoutes` matches `/` before `ProtectedShell`, so guests are not redirected.
 2. `PublicHome` reads `useAuth().user` to choose CTAs and the card action label.
-3. `useEffect` calls `getHighlights()` through the public catalog service.
-4. Specials render in one `ProductCard` strip; featured items render in another; best sellers render as ranked links; empty strips hide.
+3. `useEffect` loads highlights and active categories; signed-in users can refresh highlights with `IonRefresher`.
+4. Specials render in one `ProductCard` strip; featured items render in another; best sellers render as ranked links with an image or cup placeholder; empty strips hide.
 5. Any card tap opens `/products/:id`, where guests can read the product and reviews.
-6. The card action is `Sign in` for guests and routes to `/login` with `from` set to the detail path; signed-in cards call `addToCart` and show a toast.
+6. Search and category chips route to `/products` with query parameters; guest card actions route to sign-in, while signed-in adds show count and a View cart toast action.
 
 ## Gotchas
 
-- Highlight fetching is best-effort; a failed public request must not hide the hero.
-- Public routes sit outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire here; this screen uses `useEffect` with an empty dep array.
+- A failed highlight request leaves the hero visible and offers a retry; existing highlights remain visible.
+- Public routes sit outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire here; this screen fetches through a stable `useEffect` callback and exposes pull-to-refresh only to signed-in users.
 - Public pages must not poll cart or notification counts; `AppHeader` skips those on `/`.
 - Guest cards open product detail; only the `Sign in` action routes to `/login` with a `from` return path.
 - Best sellers are ranked links to detail, not add-to-cart controls.
 - Favorites stay on the authenticated menu; public cards omit the optional heart props.
-- Product images use `assetUrl`, so relative API paths resolve against the API host.
+- Product and best-seller images use `assetUrl`, so relative API paths resolve against the API host.
 
 ## Tests
 
-`src/pages/PublicHome.test.tsx` asserts product sections, best sellers, card-to-detail navigation, guest sign-in gating, signed-in add-to-cart and one highlight request.
+`src/pages/PublicHome.test.tsx` covers product navigation, category/search routing, guest sign-in, cart actions and retry after a failed highlight request.
 
 ## Changelog
 
+- 2026-12-07 (feat, local): home lacked search/category entry -> menu filters were nested on another screen -> add query-backed shortcuts and keep specials/best sellers. Test: PublicHome
+- 2026-12-07 (fix, local): failed highlights disappeared -> errors were hidden -> show retry without hiding the hero. Test: PublicHome
+- 2026-12-03 (fix, local): guests could pull to refresh -> home refresher was unconditional -> show it only after sign-in. Test: PublicHome
+- 2026-12-03 (feat, local): public highlights could go stale -> one mount-only fetch -> add pull-to-refresh and best-seller images from the highlight payload. Test: PublicHome
 - 2026-11-29 (feat, local): guest cards stopped at sign-in and home omitted best sellers -> public audit found missing web parity -> cards open detail and ranked best sellers link to it. Test: PublicHome
 - 2026-11-29 (feat, local): public cards were display-only -> web home showcases full product cards -> reuse ProductCard strips and gate Add behind auth. Test: PublicHome
 - 2026-11-29 (fix, local): guest smoke saw repeated highlight requests -> `useEffect` had no dep array -> run the public fetch once. Test: PublicHome

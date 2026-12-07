@@ -12,11 +12,17 @@ entry:
 files:
   - src/pages/Orders.tsx
   - src/pages/OrderDetail.tsx
+  - src/components/StatusBadge.tsx
+  - src/services/types.ts
+  - src/theme/variables.css
+  - src/theme/app.css
   - src/services/orderService.ts
 tests:
   - src/App.test.tsx
   - src/pages/OrderDetail.test.tsx
   - src/pages/Orders.test.tsx
+  - src/components/StatusBadge.test.tsx
+  - src/theme/app.css.test.ts
   - src/services/orderService.test.ts
 data: []
 config: []
@@ -67,7 +73,7 @@ npm run test:unit -- src/App.test.tsx
 3. Each row shows order number, date, total, `StatusBadge` and a `data-tone` status color; tap navigates to detail.
 4. `OrderDetail.load` fetches `GET /orders/{id}` and reads its timestamps.
 5. Summary shows status, placed time, waiting time and preparation time; active confirmed orders get a 15/30 min priority badge.
-6. Items panel shows quantity × unit price, subtotal and total; a note states no payment is recorded.
+6. The shared `StatusBadge` and card tone use the same semantic state colors; items show quantity × price, subtotal and total.
 7. Status history lists placed/confirmed/processing/ready/completed milestones; cancelled uses `updated_at`.
 8. `useEffect` starts a 20 s `setInterval(load)`; refresh calls `load` directly and cancel asks `IonAlert` first, then calls `cancelOrder` for pending orders.
 
@@ -75,7 +81,7 @@ npm run test:unit -- src/App.test.tsx
 
 - API has no `statusHistory`, `order-again` or receipt; milestones are derived from timestamps and omit changed-by.
 - Waiting time uses confirmed − created, or now − created while pending; preparation starts at processing or confirmation and ends at ready, completed or now.
-- Customer cards reuse web `--kb-*` tokens via `ORDER_TONES`; no staff kitchen board is added to mobile.
+- Customer cards and status badges reuse the web-aligned `--kb-*` semantic tokens via `ORDER_TONES`; no staff kitchen board is added to mobile.
 - Priority badge only appears for active confirmed orders; 15 min warns and 30 min is critical.
 - `Orders` passes `active` to REST; status constants remain local to `OrderDetail`.
 - Polling continues while detail is mounted even when the app is backgrounded.
@@ -90,6 +96,7 @@ npm run test:unit -- src/App.test.tsx
 
 ## Changelog
 
+- 2026-12-07 (fix, local): processing/ready badges reused primary/green colors -> status map diverged -> use orange processing, cyan ready and full labels. Test: StatusBadge
 - 2026-11-30 (fix, local): cancel was immediate while web confirms -> destructive action could fire by accident -> add `IonAlert` confirmation in `OrderDetail`. Test: OrderDetail
 - 2026-11-30 (fix, local): status chips filtered only the loaded page -> REST ignored status -> chips now call `listOrders({ status })` and the API filters before pagination. Test: Orders
 - 2026-11-29 (feat, local): customer cards lacked web status colors -> kitchen tones were CSS-only -> cards and detail reuse ORDER_TONES. Test: app.css.test.ts

@@ -17,14 +17,18 @@ files:
   - src/components/StatusBadge.tsx
   - src/components/ScrollableList.tsx
   - src/hooks/useHeaderCounts.ts
+  - src/hooks/useAppToast.ts
 tests:
   - src/App.test.tsx
+  - src/pages/PublicHome.test.tsx
+  - src/components/StatusBadge.test.tsx
   - src/components/AppHeader.test.tsx
   - src/components/ScrollableList.test.tsx
+  - src/hooks/useAppToast.test.ts
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 # Shared UI components
@@ -41,12 +45,13 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 - Quick nav shows account, loyalty, links and sign out; links show their individual counts.
 - Three-dot popover uses `cafebara-quick-nav-popover`, clamps to the viewport and wraps account/loyalty text.
 - `useHeaderCounts(enabled)` supplies cart, unread and loyalty figures to header and drawer.
+- `useAppToast()` queues Ionic toasts so rapid actions wait for the visible toast to dismiss.
 - The account menu badge sums cart, active orders, affordable rewards and unread notifications; links retain individual counts.
 - `publicRoute` or `/`, `/login` and `/register` hides quick nav and skips polling.
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
-- `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail; add/heart stop propagation; `addLabel` gates guests.
+- `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail via card or keyboard-accessible title; add/heart stop propagation.
 - `RatingStars({rating})`: five star states or `No reviews yet`.
-- `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic color.
+- `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and the shared semantic `data-tone` palette.
 - `ScrollableList({count, label, children})`: limits lists to five measured rows and makes longer lists keyboard-scrollable.
 - Exports declare `: React.JSX.Element`.
 
@@ -67,6 +72,9 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Changelog
 
+- 2026-12-07 (fix, local): status pills used Ionic defaults -> status colors diverged by screen -> use the shared semantic status tones. Test: StatusBadge
+- 2026-12-07 (fix, local): card nested action buttons inside a button -> separate accessible product title control. Test: PublicHome
+- 2026-12-03 (fix, local): rapid Add dropped the second success toast -> every page called IonToast directly -> route all presenters through a shared queue. Test: useAppToast
 - 2026-12-02 (fix, local): menu ping showed only rewards -> sum visible counts and refresh on notification changes. Test: AppHeader
 - 2026-12-02 (feat, local): redeemable rewards had no menu ping -> count missing from header -> show the server count and refresh it. Test: AppHeader
 - 2026-12-02 (feat, local): long inbox and ledger lists grew without limit -> no shared measured viewport -> scroll after five rows. Test: ScrollableList
@@ -74,9 +82,3 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 - 2026-12-01 (fix, local): Ionic warned IonImg deprecated -> replaced IonImg with native `<img loading="lazy">` in shared components/pages and updated CSS/test selector. Test: app.css.test.ts
 - 2026-11-30 (fix, local): product cards used a shorter Add label than web -> shared default was hard-coded -> default to Add to cart while guests keep Sign in. Test: ProductCard
 - 2026-11-30 (fix, local): quick nav scrolled sideways and lost header pings -> fixed width plus commented badges -> clamp popover, wrap text, restore pings. Test: AppHeader
-- 2026-11-29 (feat, local): header menu lacked web account parity -> only theme/drawer actions existed -> added loyalty snapshot, quick links, pings and shared counts. Test: AppHeader
-- 2026-11-29 (fix, local): badge icons were hidden and nested screens lacked back -> invalid IonBadge slot and no header prop -> inline icons plus backHref. Test: AppHeader
-- 2026-11-29 (feat, local): web badge parity was missing -> cards and detail had no shared star states -> added RatingStars plus category/stock contract. Test: ProductDetail
-- 2026-11-29 (feat, local): public cards needed a guest auth gate -> shared Add button was hard-coded -> added optional addLabel. Test: PublicHome
-- 2026-11-29 (feat, local): public landing had no guest header behavior -> counts polled on `/` -> AppHeader skips quick nav. Test: AppHeader.test.tsx
-- 2026-11-28 (fix, local): cards and badges overflowed narrow rows -> shared flex rules had no wrap guards -> theme CSS wraps them. Test: app.css.test.ts

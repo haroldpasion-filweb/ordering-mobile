@@ -1,41 +1,62 @@
-import { IonButton, IonContent, IonItem, IonLabel, IonList, IonPage, IonText, useIonToast } from '@ionic/react';
-import { useEffect, useState } from 'react';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonPage,
+  IonRefresher,
+  IonRefresherContent,
+  IonText,
+} from '@ionic/react';
+import { cafeOutline } from 'ionicons/icons';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
+import { ErrorState } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
-import { firstError } from '../services/api';
+import { useAppToast } from '../hooks/useAppToast';
+import { assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
-import { getHighlights } from '../services/catalogService';
-import type { BestSeller, Product, ProductHighlights } from '../services/types';
+import { getHighlights, listCategories } from '../services/catalogService';
+import type { BestSeller, Category, Product, ProductHighlights } from '../services/types';
 
 export default function PublicHome(): React.JSX.Element {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const [presentToast] = useAppToast();
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [searchText, setSearchText] = useState('');
+  const [loadError, setLoadError] = useState(false);
   const [adding, setAdding] = useState<number | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    void getHighlights()
-      .then((result) => {
-        if (active) {
-          setHighlights(result);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setHighlights(null);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
+  const load = useCallback(async () => {
+    try {
+      setHighlights(await getHighlights());
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => load());
+    void listCategories().then(setCategories).catch(() => setCategories([]));
+  }, [load]);
+
+  function browseMenu(categoryId?: number): void {
+    const params = new URLSearchParams();
+    const query = searchText.trim();
+    if (query) params.set('q', query);
+    if (categoryId !== undefined) params.set('category_id', String(categoryId));
+    const search = params.toString();
+    navigate(`/products${search ? `?${search}` : ''}`);
+  }
 
   async function add(product: Product): Promise<void> {
     if (!user) {
@@ -45,12 +66,13 @@ export default function PublicHome(): React.JSX.Element {
 
     setAdding(product.id);
     try {
-      await addToCart(product.id);
+      const cart = await addToCart(product.id);
       await presentToast({
-        message: `${product.name} added to your cart.`,
+        message: `${product.name} added to your cart. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
         color: 'success',
         position: 'bottom',
+        buttons: [{ text: 'View cart', handler: () => navigate('/cart') }],
       });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
@@ -94,6 +116,19 @@ export default function PublicHome(): React.JSX.Element {
         <IonList lines="none" className="cafebara-best-sellers">
           {items.map((item, index) => (
             <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
+              {item.image_url ? (
+                <img
+                  className="cafebara-best-seller-image"
+                  src={assetUrl(item.image_url) ?? undefined}
+                  alt=""
+                  slot="start"
+                  loading="lazy"
+                />
+              ) : (
+                <span className="cafebara-best-seller-image cafebara-best-seller-placeholder" slot="start">
+                  <IonIcon aria-hidden="true" icon={cafeOutline} />
+                </span>
+              )}
               <span className="cafebara-rank" slot="start">
                 #{index + 1}
               </span>
@@ -112,6 +147,11 @@ export default function PublicHome(): React.JSX.Element {
     <IonPage>
       <AppHeader title="Cafébara" />
       <IonContent className="ion-padding cafebara-public">
+        {user && (
+          <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+            <IonRefresherContent />
+          </IonRefresher>
+        )}
         <section className="cafebara-public-hero">
           <img aria-hidden="true" className="cafebara-public-logo" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
           <IonText>
@@ -127,6 +167,40 @@ export default function PublicHome(): React.JSX.Element {
           {user ? null : <p className="cafebara-public-note">Orders, rewards and account features after sign in.</p>}
         </section>
 
+        <section className="cafebara-home-discovery" aria-label="Find something to order">
+          <div className="cafebara-home-search">
+            <IonInput
+              label="Search the menu"
+              labelPlacement="stacked"
+              fill="outline"
+              placeholder="Try latte, tea, or pastry"
+              value={searchText}
+              onIonInput={(event) => setSearchText(String(event.detail.value ?? ''))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') browseMenu();
+              }}
+            />
+            <IonButton onClick={() => browseMenu()}>Search menu</IonButton>
+          </div>
+          {categories.length > 0 ? (
+            <div className="cafebara-home-categories">
+              <h2>Browse by category</h2>
+              <div className="cafebara-category-chips">
+                {categories.map((category) => (
+                  <IonButton key={category.id} size="small" fill="outline" onClick={() => browseMenu(category.id)}>
+                    {category.name}
+                  </IonButton>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+
+        {loadError ? (
+          <div className="cafebara-public-highlights" role="alert">
+            <ErrorState message="Unable to load menu highlights." onRetry={() => void load()} />
+          </div>
+        ) : null}
         {highlights ? (
           <div className="cafebara-public-highlights">
             {strip("Today's specials", highlights.special_products)}

@@ -7,6 +7,8 @@ import App from './App';
 
 const state = vi.hoisted(() => ({
   closeMenu: vi.fn(),
+  user: { id: 1 } as { id: number } | null,
+  getLoyalty: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock('@ionic/core/components', async (importOriginal) => {
@@ -20,7 +22,7 @@ vi.mock('@ionic/core/components', async (importOriginal) => {
 vi.mock('./context/AuthContext', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
   useAuth: () => ({
-    user: { id: 1 },
+    user: state.user,
     ready: true,
     signIn: vi.fn(),
     signUp: vi.fn(),
@@ -33,6 +35,7 @@ vi.mock('@ionic/react', async (importOriginal) => {
   return { ...actual, useIonToast: () => [vi.fn(), vi.fn()] };
 });
 
+vi.mock('./services/activityService', () => ({ reportScreen: vi.fn(), resetScreenReport: vi.fn() }));
 vi.mock('./services/cartService', () => ({
   addToCart: vi.fn(),
   getCart: vi.fn().mockResolvedValue({ lines: [], total: '0.00', count: 2 }),
@@ -44,7 +47,7 @@ vi.mock('./services/notificationService', () => ({
   unreadCount: vi.fn().mockResolvedValue(3),
 }));
 vi.mock('./services/loyaltyService', () => ({
-  getLoyalty: vi.fn().mockResolvedValue(null),
+  getLoyalty: state.getLoyalty,
 }));
 
 vi.mock('./services/themeService', () => ({
@@ -56,7 +59,26 @@ vi.mock('./services/themeService', () => ({
 
 beforeEach(() => {
   state.closeMenu.mockReset();
+  state.getLoyalty.mockClear();
+  state.user = { id: 1 };
   window.history.pushState({}, '', '/');
+});
+
+test('logout and returning to protected history do not fetch private counts', async () => {
+  window.history.pushState({}, '', '/account');
+  const { rerender } = render(<App />);
+  await waitFor(() => expect(state.getLoyalty).toHaveBeenCalled());
+
+  state.getLoyalty.mockClear();
+  state.user = null;
+  rerender(<App />);
+  await waitFor(() => expect(window.location.pathname).toBe('/login'));
+  expect(state.getLoyalty).not.toHaveBeenCalled();
+
+  window.history.pushState({}, '', '/rewards');
+  fireEvent.popState(window);
+  await waitFor(() => expect(window.location.pathname).toBe('/login'));
+  expect(state.getLoyalty).not.toHaveBeenCalled();
 });
 
 test('renders without crashing', () => {

@@ -15,7 +15,15 @@ describe('account self-service calls', () => {
     vi.mocked(request).mockResolvedValue({ id: 1, status: 10, ...payload });
 
     await expect(updateProfile(payload)).resolves.toMatchObject({ username: 'new_name' });
-    expect(request).toHaveBeenCalledWith('/profile', { method: 'PATCH', body: payload });
+    expect(request).toHaveBeenCalledTimes(1);
+    const [path, options] = vi.mocked(request).mock.calls[0];
+    expect(path).toBe('/profile');
+    expect(options?.method).toBe('POST');
+    expect(options?.body).toBeInstanceOf(FormData);
+    const body = options?.body as FormData;
+    expect(body.get('fullName')).toBe(payload.fullName);
+    expect(body.get('username')).toBe(payload.username);
+    expect(body.get('email')).toBe(payload.email);
   });
 
   it('changes password and deactivates the signed-in account', async () => {

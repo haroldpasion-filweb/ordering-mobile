@@ -13,6 +13,7 @@ import {
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import {
+  cafeOutline,
   cartOutline,
   giftOutline,
   heartOutline,
@@ -24,7 +25,7 @@ import {
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import { LoadingState } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -44,6 +45,9 @@ import Products from './pages/Products';
 import PublicHome from './pages/PublicHome';
 import Register from './pages/Register';
 import Rewards from './pages/Rewards';
+import { reportScreen, resetScreenReport } from './services/activityService';
+import { listenForReminderTaps } from './services/localReminders';
+import { startPush } from './services/pushService';
 import { applyTheme, getTheme } from './services/themeService';
 
 /* Core CSS required for Ionic components to work properly */
@@ -74,7 +78,7 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: 'Browse menu', path: '/products', icon: homeOutline },
+  { label: 'Browse menu', path: '/products', icon: cafeOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, exact: true, badge: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline, badge: 'orders' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline, exact: true, badge: 'rewards' },
@@ -109,11 +113,11 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   };
 
   return (
-    <RequireAuth>
+    <>
       <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
         <IonContent className="cafebara-menu-content ion-padding">
           <div className="cafebara-menu-brand">
-            <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
+            <img aria-hidden="true" src="/Cafebara_logo-512.png" alt="" loading="lazy" />
             <span>
               <strong>Cafébara</strong>
               <small style={{ fontFamily: 'monospace' }}></small>
@@ -162,7 +166,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
           </Routes>
         </IonRouterOutlet>
       )}
-    </RequireAuth>
+    </>
   );
 }
 
@@ -170,7 +174,7 @@ function PublicShell({ view }: { view: ReactNode }): React.JSX.Element {
   const location = useLocation();
   const links: NavLink[] = [
     { label: 'Home', path: '/', icon: homeOutline, exact: true },
-    { label: 'Menu', path: '/products', icon: cartOutline },
+    { label: 'Menu', path: '/products', icon: cafeOutline },
     { label: 'Contact', path: '/contact', icon: mailOutline, exact: true },
   ];
 
@@ -179,7 +183,7 @@ function PublicShell({ view }: { view: ReactNode }): React.JSX.Element {
       <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
         <IonContent className="cafebara-menu-content ion-padding">
           <div className="cafebara-menu-brand">
-            <img aria-hidden="true" src="/Cafebara_logo-320.png" alt="" loading="lazy" />
+            <img aria-hidden="true" src="/Cafebara_logo-512.png" alt="" loading="lazy" />
             <span>
               <strong>Cafébara</strong>
               <small style={{ fontFamily: 'monospace' }}></small>
@@ -233,9 +237,28 @@ function PublicWhenGuest({
   return user ? <ProtectedShell view={protectedView} /> : <PublicShell view={children} />;
 }
 
+function ScreenReporter(): null {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const signedIn = user !== null;
+  useEffect(() => {
+    if (signedIn) reportScreen(pathname);
+    else resetScreenReport();
+  }, [signedIn, pathname]);
+  useEffect(() => {
+    if (!signedIn) return;
+    const open = (path: string) => navigate(path);
+    void startPush(open);
+    void listenForReminderTaps(open);
+  }, [navigate, signedIn]); // navigate stable in react-router v6; avoid re-registering push listeners on identity churn
+  return null;
+}
+
 function AppRoutes(): React.JSX.Element {
   return (
     <IonReactRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <ScreenReporter />
       <Routes>
         <Route path="/" element={<PublicShell view={<PublicHome />} />} />
         <Route path="/contact" element={<PublicShell view={<Contact />} />} />
@@ -257,7 +280,14 @@ function AppRoutes(): React.JSX.Element {
             </PublicWhenGuest>
           }
         />
-        <Route path="/*" element={<ProtectedShell />} />
+        <Route
+          path="/*"
+          element={
+            <RequireAuth>
+              <ProtectedShell />
+            </RequireAuth>
+          }
+        />
       </Routes>
     </IonReactRouter>
   );

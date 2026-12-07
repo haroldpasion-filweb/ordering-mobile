@@ -90,7 +90,7 @@
   margin-bottom: 8px;
 }
 
-.cafebara-loyalty-snapshot > div {
+.cafebara-loyalty-snapshot>div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -261,10 +261,31 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
 
 .cafebara-product-card {
   margin: 0 0 14px;
-  border: 1px solid var(--cafebara-border);
+  border: 1px solid rgba(137, 67, 28, 0.12);
   border-radius: 16px;
   --background: var(--cafebara-surface);
-  box-shadow: 0 6px 18px rgba(48, 18, 6, 0.06);
+  box-shadow: 0 2px 8px rgba(48, 18, 6, 0.05);
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.cafebara-product-card:active {
+  transform: scale(0.985);
+}
+
+.cafebara-product-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cafebara-product-open:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 3px;
 }
 
 .cafebara-product-image,
@@ -398,10 +419,16 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   --order-tint: var(--kb-ready-tint);
 }
 
+.cafebara-order-list ion-card[data-tone='completed'],
+.cafebara-order-summary[data-tone='completed'] {
+  --order-tone: var(--kb-success);
+  --order-tint: var(--kb-completed-tint);
+}
+
 .cafebara-order-list ion-card[data-tone='cancelled'],
 .cafebara-order-summary[data-tone='cancelled'] {
   --order-tone: var(--kb-danger);
-  --order-tint: var(--cafebara-surface-raised);
+  --order-tint: var(--kb-cancelled-tint);
 }
 
 .cafebara-price {
@@ -742,7 +769,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   content: '';
 }
 
-.cafebara-welcome-card > * {
+.cafebara-welcome-card>* {
   position: relative;
   z-index: 1;
 }
@@ -847,7 +874,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   margin: 14px 0;
 }
 
-.cafebara-order-summary > div {
+.cafebara-order-summary>div {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--cafebara-border);
@@ -1015,6 +1042,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   height: 88px;
   border-radius: 50%;
   object-fit: fill;
+  margin-left: auto;
 }
 
 .cafebara-reward-grid {
@@ -1029,6 +1057,15 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   border: 1px solid var(--cafebara-border);
   border-radius: 16px;
   box-shadow: 0 6px 18px rgba(48, 18, 6, 0.06);
+}
+
+.cafebara-reward-open {
+  cursor: pointer;
+}
+
+.cafebara-reward-open:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  border-radius: 10px;
 }
 
 .cafebara-reward-image {
@@ -1060,7 +1097,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   gap: 8px;
 }
 
-.cafebara-detail-head > ion-text {
+.cafebara-detail-head>ion-text {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -1070,13 +1107,44 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   border-radius: 12px;
 }
 
-.cafebara-order-summary ion-badge {
-  --ion-color-base: var(--cafebara-surface);
-  --ion-color-contrast: var(--ion-text-color);
-  border: 1px solid var(--cafebara-border);
+.cafebara-status-badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.cafebara-welcome-card + ion-button {
+.cafebara-status-badge[data-tone='pending'] {
+  --background: var(--kb-pending-tint);
+  --color: var(--kb-pending);
+}
+
+.cafebara-status-badge[data-tone='confirmed'] {
+  --background: var(--kb-confirmed-tint);
+  --color: var(--kb-info);
+}
+
+.cafebara-status-badge[data-tone='processing'] {
+  --background: var(--kb-processing-tint);
+  --color: var(--kb-amber);
+}
+
+.cafebara-status-badge[data-tone='ready'] {
+  --background: var(--kb-ready-tint);
+  --color: var(--kb-ready);
+}
+
+.cafebara-status-badge[data-tone='completed'] {
+  --background: var(--kb-completed-tint);
+  --color: var(--kb-success);
+}
+
+.cafebara-status-badge[data-tone='cancelled'] {
+  --background: var(--kb-cancelled-tint);
+  --color: var(--kb-danger);
+}
+
+.cafebara-welcome-card+ion-button {
   margin-bottom: 12px;
 }
 
@@ -1113,6 +1181,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   margin: 10px 0;
   border: 1px solid var(--cafebara-border);
   border-radius: 12px;
+  --padding-start: 12px;
 }
 
 .cafebara-product-meta {
@@ -1167,6 +1236,57 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   margin-bottom: 8px;
 }
 
+.cafebara-product-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+}
+
+.cafebara-product-list .cafebara-product-card {
+  width: 100%;
+  margin: 0;
+}
+
+.cafebara-product-list .cafebara-product-image {
+  height: 118px;
+}
+
+.cafebara-product-list ion-card-content {
+  padding: 10px;
+}
+
+.cafebara-product-list .cafebara-product-labels {
+  justify-content: flex-start;
+}
+
+.cafebara-product-list .cafebara-product-category {
+  font-size: 0.62rem;
+}
+
+.cafebara-product-list .cafebara-product-row {
+  display: block;
+}
+
+.cafebara-product-list .cafebara-product-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+
+.cafebara-product-list .cafebara-product-actions {
+  gap: 4px;
+}
+
+.cafebara-product-list .cafebara-product-actions ion-button {
+  min-width: 0;
+  margin-inline: 0;
+  font-size: 0.72rem;
+}
+
 .cafebara-highlight-strip {
   display: flex;
   gap: 12px;
@@ -1194,6 +1314,23 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   border-radius: 12px;
 }
 
+.cafebara-best-seller-image {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.cafebara-best-seller-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cafebara-surface-raised);
+  color: var(--cafebara-muted);
+  font-size: 20px;
+}
+
 .cafebara-rank {
   min-width: 32px;
   color: var(--ion-color-primary);
@@ -1208,7 +1345,7 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
 .cafebara-welcome-card,
 .cafebara-orders-head,
 .cafebara-order-summary,
-.cafebara-order-summary > div,
+.cafebara-order-summary>div,
 .cafebara-checkout,
 .cafebara-auth-panel,
 .cafebara-panel,
@@ -1232,12 +1369,12 @@ ion-card-content {
   min-width: 0;
 }
 
-.cafebara-product-row > *,
-.cafebara-order-row > *,
-.cafebara-detail-head > *,
-.cafebara-progress-head > *,
-.cafebara-reward-stats > *,
-.cafebara-checkout-line > * {
+.cafebara-product-row>*,
+.cafebara-order-row>*,
+.cafebara-detail-head>*,
+.cafebara-progress-head>*,
+.cafebara-reward-stats>*,
+.cafebara-checkout-line>* {
   min-width: 0;
 }
 
@@ -1284,8 +1421,8 @@ ion-content ion-label {
 
 .cafebara-product-row ion-text,
 .cafebara-order-row ion-text,
-.cafebara-order-row > ion-icon,
-.cafebara-detail-head > ion-button {
+.cafebara-order-row>ion-icon,
+.cafebara-detail-head>ion-button {
   flex-shrink: 0;
 }
 
@@ -1414,6 +1551,163 @@ ion-content ion-label {
   margin-top: 4px;
 }
 
+.cafebara-home-discovery {
+  max-width: 930px;
+  margin: 0 auto 24px;
+}
+
+.cafebara-home-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.cafebara-home-search ion-input {
+  --background: var(--cafebara-surface);
+  --border-color: var(--cafebara-border);
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+.cafebara-home-categories h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.cafebara-category-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  overscroll-behavior-x: contain;
+}
+
+.cafebara-category-chips ion-button {
+  flex: 0 0 auto;
+  --border-radius: 999px;
+  margin: 0;
+}
+
+.cafebara-menu-intro {
+  max-width: 930px;
+  color: #fff;
+  background: linear-gradient(135deg, #301206, #89431c 62%, #b66a35);
+}
+
+.cafebara-menu-intro p,
+.cafebara-menu-intro h1 {
+  color: #fff;
+}
+
+.cafebara-menu-intro .cafebara-menu-intro-label {
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cafebara-menu-intro-logo {
+  display: block;
+  width: 130px;
+  max-width: 40%;
+  margin: 12px auto 0;
+}
+
+@media (max-width: 699px) {
+  .cafebara-highlight-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .cafebara-highlight-strip .cafebara-product-card {
+    width: 100%;
+    margin: 0;
+  }
+
+  .cafebara-highlight-strip .cafebara-product-image {
+    height: 118px;
+  }
+
+  .cafebara-highlight-strip ion-card-content {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .cafebara-product-list,
+  .cafebara-highlight-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 700px) {
+  .cafebara-product-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cafebara-product-list .cafebara-product-image {
+    height: 140px;
+  }
+
+  .cafebara-public-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 30%);
+    grid-template-areas: 'text logo' 'actions logo' 'note logo';
+    align-items: center;
+    max-width: 930px;
+    padding: 40px 48px;
+    text-align: left;
+  }
+
+  .cafebara-public-logo {
+    grid-area: logo;
+    width: min(100%, 240px);
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .cafebara-public-hero > ion-text {
+    grid-area: text;
+  }
+
+  .cafebara-public-hero h1 {
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 700;
+  }
+
+  .cafebara-public-hero p {
+    margin-left: 0;
+  }
+
+  .cafebara-public-actions {
+    grid-area: actions;
+    justify-content: flex-start;
+  }
+
+  .cafebara-public-note {
+    grid-area: note;
+  }
+
+  .cafebara-public-highlights {
+    max-width: 930px;
+  }
+
+  .cafebara-public-highlights .cafebara-highlight-strip .cafebara-product-card {
+    flex-basis: calc((100% - 12px) / 2);
+  }
+
+  .cafebara-public-menu .cafebara-product-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    background: transparent;
+  }
+}
+
 @media (max-width: 380px) {
   .cafebara-public-hero {
     padding: 22px 16px;
@@ -1445,6 +1739,55 @@ ion-content ion-label {
   padding: 10px 0;
   border-bottom: 1px solid var(--cafebara-border);
 }
-.cafebara-contact-row:last-of-type { border-bottom: 0; }
-.cafebara-contact-row ion-icon { font-size: 20px; color: var(--ion-color-primary); margin-top: 2px; }
-.cafebara-contact-row p { margin: 2px 0 0; color: var(--cafebara-muted); }
+
+.cafebara-card {
+  background-color: rgba(var(--ion-color-primary-rgb), 0.08);
+  display: block;
+  border: 1px solid var(--cafebara-border);
+}
+
+.cafebara-form {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.cafebara-form-control {
+  --background: var(--ion-background-color, #fff);
+  --border-color: var(--cafebara-border);
+  --border-radius: 12px;
+  --border-style: solid;
+  --border-width: 1px;
+  --color: var(--ion-text-color);
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-invalid: var(--ion-color-danger);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --placeholder-color: var(--cafebara-muted);
+  margin: 0;
+}
+
+.cafebara-card:has(.cafebara-form) {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(48, 18, 6, 0.08);
+}
+
+.cafebara-card:has(.cafebara-form) ion-card-content {
+  padding: 22px;
+}
+
+.cafebara-form ion-button {
+  --border-radius: 12px;
+  --box-shadow: 0 5px 14px rgba(48, 18, 6, 0.16);
+  min-height: 48px;
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+@media (max-width: 380px) {
+  .cafebara-card:has(.cafebara-form) ion-card-content {
+    padding: 16px;
+  }
+}

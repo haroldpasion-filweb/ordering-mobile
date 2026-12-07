@@ -22,11 +22,11 @@ import { firstError } from '../services/api';
 import { listOrders } from '../services/orderService';
 import { ORDER_TONES, type Order } from '../services/types';
 
-type OrderFilter = 'all' | 'active' | 'completed' | 'cancelled';
+type OrderFilter = 'all' | 'pending' | 'completed' | 'cancelled';
 
 const FILTERS: { value: OrderFilter; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
+  { value: 'pending', label: 'Pending' },
   { value: 'completed', label: 'Completed' },
   { value: 'cancelled', label: 'Cancelled' },
 ];

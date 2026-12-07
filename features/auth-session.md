@@ -30,7 +30,7 @@ hubs:
   - hub-api-client: token header, 401 cleanup, FormData and error text all come from request()
   - hub-app-routing: RequireAuth wraps ProtectedTabs and redirects to /login
   - hub-ui-components: auth screens use AppHeader and StateViews; settings uses Ionic list inputs
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 # Authentication session
@@ -73,7 +73,7 @@ Backend equivalents: `POST /api/register` (multipart `imageFile`), `POST /api/lo
 ## Flow
 
 1. `Login.submit` validates non-empty username/password, sets `busy`.
-2. `useAuth.signIn` calls `authService.login`, then `setToken` and `authService.profile`.
+2. `useAuth.signIn` calls `authService.login`; the backend requires a customer account, then the app stores the token and fetches the profile.
 3. `AuthProvider` stores `UserProfile`; `Login` navigates to `location.state.from` for a safe internal path, otherwise `/products`.
 4. On reload, `AuthProvider` effect calls `getToken` then `authService.profile`.
 5. Failed profile clears token; `ready` becomes true either way.
@@ -88,6 +88,7 @@ Backend equivalents: `POST /api/register` (multipart `imageFile`), `POST /api/lo
 ## Gotchas
 
 - `expires_in` is advisory only; no client-side expiry timer exists.
+- The backend rejects staff/admin customer-app login and returns 401 for existing ineligible sessions; the header is not a shared-API security boundary.
 - `signOut` clears local state even when the revoke call fails (try/finally).
 - Register/profile image upload uses multipart FormData; `request()` must not set JSON Content-Type for FormData.
 - `pickProfileImage` falls back to file input when Camera plugin/web capture is unavailable or cancelled; image is optional.
@@ -100,10 +101,13 @@ Backend equivalents: `POST /api/register` (multipart `imageFile`), `POST /api/lo
 ## Tests
 
 `src/services/authService.test.ts` checks the profile, password and deactivation paths and payloads.
-`App.test.tsx` only proves the shell renders; token persistence and 401 cleanup still lack a test.
+`App.test.tsx` covers the shell and protected-history redirect after session loss; token persistence and 401 cleanup still lack a test.
 
 ## Changelog
 
+- 2026-12-07 (fix, local): staff could use customer app -> login had no role guard -> backend checks app login and sessions. Test: api.test.ts
+- 2026-12-07 (fix, local): profile QA expected obsolete PATCH JSON -> profile uses POST multipart -> assert actual fields. Test: authService.test.ts
+- 2026-12-07 (fix, local): logout back navigation fetched private data -> guard was inside the shell -> guard before mounting. Test: App.test.tsx
 - 2026-12-02 (fix, local): auth inputs had nested outlines -> use directly labeled themed fields. Test: build
 - 2026-12-01 (fix, local): profile photos failed -> browser URL needs a session -> fetch owner image with bearer token. Test: requestProfileImage
 - 2026-12-01 (feat, local): register/profile had no photo -> added multipart image upload, Capacitor Camera/photo/file picker and profile image preview. Test: tsc --noEmit

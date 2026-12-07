@@ -1,6 +1,7 @@
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -11,15 +12,16 @@ import {
   IonSelect,
   IonSelectOption,
   IonText,
-  useIonToast,
 } from '@ionic/react';
+import { cafeOutline } from 'ionicons/icons';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { ApiError, firstError } from '../services/api';
+import { useAppToast } from '../hooks/useAppToast';
+import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
 import { getHighlights, listCategories, listProducts } from '../services/catalogService';
 import { addFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
@@ -31,21 +33,23 @@ interface Props {
 
 export default function Products({ publicView = false }: Props): React.JSX.Element {
   const navigate = useNavigate();
-  const [presentToast] = useIonToast();
+  const location = useLocation();
+  const initialQuery = new URLSearchParams(location.search);
+  const [presentToast] = useAppToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(initialQuery.get('q') ?? '');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [categoryId, setCategoryId] = useState('');
-  const [minAmount, setMinAmount] = useState('');
-  const [maxAmount, setMaxAmount] = useState('');
-  const [sort, setSort] = useState('name');
-  const [activeQuery, setActiveQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('');
-  const [activeMinAmount, setActiveMinAmount] = useState('');
-  const [activeMaxAmount, setActiveMaxAmount] = useState('');
-  const [activeSort, setActiveSort] = useState('name');
+  const [categoryId, setCategoryId] = useState(initialQuery.get('category_id') ?? '');
+  const [minAmount, setMinAmount] = useState(initialQuery.get('min_amount') ?? '');
+  const [maxAmount, setMaxAmount] = useState(initialQuery.get('max_amount') ?? '');
+  const [sort, setSort] = useState(initialQuery.get('sort') ?? 'name');
+  const [activeQuery, setActiveQuery] = useState(initialQuery.get('q')?.trim() ?? '');
+  const [activeCategory, setActiveCategory] = useState(initialQuery.get('category_id') ?? '');
+  const [activeMinAmount, setActiveMinAmount] = useState(initialQuery.get('min_amount') ?? '');
+  const [activeMaxAmount, setActiveMaxAmount] = useState(initialQuery.get('max_amount') ?? '');
+  const [activeSort, setActiveSort] = useState(initialQuery.get('sort') ?? 'name');
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -110,14 +114,26 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   }, [load]);
 
   function applyFilters() {
-    setActiveQuery(searchText.trim());
+    const query = searchText.trim();
+    const min = minAmount.trim();
+    const max = maxAmount.trim();
+    const params = new URLSearchParams();
+    if (query) params.set('q', query);
+    if (categoryId) params.set('category_id', categoryId);
+    if (min) params.set('min_amount', min);
+    if (max) params.set('max_amount', max);
+    if (sort !== 'name') params.set('sort', sort);
+    const search = params.toString();
+    navigate(`/products${search ? `?${search}` : ''}`, { replace: true });
+    setActiveQuery(query);
     setActiveCategory(categoryId);
-    setActiveMinAmount(minAmount.trim());
-    setActiveMaxAmount(maxAmount.trim());
+    setActiveMinAmount(min);
+    setActiveMaxAmount(max);
     setActiveSort(sort);
   }
 
   function clearFilters() {
+    if (location.search) navigate('/products', { replace: true });
     setSearchText('');
     setCategoryId('');
     setMinAmount('');
@@ -161,12 +177,13 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     }
     setAdding(product.id);
     try {
-      await addToCart(product.id);
+      const cart = await addToCart(product.id);
       await presentToast({
-        message: `${product.name} added to your cart.`,
+        message: `${product.name} added to your cart. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
         color: 'success',
         position: 'bottom',
+        buttons: [{ text: 'View cart', handler: () => navigate('/cart') }],
       });
     } catch (addError) {
       await presentToast({ message: firstError(addError), duration: 2500, color: 'danger' });
@@ -240,10 +257,11 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   return (
     <IonPage>
       <AppHeader title="Menu" publicRoute={publicView} />
-      <IonContent className="ion-padding">
-        <div className="cafebara-intro">
+      <IonContent className={publicView ? 'ion-padding cafebara-public-menu' : 'ion-padding'}>
+        <div className={publicView ? 'cafebara-intro cafebara-menu-intro' : 'cafebara-intro'}>
           <IonText>
-            <h1>Cafébara menu</h1>
+            {publicView ? <p className="cafebara-menu-intro-label">Cafébara menu</p> : null}
+            <h1>{publicView ? 'Find your next favorite.' : 'Cafébara menu'}</h1>
             <p>
               {publicView
                 ? 'Browse active drinks and bites. Sign in to add items to your cart.'
@@ -251,10 +269,15 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
             </p>
           </IonText>
           {publicView ? <IonButton routerLink="/login">Sign in to order</IonButton> : null}
+          {publicView ? (
+            <img className="cafebara-menu-intro-logo" src="/Cafebara_logo-320.png" alt="" aria-hidden="true" />
+          ) : null}
         </div>
-        <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
-          <IonRefresherContent />
-        </IonRefresher>
+        {!publicView && (
+          <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
+            <IonRefresherContent />
+          </IonRefresher>
+        )}
         <div className="cafebara-menu-filters">
           <IonInput
             label="Search the menu"
@@ -337,16 +360,14 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
           <ErrorState message={error} onRetry={() => void load()} />
         ) : products.length === 0 ? (
           <EmptyState
-            title={filtered ? 'No drinks found matching your search.' : 'No products yet'}
-            message={filtered ? 'Try another search or category.' : 'Check back after the menu is updated.'}
+            title={filtered ? 'No drinks found matching your search.' : 'The menu is still brewing.'}
+            message={filtered ? 'Try another category or keyword.' : 'Fresh drinks and bites will be here soon.'}
             action={filtered ? { label: 'Browse menu', onClick: clearFilters } : undefined}
           />
         ) : (
           <>
             <h2 className="cafebara-section-title">{filtered ? 'Search results' : 'All drinks & bites'}</h2>
-            <IonList lines="none" className="cafebara-product-list">
-              {products.map(productCard)}
-            </IonList>
+            <div className="cafebara-product-list">{products.map(productCard)}</div>
             {pagination && page + 1 < pagination.page_count ? (
               <IonButton expand="block" fill="outline" disabled={loadingMore} onClick={() => void loadMore()}>
                 {loadingMore ? 'Loading…' : 'Load more'}
@@ -364,6 +385,19 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
                 <IonList lines="none" className="cafebara-best-sellers">
                   {highlights.best_sellers.map((item, index) => (
                     <IonItem key={item.product_id} button routerLink={`/products/${item.product_id}`}>
+                      {item.image_url ? (
+                        <img
+                          className="cafebara-best-seller-image"
+                          src={assetUrl(item.image_url) ?? undefined}
+                          alt=""
+                          slot="start"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="cafebara-best-seller-image cafebara-best-seller-placeholder" slot="start">
+                          <IonIcon aria-hidden="true" icon={cafeOutline} />
+                        </span>
+                      )}
                       <span className="cafebara-rank" slot="start">
                         #{index + 1}
                       </span>

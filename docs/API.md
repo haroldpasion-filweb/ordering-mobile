@@ -12,13 +12,20 @@ transitions stay on the server. Canonical backend doc: `ordering_system/docs/API
 3. web: `http://localhost:8080/api`
 
 Android uses `androidScheme: 'http'` and `usesCleartextTraffic="true"` for local HTTP. A physical
-device needs `VITE_API_BASE_URL` set to a reachable LAN address; `10.0.2.2` only works in the emulator.
+device needs a reachable LAN address or USB forwarding; `10.0.2.2` only works in the emulator.
+For USB with Laragon Apache, set `VITE_API_BASE_URL=http://127.0.0.1/ordering_system/web/api` and
+run `adb -d reverse tcp:80 tcp:80`. Rebuild the app after changing the URL. Avoid `localhost`, which
+Capacitor intercepts for its own app files. Use HTTPS for deployed servers.
 
 ## Envelope
 
 `ionic serve` runs on `http://localhost:8100` (Vite dev server); `npm run dev` uses `http://localhost:5173`.
 Both origins are allowlisted by the backend CORS filter. Add any other browser origin to
 `API_CORS_ORIGINS` in `ordering_system/.env` or the browser fetch will be blocked.
+
+API wrapper requests include `X-Cafebara-App: customer`. The backend accepts only accounts directly assigned
+the customer role without staff or admin roles; existing sessions are checked on protected requests.
+The header identifies the app but is not a security boundary for the shared API.
 
 Success: `{"success":true,"data":...,"meta":{"pagination":{...}}}`.
 Failure: `{"success":false,"error":{"code":"validation_failed","message":"...","errors":{"field":["..."]}}}`.
