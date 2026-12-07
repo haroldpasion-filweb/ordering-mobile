@@ -21,6 +21,7 @@ files:
 tests:
   - src/App.test.tsx
   - src/pages/PublicHome.test.tsx
+  - src/components/StatusBadge.test.tsx
   - src/components/AppHeader.test.tsx
   - src/components/ScrollableList.test.tsx
   - src/hooks/useAppToast.test.ts
@@ -50,7 +51,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
 - `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail via card or keyboard-accessible title; add/heart stop propagation.
 - `RatingStars({rating})`: five star states or `No reviews yet`.
-- `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic color.
+- `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and the shared semantic `data-tone` palette.
 - `ScrollableList({count, label, children})`: limits lists to five measured rows and makes longer lists keyboard-scrollable.
 - Exports declare `: React.JSX.Element`.
 
@@ -71,6 +72,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Changelog
 
+- 2026-12-07 (fix, local): status pills used Ionic defaults -> status colors diverged by screen -> use the shared semantic status tones. Test: StatusBadge
 - 2026-12-07 (fix, local): card nested action buttons inside a button -> separate accessible product title control. Test: PublicHome
 - 2026-12-03 (fix, local): rapid Add dropped the second success toast -> every page called IonToast directly -> route all presenters through a shared queue. Test: useAppToast
 - 2026-12-02 (fix, local): menu ping showed only rewards -> sum visible counts and refresh on notification changes. Test: AppHeader

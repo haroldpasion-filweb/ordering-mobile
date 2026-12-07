@@ -414,10 +414,16 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   --order-tint: var(--kb-ready-tint);
 }
 
+.cafebara-order-list ion-card[data-tone='completed'],
+.cafebara-order-summary[data-tone='completed'] {
+  --order-tone: var(--kb-success);
+  --order-tint: var(--kb-completed-tint);
+}
+
 .cafebara-order-list ion-card[data-tone='cancelled'],
 .cafebara-order-summary[data-tone='cancelled'] {
   --order-tone: var(--kb-danger);
-  --order-tint: var(--cafebara-surface-raised);
+  --order-tint: var(--kb-cancelled-tint);
 }
 
 .cafebara-price {
@@ -1096,10 +1102,41 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   border-radius: 12px;
 }
 
-.cafebara-order-summary ion-badge {
-  --ion-color-base: var(--cafebara-surface);
-  --ion-color-contrast: var(--ion-text-color);
-  border: 1px solid var(--cafebara-border);
+.cafebara-status-badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cafebara-status-badge[data-tone='pending'] {
+  --background: var(--kb-pending-tint);
+  --color: var(--kb-pending);
+}
+
+.cafebara-status-badge[data-tone='confirmed'] {
+  --background: var(--kb-confirmed-tint);
+  --color: var(--kb-info);
+}
+
+.cafebara-status-badge[data-tone='processing'] {
+  --background: var(--kb-processing-tint);
+  --color: var(--kb-amber);
+}
+
+.cafebara-status-badge[data-tone='ready'] {
+  --background: var(--kb-ready-tint);
+  --color: var(--kb-ready);
+}
+
+.cafebara-status-badge[data-tone='completed'] {
+  --background: var(--kb-completed-tint);
+  --color: var(--kb-success);
+}
+
+.cafebara-status-badge[data-tone='cancelled'] {
+  --background: var(--kb-cancelled-tint);
+  --color: var(--kb-danger);
 }
 
 .cafebara-welcome-card+ion-button {
@@ -1192,6 +1229,57 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
 
 .cafebara-highlight-section {
   margin-bottom: 8px;
+}
+
+.cafebara-product-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+}
+
+.cafebara-product-list .cafebara-product-card {
+  width: 100%;
+  margin: 0;
+}
+
+.cafebara-product-list .cafebara-product-image {
+  height: 118px;
+}
+
+.cafebara-product-list ion-card-content {
+  padding: 10px;
+}
+
+.cafebara-product-list .cafebara-product-labels {
+  justify-content: flex-start;
+}
+
+.cafebara-product-list .cafebara-product-category {
+  font-size: 0.62rem;
+}
+
+.cafebara-product-list .cafebara-product-row {
+  display: block;
+}
+
+.cafebara-product-list .cafebara-product-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+
+.cafebara-product-list .cafebara-product-actions {
+  gap: 4px;
+}
+
+.cafebara-product-list .cafebara-product-actions ion-button {
+  min-width: 0;
+  margin-inline: 0;
+  font-size: 0.72rem;
 }
 
 .cafebara-highlight-strip {
@@ -1458,6 +1546,45 @@ ion-content ion-label {
   margin-top: 4px;
 }
 
+.cafebara-home-discovery {
+  max-width: 930px;
+  margin: 0 auto 24px;
+}
+
+.cafebara-home-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.cafebara-home-search ion-input {
+  --background: var(--cafebara-surface);
+  --border-color: var(--cafebara-border);
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+.cafebara-home-categories h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.cafebara-category-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  overscroll-behavior-x: contain;
+}
+
+.cafebara-category-chips ion-button {
+  flex: 0 0 auto;
+  --border-radius: 999px;
+  margin: 0;
+}
+
 .cafebara-menu-intro {
   max-width: 930px;
   color: #fff;
@@ -1482,7 +1609,45 @@ ion-content ion-label {
   margin: 12px auto 0;
 }
 
+@media (max-width: 699px) {
+  .cafebara-highlight-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .cafebara-highlight-strip .cafebara-product-card {
+    width: 100%;
+    margin: 0;
+  }
+
+  .cafebara-highlight-strip .cafebara-product-image {
+    height: 118px;
+  }
+
+  .cafebara-highlight-strip ion-card-content {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .cafebara-product-list,
+  .cafebara-highlight-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (min-width: 700px) {
+  .cafebara-product-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cafebara-product-list .cafebara-product-image {
+    height: 140px;
+  }
+
   .cafebara-public-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(180px, 30%);
@@ -1532,7 +1697,7 @@ ion-content ion-label {
 
   .cafebara-public-menu .cafebara-product-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     background: transparent;
   }

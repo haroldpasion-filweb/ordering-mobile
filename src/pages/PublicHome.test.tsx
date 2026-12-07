@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import { getHighlights } from '../services/catalogService';
+import { getHighlights, listCategories } from '../services/catalogService';
 
 import PublicHome from './PublicHome';
 
@@ -15,7 +15,25 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@ionic/react', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
-  return { ...actual, useIonToast: () => [state.presentToast, state.presentToast] };
+  return {
+    ...actual,
+    useIonToast: () => [state.presentToast, state.presentToast],
+    IonInput: ({
+      label,
+      value,
+      onIonInput,
+    }: {
+      label: string;
+      value: string;
+      onIonInput: (event: { detail: { value: string } }) => void;
+    }) => (
+      <input
+        aria-label={label}
+        value={value}
+        onChange={(event) => onIonInput({ detail: { value: event.target.value } })}
+      />
+    ),
+  };
 });
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -63,6 +81,10 @@ vi.mock('../services/catalogService', () => {
     stock_label: 'In stock',
   };
   return {
+    listCategories: vi.fn().mockResolvedValue([
+      { id: 1, name: 'Coffee' },
+      { id: 2, name: 'Pastries' },
+    ]),
     getHighlights: vi.fn().mockResolvedValue({
       special_products: [special],
       featured_products: [featured],
@@ -89,6 +111,7 @@ beforeEach(() => {
   state.navigate.mockReset();
   state.presentToast.mockReset();
   vi.mocked(getHighlights).mockClear();
+  vi.mocked(listCategories).mockClear();
 });
 
 test('shows web-style product sections and sends guests to sign in before adding', async () => {
@@ -156,6 +179,23 @@ test('adds a highlighted product to the cart for signed-in customers', async () 
   expect(state.navigate).not.toHaveBeenCalled();
   toast.buttons[0].handler();
   expect(state.navigate).toHaveBeenCalledWith('/cart');
+});
+
+test('home search and category shortcuts open filtered menu results', async () => {
+  const { baseElement, getByLabelText } = render(
+    <MemoryRouter initialEntries={['/']}>
+      <PublicHome />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(baseElement.querySelector('.cafebara-category-chips ion-button')).not.toBeNull());
+
+  fireEvent.change(getByLabelText('Search the menu'), { target: { value: 'matcha' } });
+  fireEvent.click([...baseElement.querySelectorAll('ion-button')].find((button) => button.textContent?.includes('Search menu'))!);
+  expect(state.navigate).toHaveBeenCalledWith('/products?q=matcha');
+
+  state.navigate.mockClear();
+  fireEvent.click(baseElement.querySelector('.cafebara-category-chips ion-button')!);
+  expect(state.navigate).toHaveBeenCalledWith('/products?q=matcha&category_id=1');
 });
 
 test('shows a retry when home highlights fail to load', async () => {

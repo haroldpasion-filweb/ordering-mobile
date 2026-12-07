@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   navigate: vi.fn(),
   presentToast: vi.fn(),
   addToCart: vi.fn(),
+  search: '',
 }));
 
 vi.mock('@ionic/react', async (importOriginal) => {
@@ -53,7 +54,7 @@ vi.mock('@ionic/react', async (importOriginal) => {
 });
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
-  return { ...actual, useNavigate: () => state.navigate };
+  return { ...actual, useNavigate: () => state.navigate, useLocation: () => ({ search: state.search }) };
 });
 vi.mock('../components/AppHeader', () => ({ default: () => null }));
 vi.mock('../services/cartService', () => ({ addToCart: state.addToCart }));
@@ -76,6 +77,7 @@ vi.mock('../services/catalogService', () => ({
 
 beforeEach(() => {
   state.navigate.mockReset();
+  state.search = '';
   state.presentToast.mockReset();
   state.addToCart.mockReset().mockResolvedValue({ lines: [], total: '0.00', count: 1 });
   vi.mocked(listProducts).mockClear();
@@ -113,6 +115,16 @@ test('menu search works with filters collapsed and preserves selected filters wh
   expect(panel).toHaveAttribute('hidden');
   fireEvent.click(search!);
   await waitFor(() => expect(listProducts).toHaveBeenLastCalledWith(expect.objectContaining({ categoryId: '1' })));
+});
+
+test('applies home search and category shortcuts from the menu URL', async () => {
+  state.search = '?q=matcha&category_id=1';
+  const { getByLabelText } = render(<Products publicView />);
+
+  await waitFor(() =>
+    expect(listProducts).toHaveBeenCalledWith(expect.objectContaining({ q: 'matcha', categoryId: '1' })),
+  );
+  expect(getByLabelText('Search the menu')).toHaveValue('matcha');
 });
 
 test('adds from the menu and offers a View cart action without navigating immediately', async () => {

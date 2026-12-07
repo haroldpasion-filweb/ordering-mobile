@@ -11,6 +11,7 @@ entry:
   - screen /
 files:
   - src/pages/PublicHome.tsx
+  - src/theme/app.css
 tests:
   - src/pages/PublicHome.test.tsx
 data: [highlights]
@@ -59,10 +60,10 @@ http://localhost:8100/
 
 1. `AppRoutes` matches `/` before `ProtectedShell`, so guests are not redirected.
 2. `PublicHome` reads `useAuth().user` to choose CTAs and the card action label.
-3. `useEffect` calls `getHighlights()` through the public catalog service; signed-in users can rerun it with `IonRefresher`.
+3. `useEffect` loads highlights and active categories; signed-in users can refresh highlights with `IonRefresher`.
 4. Specials render in one `ProductCard` strip; featured items render in another; best sellers render as ranked links with an image or cup placeholder; empty strips hide.
 5. Any card tap opens `/products/:id`, where guests can read the product and reviews.
-6. The card action is `Sign in` for guests and routes to `/login` with `from` set to the detail path; signed-in cards call `addToCart` and show the updated cart count with a View cart action.
+6. Search and category chips route to `/products` with query parameters; guest card actions route to sign-in, while signed-in adds show count and a View cart toast action.
 
 ## Gotchas
 
@@ -76,11 +77,11 @@ http://localhost:8100/
 
 ## Tests
 
-`src/pages/PublicHome.test.tsx` covers product navigation, guest sign-in, cart actions and retry after a failed highlight request.
+`src/pages/PublicHome.test.tsx` covers product navigation, category/search routing, guest sign-in, cart actions and retry after a failed highlight request.
 
 ## Changelog
 
-- 2026-12-07 (feat, local): home Add only confirmed success -> no direct cart route -> include current count and View cart in the toast. Test: PublicHome
+- 2026-12-07 (feat, local): home lacked search/category entry -> menu filters were nested on another screen -> add query-backed shortcuts and keep specials/best sellers. Test: PublicHome
 - 2026-12-07 (fix, local): failed highlights disappeared -> errors were hidden -> show retry without hiding the hero. Test: PublicHome
 - 2026-12-03 (fix, local): guests could pull to refresh -> home refresher was unconditional -> show it only after sign-in. Test: PublicHome
 - 2026-12-03 (feat, local): public highlights could go stale -> one mount-only fetch -> add pull-to-refresh and best-seller images from the highlight payload. Test: PublicHome

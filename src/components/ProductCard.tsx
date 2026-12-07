@@ -74,7 +74,7 @@ export default function ProductCard({
               </button>
             </h3>
             <IonText color="medium">
-              <p>{product.description}</p>
+              <p className="cafebara-product-description">{product.description}</p>
             </IonText>
           </div>
           <IonText color="primary">

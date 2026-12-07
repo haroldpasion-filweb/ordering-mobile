@@ -118,7 +118,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: 'Pending',
   confirmed: 'Confirmed',
   processing: 'Processing',
-  ready_for_pickup: 'Pickup',
+  ready_for_pickup: 'Ready for pickup',
   completed: 'Completed',
   cancelled: 'Cancelled',
 };
@@ -128,7 +128,7 @@ export const ORDER_TONES: Record<OrderStatus, string> = {
   confirmed: 'confirmed',
   processing: 'processing',
   ready_for_pickup: 'ready',
-  completed: 'ready',
+  completed: 'completed',
   cancelled: 'cancelled',
 };
 

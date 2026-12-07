@@ -47,7 +47,7 @@ Token changes reach the whole app, including Android WebView.
 - `cafebara-*` covers toolbar, auth, welcome, cards, orders; badges inline-flex with 4px gap.
 - Menu count uses `cafebara-more-count-badge`; individual links use `cafebara-count-badge`.
 - Quick-nav popover clamps to viewport; account and loyalty text wraps.
-- `--kb-*` tokens mirror web kitchen status colors; light/dark pairs stay together.
+- `--kb-*` tokens mirror the web order-status meanings (pending yellow, confirmed blue, processing orange, pickup cyan, completed green, cancelled red); light/dark pairs stay together.
 - Rows wrap; children get `min-width:0`, long text `overflow-wrap:anywhere`.
 - Breakpoints 380/340px; `ion-text` becomes block in rows.
 - Public home widens and places the mascot beside the hero copy on larger screens; narrow layouts remain stacked.
@@ -71,6 +71,7 @@ Token changes reach the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-12-07 (fix, local): mobile status tones diverged from requested order meanings -> processing/ready reused primary/green -> align semantic tokens and compact menu grids. Test: app.css.test.ts
 - 2026-12-07 (fix, local): guest pages diverged from web -> narrow, plain layouts -> align hero and menu grid. Test: PublicHome, Products
 - 2026-12-02 (fix, local): welcome card and auth inputs wasted space -> align card content and theme inputs. Test: app.css.test.ts
 - 2026-12-02 (feat, local): cart thumbnails needed matching dimensions -> share favorite image styling. Test: Cart

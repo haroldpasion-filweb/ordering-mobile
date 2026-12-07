@@ -70,16 +70,26 @@ test('inbox mirrors web filters and mark-all control', () => {
   expect(css).toMatch(/\.cafebara-notification-list ion-item\.is-unread\s*\{/);
 });
 
+test('product listings use a compact two-column grid with a narrow-screen fallback', () => {
+  expect(css).toMatch(/\.cafebara-product-list\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+  expect(css).toMatch(/@media \(max-width: 359px\)[^{]*\{[^}]*\.cafebara-product-list/s);
+  expect(css).toMatch(/\.cafebara-home-search\s*\{/);
+  expect(css).toMatch(/\.cafebara-home-categories\s+h2\s*\{/);
+});
+
 test('nested lists allow the page to scroll at their edges', () => {
   expect(css).toMatch(/\.cafebara-scrollable-list\s*\{[^}]*overscroll-behavior-y:\s*auto/s);
 });
 
-test('customer order cards reuse web kitchen status tones', () => {
-  expect(variables).toMatch(/--kb-pending:\s*#8a6a4f/);
-  expect(variables).toMatch(/--kb-confirmed-tint:\s*#e2f0f6/);
+test('customer orders use the shared semantic status tones and compact product grid', () => {
+  expect(variables).toMatch(/--kb-pending:\s*#a56a00/);
+  expect(variables).toMatch(/--kb-confirmed-tint:\s*#e5f0fa/);
   expect(css).toMatch(/\.cafebara-order-list ion-card\[data-tone\][^{]*\{[^}]*--kb-pending/s);
   expect(css).toMatch(/data-tone='confirmed'[^}]*--kb-info/s);
   expect(css).toMatch(/data-tone='processing'[^}]*--kb-amber/s);
   expect(css).toMatch(/data-tone='ready'[^}]*--kb-ready/s);
+  expect(css).toMatch(/data-tone='completed'[^}]*--kb-success/s);
   expect(css).toMatch(/data-tone='cancelled'[^}]*--kb-danger/s);
+  expect(css).toMatch(/\.cafebara-status-badge\[data-tone='ready'\][^{]*\{[^}]*--color:\s*var\(--kb-ready\)/s);
+  expect(css).toMatch(/\.cafebara-product-list\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
 });

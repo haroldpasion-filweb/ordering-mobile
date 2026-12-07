@@ -12,6 +12,8 @@ entry:
 files:
   - src/pages/Products.tsx
   - src/pages/ProductDetail.tsx
+  - src/components/ProductCard.tsx
+  - src/theme/app.css
   - src/services/catalogService.ts
   - src/services/types.ts
 tests:
@@ -73,7 +75,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 4. Search stays visible while optional filters start collapsed; Search and Clear reload page 0.
 5. `ProductCard` renders name, price, category, badges, stock label, rating, optional heart and Add to cart; card click opens detail.
 6. `ProductDetail.load` rejects missing/invalid ids, then fetches one product by `Number(id)` plus public reviews; guests skip favorites.
-7. Guest Add routes to `/login` with `from` set to the detail path; signed-in Add normalizes the quantity, calls `addToCart`, then offers a View cart toast action with the updated item count.
+7. Home search/category links pass `q` and `category_id`; `Products` initializes and updates those filters from the URL. Guest Add still routes to sign-in; signed-in Add offers a count-aware View cart toast.
 8. For signed-in users, `IonRefresher` on the product menu and detail reruns the current loader and completes on success or failure.
 
 ## Gotchas
@@ -91,6 +93,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 - If favorite listing is forbidden, catalog browsing remains available and an explicit notice replaces the hearts.
 - `normalizeQuantity` falls back to 1 for blank, zero, negative or fractional input before calling the API.
 - Successful menu and detail adds stay on the current screen; the toast's View cart button navigates to `/cart`.
+- Product grid becomes one column below 360px to keep card controls legible.
 
 ## Tests
 
@@ -99,7 +102,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Changelog
 
-- 2026-12-07 (feat, local): product adds either gave a toast or navigated immediately -> no consistent cart shortcut -> add count-aware View cart toast actions. Test: ProductDetail, Products
+- 2026-12-07 (feat, local): product browsing was one tall column and home shortcuts lost filters -> cards were not compact and URLs were not read -> add responsive grid and query-backed search. Test: Products
 - 2026-12-07 (fix, local): guest menu differed from web -> plain intro -> show web-style mascot and heading. Test: Products
 - 2026-12-03 (fix, local): guests could pull to refresh -> catalog refreshers were unconditional -> show them only to signed-in users. Test: Products, ProductDetail
 - 2026-12-03 (feat, local): product detail had no manual refresh -> product/review state was mount-only -> expose Ionic pull-to-refresh. Test: ProductDetail

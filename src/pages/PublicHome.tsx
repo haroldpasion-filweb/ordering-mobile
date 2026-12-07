@@ -2,6 +2,7 @@ import {
   IonButton,
   IonContent,
   IonIcon,
+  IonInput,
   IonItem,
   IonLabel,
   IonList,
@@ -21,14 +22,16 @@ import { useAuth } from '../context/AuthContext';
 import { useAppToast } from '../hooks/useAppToast';
 import { assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
-import { getHighlights } from '../services/catalogService';
-import type { BestSeller, Product, ProductHighlights } from '../services/types';
+import { getHighlights, listCategories } from '../services/catalogService';
+import type { BestSeller, Category, Product, ProductHighlights } from '../services/types';
 
 export default function PublicHome(): React.JSX.Element {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [presentToast] = useAppToast();
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [searchText, setSearchText] = useState('');
   const [loadError, setLoadError] = useState(false);
   const [adding, setAdding] = useState<number | null>(null);
 
@@ -43,7 +46,17 @@ export default function PublicHome(): React.JSX.Element {
 
   useEffect(() => {
     void Promise.resolve().then(() => load());
+    void listCategories().then(setCategories).catch(() => setCategories([]));
   }, [load]);
+
+  function browseMenu(categoryId?: number): void {
+    const params = new URLSearchParams();
+    const query = searchText.trim();
+    if (query) params.set('q', query);
+    if (categoryId !== undefined) params.set('category_id', String(categoryId));
+    const search = params.toString();
+    navigate(`/products${search ? `?${search}` : ''}`);
+  }
 
   async function add(product: Product): Promise<void> {
     if (!user) {
@@ -152,6 +165,35 @@ export default function PublicHome(): React.JSX.Element {
             </IonButton>
           </div>
           {user ? null : <p className="cafebara-public-note">Orders, rewards and account features after sign in.</p>}
+        </section>
+
+        <section className="cafebara-home-discovery" aria-label="Find something to order">
+          <div className="cafebara-home-search">
+            <IonInput
+              label="Search the menu"
+              labelPlacement="stacked"
+              fill="outline"
+              placeholder="Try latte, tea, or pastry"
+              value={searchText}
+              onIonInput={(event) => setSearchText(String(event.detail.value ?? ''))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') browseMenu();
+              }}
+            />
+            <IonButton onClick={() => browseMenu()}>Search menu</IonButton>
+          </div>
+          {categories.length > 0 ? (
+            <div className="cafebara-home-categories">
+              <h2>Browse by category</h2>
+              <div className="cafebara-category-chips">
+                {categories.map((category) => (
+                  <IonButton key={category.id} size="small" fill="outline" onClick={() => browseMenu(category.id)}>
+                    {category.name}
+                  </IonButton>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </section>
 
         {loadError ? (
