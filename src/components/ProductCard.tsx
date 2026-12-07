@@ -28,7 +28,7 @@ export default function ProductCard({
   onToggleFavorite,
 }: Props): React.JSX.Element {
   return (
-    <IonCard className="cafebara-product-card" button onClick={onOpen}>
+    <IonCard className="cafebara-product-card" onClick={onOpen}>
       {product.image_url ? (
         <img className="cafebara-product-image" src={assetUrl(product.image_url) ?? undefined} alt={product.name} loading="lazy" />
       ) : null}
@@ -61,7 +61,18 @@ export default function ProductCard({
         <RatingStars rating={product.rating} />
         <div className="cafebara-product-row">
           <div>
-            <h3>{product.name}</h3>
+            <h3>
+              <button
+                type="button"
+                className="cafebara-product-open"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpen();
+                }}
+              >
+                {product.name}
+              </button>
+            </h3>
             <IonText color="medium">
               <p>{product.description}</p>
             </IonText>

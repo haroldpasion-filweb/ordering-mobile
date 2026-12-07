@@ -26,7 +26,11 @@ Open <http://localhost:8100>. Without `--port`, Vite uses port 5173; Playwright'
 The API must be reachable at `http://localhost:8080/api`. Start it from the backend root with:
 
 ```bash
-php yii serve 0.0.0.0:8080
+php yii serve 0.0.0.0:8080  
+```
+OR
+```bash
+php yii serve 0.0.0.0:8080 --bypass-lock  
 ```
 
 Plain `php yii serve` binds IPv6 localhost only, so the Android emulator cannot reach it.
@@ -38,7 +42,7 @@ Plain `php yii serve` binds IPv6 localhost only, so the Android emulator cannot 
 address, for example:
 
 ```bash
-VITE_API_BASE_URL=http://192.168.1.20:8080/api npm run build
+VITE_API_BASE_URL=http://127.0.0.1:8080/api npm run build
 ```
 
 Web-root-relative image paths from the API are resolved against that origin by `assetUrl`.
@@ -47,7 +51,7 @@ For a physical phone connected over USB to Laragon's Apache server, use
 `VITE_API_BASE_URL=http://127.0.0.1/ordering_system/web/api` in `.env`, then run:
 
 ```powershell
-adb -d reverse tcp:80 tcp:80
+adb -d reverse tcp:8080 tcp:8080
 npm.cmd run android:preview:debug
 ```
 

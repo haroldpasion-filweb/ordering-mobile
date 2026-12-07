@@ -242,10 +242,11 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
   return (
     <IonPage>
       <AppHeader title="Menu" publicRoute={publicView} />
-      <IonContent className="ion-padding">
-        <div className="cafebara-intro">
+      <IonContent className={publicView ? 'ion-padding cafebara-public-menu' : 'ion-padding'}>
+        <div className={publicView ? 'cafebara-intro cafebara-menu-intro' : 'cafebara-intro'}>
           <IonText>
-            <h1>Cafébara menu</h1>
+            {publicView ? <p className="cafebara-menu-intro-label">Cafébara menu</p> : null}
+            <h1>{publicView ? 'Find your next favorite.' : 'Cafébara menu'}</h1>
             <p>
               {publicView
                 ? 'Browse active drinks and bites. Sign in to add items to your cart.'
@@ -253,6 +254,9 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
             </p>
           </IonText>
           {publicView ? <IonButton routerLink="/login">Sign in to order</IonButton> : null}
+          {publicView ? (
+            <img className="cafebara-menu-intro-logo" src="/Cafebara_logo-320.png" alt="" aria-hidden="true" />
+          ) : null}
         </div>
         {!publicView && (
           <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>

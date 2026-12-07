@@ -51,7 +51,7 @@ test('three-dot menu and header pings mirror the web account menu', () => {
   expect(css).toMatch(/\.cafebara-quick-nav-signout\s*\{/);
   expect(css).toMatch(/\.cafebara-quick-nav-content\s*\{[^}]*max-width:\s*calc\(100vw - 2rem\)/s);
   expect(css).toMatch(/\.cafebara-quick-nav-account strong\s*\{[^}]*overflow-wrap:\s*anywhere/s);
-  expect(css).toMatch(/\.cafebara-loyalty-snapshot > div\s*\{[^}]*flex-wrap:\s*wrap/s);
+  expect(css).toMatch(/\.cafebara-loyalty-snapshot\s*>\s*div\s*\{[^}]*flex-wrap:\s*wrap/s);
   expect(css).toMatch(/\.cafebara-quick-nav\s*\{[^}]*background:\s*transparent/s);
   expect(css).toMatch(/\.cafebara-quick-nav ion-item\s*\{[^}]*--background:\s*var\(--cafebara-surface\)/s);
   expect(css).toMatch(

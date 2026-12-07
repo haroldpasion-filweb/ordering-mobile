@@ -17,7 +17,7 @@ tests:
   - src/App.test.tsx
 data: []
 config: []
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 # App routing and drawer shell
@@ -32,7 +32,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 - Public: `/` renders `PublicShell > PublicHome`; `/login` and `/register` render auth screens.
 - Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests get `PublicShell` (drawer: Home/Menu/Sign in/Create account), signed-in users get `ProtectedShell`.
 - Protected: `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/account`, `/account/settings`, `/rewards`, `/favorites`, `/notifications`.
-- `/*` renders `ProtectedShell` inside `RequireAuth`.
+- `/*` renders `ProtectedShell` inside `RequireAuth`, so private count requests start only after authentication.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
 - `IonMenu menuId="main"` with `#main-content`; public/protected shells render page directly in `#main-content`; protected catch-all uses `IonRouterOutlet` inside it.
 - Drawer: Browse menu, My cart, Orders, My rewards, Saved favorites, Notifications, Account. Cart/Notifications show primary count badges; Account → Edit account opens settings.
@@ -56,6 +56,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-07 (fix, local): guest back navigation fetched private counts -> guard ran inside shell -> guard shell before mounting. Test: App.test.tsx
 - 2026-12-02 (feat, local): redeemable rewards had no drawer badge -> count was absent -> display the server count. Test: AppHeader
 - 2026-12-01 (feat, local): Android builds required manual commands -> add npm scripts for APK builds and device previews. Test: android:build:debug
 - 2026-12-01 (fix, local): Android startup crashed -> unused Maps plugin initialized without an API key -> remove it. Test: Android launch

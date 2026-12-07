@@ -29,7 +29,7 @@ connections:
 hubs:
   - hub-api-client: listProducts/getProduct unwrap the envelope and pagination meta
   - hub-ui-components: ProductCard and StateViews render every item and state
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 # Catalog browsing
@@ -98,6 +98,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Changelog
 
+- 2026-12-07 (fix, local): guest menu differed from web -> plain intro -> show web-style mascot and heading. Test: Products
 - 2026-12-03 (fix, local): guests could pull to refresh -> catalog refreshers were unconditional -> show them only to signed-in users. Test: Products, ProductDetail
 - 2026-12-03 (feat, local): product detail had no manual refresh -> product/review state was mount-only -> expose Ionic pull-to-refresh. Test: ProductDetail
 - 2026-12-02 (feat, local): menu filters crowded search -> show optional filters only on request. Test: Products

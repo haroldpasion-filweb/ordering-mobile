@@ -20,13 +20,14 @@ files:
   - src/hooks/useAppToast.ts
 tests:
   - src/App.test.tsx
+  - src/pages/PublicHome.test.tsx
   - src/components/AppHeader.test.tsx
   - src/components/ScrollableList.test.tsx
   - src/hooks/useAppToast.test.ts
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 # Shared UI components
@@ -47,7 +48,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 - The account menu badge sums cart, active orders, affordable rewards and unread notifications; links retain individual counts.
 - `publicRoute` or `/`, `/login` and `/register` hides quick nav and skips polling.
 - `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
-- `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail; add/heart stop propagation; `addLabel` gates guests.
+- `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail via card or keyboard-accessible title; add/heart stop propagation.
 - `RatingStars({rating})`: five star states or `No reviews yet`.
 - `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and an Ionic color.
 - `ScrollableList({count, label, children})`: limits lists to five measured rows and makes longer lists keyboard-scrollable.
@@ -70,6 +71,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Changelog
 
+- 2026-12-07 (fix, local): card nested action buttons inside a button -> separate accessible product title control. Test: PublicHome
 - 2026-12-03 (fix, local): rapid Add dropped the second success toast -> every page called IonToast directly -> route all presenters through a shared queue. Test: useAppToast
 - 2026-12-02 (fix, local): menu ping showed only rewards -> sum visible counts and refresh on notification changes. Test: AppHeader
 - 2026-12-02 (feat, local): redeemable rewards had no menu ping -> count missing from header -> show the server count and refresh it. Test: AppHeader

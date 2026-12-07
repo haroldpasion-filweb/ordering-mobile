@@ -68,7 +68,12 @@ export async function requestProfileImage(): Promise<Blob> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}/profile/image`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'X-Cafebara-Client': Capacitor.isNativePlatform() ? 'mobile' : 'web' },
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-Cafebara-Client': Capacitor.isNativePlatform() ? 'mobile' : 'web',
+        'X-Cafebara-App': 'customer',
+      },
       cache: 'no-store',
     });
   } catch {
@@ -89,6 +94,7 @@ export async function requestPage<T>(path: string, options: RequestOptions = {})
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Cafebara-Client': Capacitor.isNativePlatform() ? 'mobile' : 'web',
+    'X-Cafebara-App': 'customer',
   };
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   if (options.body !== undefined && !isFormData) {

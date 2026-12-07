@@ -23,6 +23,10 @@ Capacitor intercepts for its own app files. Use HTTPS for deployed servers.
 Both origins are allowlisted by the backend CORS filter. Add any other browser origin to
 `API_CORS_ORIGINS` in `ordering_system/.env` or the browser fetch will be blocked.
 
+API wrapper requests include `X-Cafebara-App: customer`. The backend accepts only accounts directly assigned
+the customer role without staff or admin roles; existing sessions are checked on protected requests.
+The header identifies the app but is not a security boundary for the shared API.
+
 Success: `{"success":true,"data":...,"meta":{"pagination":{...}}}`.
 Failure: `{"success":false,"error":{"code":"validation_failed","message":"...","errors":{"field":["..."]}}}`.
 `src/services/api.ts` throws `ApiError(status, code, message, errors)`; `firstError()` prefers the

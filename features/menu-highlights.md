@@ -23,7 +23,7 @@ hubs:
   - hub-api-client: getHighlights uses request with auth disabled and unwraps the envelope.
   - hub-ui-components: highlight strips reuse ProductCard; best-seller rows use plain Ionic items.
   - hub-theme: highlight strip and rank chip classes live in app.css.
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 # Menu highlights
@@ -77,6 +77,8 @@ http://localhost:8100/products
 `src/services/catalogService.test.ts` asserts the highlights path, public access and catalog query parameters.
 
 ## Changelog
+
+- 2026-12-07 (fix, local): home highlights were too narrow on desktop -> fixed-width layout -> widen home cards to match web. Test: PublicHome
 
 - 2026-12-03 (fix, local): guests could refresh highlights -> menu refresher was unconditional -> restrict it to signed-in users. Test: Products
 - 2026-12-03 (feat, local): best sellers showed text only -> highlight rows lacked image data -> API now returns `image_url` and rows reuse `assetUrl` with a cup fallback. Test: Products

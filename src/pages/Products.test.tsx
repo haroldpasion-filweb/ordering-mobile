@@ -75,6 +75,8 @@ test('shows pull-to-refresh for the signed-in menu', async () => {
 test('menu search works with filters collapsed and preserves selected filters when toggled', async () => {
   const { container, getByLabelText } = render(<Products publicView />);
   expect(container.querySelector('ion-refresher')).toBeNull();
+  expect(container.querySelector('h1')?.textContent).toBe('Find your next favorite.');
+  expect(container.querySelector('.cafebara-menu-intro-logo')).not.toBeNull();
   await waitFor(() => expect(listProducts).toHaveBeenCalled());
   await waitFor(() =>
     expect(container.querySelector('.cafebara-best-sellers img')?.getAttribute('src')).toContain('/uploads/best.jpg'),

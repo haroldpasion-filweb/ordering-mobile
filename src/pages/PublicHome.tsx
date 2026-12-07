@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
+import { ErrorState } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { useAppToast } from '../hooks/useAppToast';
 import { assetUrl, firstError } from '../services/api';
@@ -28,13 +29,15 @@ export default function PublicHome(): React.JSX.Element {
   const navigate = useNavigate();
   const [presentToast] = useAppToast();
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [adding, setAdding] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
       setHighlights(await getHighlights());
+      setLoadError(false);
     } catch {
-      setHighlights(null);
+      setLoadError(true);
     }
   }, []);
 
@@ -150,6 +153,11 @@ export default function PublicHome(): React.JSX.Element {
           {user ? null : <p className="cafebara-public-note">Orders, rewards and account features after sign in.</p>}
         </section>
 
+        {loadError ? (
+          <div className="cafebara-public-highlights" role="alert">
+            <ErrorState message="Unable to load menu highlights." onRetry={() => void load()} />
+          </div>
+        ) : null}
         {highlights ? (
           <div className="cafebara-public-highlights">
             {strip("Today's specials", highlights.special_products)}

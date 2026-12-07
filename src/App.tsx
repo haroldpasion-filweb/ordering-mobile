@@ -113,7 +113,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
   };
 
   return (
-    <RequireAuth>
+    <>
       <IonMenu menuId="main" contentId="main-content" type="overlay" className="cafebara-menu">
         <IonContent className="cafebara-menu-content ion-padding">
           <div className="cafebara-menu-brand">
@@ -166,7 +166,7 @@ function ProtectedShell({ view }: { view?: ReactNode }): React.JSX.Element {
           </Routes>
         </IonRouterOutlet>
       )}
-    </RequireAuth>
+    </>
   );
 }
 
@@ -280,7 +280,14 @@ function AppRoutes(): React.JSX.Element {
             </PublicWhenGuest>
           }
         />
-        <Route path="/*" element={<ProtectedShell />} />
+        <Route
+          path="/*"
+          element={
+            <RequireAuth>
+              <ProtectedShell />
+            </RequireAuth>
+          }
+        />
       </Routes>
     </IonReactRouter>
   );

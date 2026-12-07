@@ -23,7 +23,7 @@ hubs:
   - hub-app-routing: / is wrapped by PublicShell (drawer menu) before protected routes.
   - hub-ui-components: the guest screen reuses AppHeader and ProductCard with public-route badges disabled.
   - hub-theme: hero and shared highlight classes live in app.css.
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 # Public landing page
@@ -66,7 +66,7 @@ http://localhost:8100/
 
 ## Gotchas
 
-- Highlight fetching is best-effort; a failed public request must not hide the hero.
+- A failed highlight request leaves the hero visible and offers a retry; existing highlights remain visible.
 - Public routes sit outside `IonRouterOutlet`, so Ionic view lifecycle hooks do not fire here; this screen fetches through a stable `useEffect` callback and exposes pull-to-refresh only to signed-in users.
 - Public pages must not poll cart or notification counts; `AppHeader` skips those on `/`.
 - Guest cards open product detail; only the `Sign in` action routes to `/login` with a `from` return path.
@@ -76,10 +76,11 @@ http://localhost:8100/
 
 ## Tests
 
-`src/pages/PublicHome.test.tsx` asserts product sections, best sellers, card-to-detail navigation, guest sign-in gating, signed-in add-to-cart and one highlight request.
+`src/pages/PublicHome.test.tsx` covers product navigation, guest sign-in, cart actions and retry after a failed highlight request.
 
 ## Changelog
 
+- 2026-12-07 (fix, local): failed highlights disappeared -> errors were hidden -> show retry without hiding the hero. Test: PublicHome
 - 2026-12-03 (fix, local): guests could pull to refresh -> home refresher was unconditional -> show it only after sign-in. Test: PublicHome
 - 2026-12-03 (feat, local): public highlights could go stale -> one mount-only fetch -> add pull-to-refresh and best-seller images from the highlight payload. Test: PublicHome
 - 2026-11-29 (feat, local): guest cards stopped at sign-in and home omitted best sellers -> public audit found missing web parity -> cards open detail and ranked best sellers link to it. Test: PublicHome

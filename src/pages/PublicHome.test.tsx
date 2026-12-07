@@ -112,6 +112,14 @@ test('shows web-style product sections and sends guests to sign in before adding
   fireEvent.click(card as Element);
   expect(state.navigate).toHaveBeenCalledWith('/products/7');
 
+  expect(card).not.toHaveAttribute('button');
+  const details = card?.querySelector('h3 button');
+  expect(details).not.toBeNull();
+  state.navigate.mockClear();
+  fireEvent.click(details as Element);
+  expect(state.navigate).toHaveBeenCalledTimes(1);
+  expect(state.navigate).toHaveBeenCalledWith('/products/7');
+
   const signInButtons = [...baseElement.querySelectorAll('.cafebara-product-actions ion-button')].filter((button) =>
     button.textContent?.includes('Sign in'),
   );
@@ -143,4 +151,21 @@ test('adds a highlighted product to the cart for signed-in customers', async () 
   await waitFor(() => expect(state.addToCart).toHaveBeenCalledWith(7));
   expect(state.presentToast).toHaveBeenCalledWith(expect.objectContaining({ color: 'success' }));
   expect(state.navigate).not.toHaveBeenCalled();
+});
+
+test('shows a retry when home highlights fail to load', async () => {
+  vi.mocked(getHighlights).mockRejectedValueOnce(new Error('Network error'));
+  const { baseElement } = render(
+    <MemoryRouter initialEntries={['/']}>
+      <PublicHome />
+    </MemoryRouter>,
+  );
+
+  await waitFor(() => expect(baseElement.textContent).toContain('Unable to load menu highlights.'));
+  expect(baseElement.textContent).toContain('Good coffee, without the wait.');
+  const retry = [...baseElement.querySelectorAll('ion-button')].find((button) => button.textContent?.includes('Retry'));
+  expect(retry).toBeDefined();
+  fireEvent.click(retry as Element);
+  await waitFor(() => expect(baseElement.textContent).toContain('Iced Latte'));
+  expect(baseElement.textContent).not.toContain('Unable to load menu highlights.');
 });

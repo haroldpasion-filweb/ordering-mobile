@@ -26,7 +26,7 @@ tests:
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 # Cafébara theme tokens
@@ -50,6 +50,8 @@ Token changes reach the whole app, including Android WebView.
 - `--kb-*` tokens mirror web kitchen status colors; light/dark pairs stay together.
 - Rows wrap; children get `min-width:0`, long text `overflow-wrap:anywhere`.
 - Breakpoints 380/340px; `ion-text` becomes block in rows.
+- Public home widens and places the mascot beside the hero copy on larger screens; narrow layouts remain stacked.
+- The guest menu uses a branded hero and a two-column product grid on larger screens.
 
 ## Example use
 
@@ -69,6 +71,7 @@ Token changes reach the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-12-07 (fix, local): guest pages diverged from web -> narrow, plain layouts -> align hero and menu grid. Test: PublicHome, Products
 - 2026-12-02 (fix, local): welcome card and auth inputs wasted space -> align card content and theme inputs. Test: app.css.test.ts
 - 2026-12-02 (feat, local): cart thumbnails needed matching dimensions -> share favorite image styling. Test: Cart
 - 2026-12-02 (fix, local): nested list edges trapped page scrolling -> overscroll was contained -> allow scroll chaining and style reward images. Test: ScrollableList
