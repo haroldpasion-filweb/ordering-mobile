@@ -62,7 +62,7 @@ http://localhost:8100/
 3. `useEffect` calls `getHighlights()` through the public catalog service; signed-in users can rerun it with `IonRefresher`.
 4. Specials render in one `ProductCard` strip; featured items render in another; best sellers render as ranked links with an image or cup placeholder; empty strips hide.
 5. Any card tap opens `/products/:id`, where guests can read the product and reviews.
-6. The card action is `Sign in` for guests and routes to `/login` with `from` set to the detail path; signed-in cards call `addToCart` and show a toast.
+6. The card action is `Sign in` for guests and routes to `/login` with `from` set to the detail path; signed-in cards call `addToCart` and show the updated cart count with a View cart action.
 
 ## Gotchas
 
@@ -80,6 +80,7 @@ http://localhost:8100/
 
 ## Changelog
 
+- 2026-12-07 (feat, local): home Add only confirmed success -> no direct cart route -> include current count and View cart in the toast. Test: PublicHome
 - 2026-12-07 (fix, local): failed highlights disappeared -> errors were hidden -> show retry without hiding the hero. Test: PublicHome
 - 2026-12-03 (fix, local): guests could pull to refresh -> home refresher was unconditional -> show it only after sign-in. Test: PublicHome
 - 2026-12-03 (feat, local): public highlights could go stale -> one mount-only fetch -> add pull-to-refresh and best-seller images from the highlight payload. Test: PublicHome

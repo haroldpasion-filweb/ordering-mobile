@@ -1,16 +1,23 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 
+import { addToCart } from '../services/cartService';
 import { listProducts } from '../services/catalogService';
 
 import Products from './Products';
+
+const state = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  presentToast: vi.fn(),
+  addToCart: vi.fn(),
+}));
 
 vi.mock('@ionic/react', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
   return {
     ...actual,
-    useIonToast: () => [vi.fn()],
+    useIonToast: () => [state.presentToast],
     IonInput: ({
       label,
       value,
@@ -46,9 +53,10 @@ vi.mock('@ionic/react', async (importOriginal) => {
 });
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
-  return { ...actual, useNavigate: () => vi.fn() };
+  return { ...actual, useNavigate: () => state.navigate };
 });
 vi.mock('../components/AppHeader', () => ({ default: () => null }));
+vi.mock('../services/cartService', () => ({ addToCart: state.addToCart }));
 vi.mock('../services/favoriteService', () => ({
   listFavorites: vi.fn().mockResolvedValue({ favorites: [] }),
   addFavorite: vi.fn(),
@@ -65,6 +73,13 @@ vi.mock('../services/catalogService', () => ({
     ],
   }),
 }));
+
+beforeEach(() => {
+  state.navigate.mockReset();
+  state.presentToast.mockReset();
+  state.addToCart.mockReset().mockResolvedValue({ lines: [], total: '0.00', count: 1 });
+  vi.mocked(listProducts).mockClear();
+});
 
 test('shows pull-to-refresh for the signed-in menu', async () => {
   const { container } = render(<Products />);
@@ -98,4 +113,40 @@ test('menu search works with filters collapsed and preserves selected filters wh
   expect(panel).toHaveAttribute('hidden');
   fireEvent.click(search!);
   await waitFor(() => expect(listProducts).toHaveBeenLastCalledWith(expect.objectContaining({ categoryId: '1' })));
+});
+
+test('adds from the menu and offers a View cart action without navigating immediately', async () => {
+  vi.mocked(listProducts).mockResolvedValueOnce({
+    products: [
+      {
+        id: 7,
+        name: 'Iced Latte',
+        description: 'Espresso over ice',
+        price: '95.00',
+        category_id: 1,
+        category_name: 'Coffee',
+        is_featured: 0,
+        is_special: 0,
+        status: 1,
+        image_url: null,
+        rating: null,
+        stock_status: 'in',
+        stock_label: 'In stock',
+      },
+    ],
+  });
+  const { container } = render(<Products />);
+  await waitFor(() => expect(container.textContent).toContain('Iced Latte'));
+
+  const addButton = [...container.querySelectorAll('.cafebara-product-actions ion-button')].find((button) =>
+    button.textContent?.includes('Add to cart'),
+  );
+  fireEvent.click(addButton!);
+  await waitFor(() => expect(addToCart).toHaveBeenCalledWith(7));
+  const toast = state.presentToast.mock.calls[0][0];
+  expect(toast.message).toContain('1 item in your cart.');
+  expect(toast.buttons[0].text).toBe('View cart');
+  expect(state.navigate).not.toHaveBeenCalled();
+  toast.buttons[0].handler();
+  expect(state.navigate).toHaveBeenCalledWith('/cart');
 });

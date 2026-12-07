@@ -114,14 +114,14 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
     setBusy(true);
     try {
       const selected = normalizeQuantity(quantity);
-      await addToCart(product.id, selected);
+      const cart = await addToCart(product.id, selected);
       await presentToast({
-        message: `${selected} × ${product.name} added to cart.`,
+        message: `${selected} × ${product.name} added. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
         color: 'success',
         position: 'bottom',
+        buttons: [{ text: 'View cart', handler: () => navigate('/cart') }],
       });
-      navigate('/cart');
     } catch (addError) {
       await presentToast({ message: firstError(addError), duration: 2500, color: 'danger' });
     } finally {
@@ -260,7 +260,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
             )}
             <IonButton expand="block" disabled={busy || product.stock_status === 'out'} onClick={() => void add()}>
               <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Cart'}
+              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Add to cart'}
             </IonButton>
             {isGuest ? null : (
               <IonButton expand="block" fill="outline" routerLink="/cart">

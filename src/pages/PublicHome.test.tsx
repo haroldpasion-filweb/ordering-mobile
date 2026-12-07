@@ -150,7 +150,12 @@ test('adds a highlighted product to the cart for signed-in customers', async () 
 
   await waitFor(() => expect(state.addToCart).toHaveBeenCalledWith(7));
   expect(state.presentToast).toHaveBeenCalledWith(expect.objectContaining({ color: 'success' }));
+  const toast = state.presentToast.mock.calls[0][0];
+  expect(toast.message).toContain('1 item in your cart.');
+  expect(toast.buttons[0].text).toBe('View cart');
   expect(state.navigate).not.toHaveBeenCalled();
+  toast.buttons[0].handler();
+  expect(state.navigate).toHaveBeenCalledWith('/cart');
 });
 
 test('shows a retry when home highlights fail to load', async () => {

@@ -73,7 +73,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 4. Search stays visible while optional filters start collapsed; Search and Clear reload page 0.
 5. `ProductCard` renders name, price, category, badges, stock label, rating, optional heart and Add to cart; card click opens detail.
 6. `ProductDetail.load` rejects missing/invalid ids, then fetches one product by `Number(id)` plus public reviews; guests skip favorites.
-7. Guest Add routes to `/login` with `from` set to the detail path; signed-in Add normalizes the quantity, calls `addToCart` and navigates to `/cart`.
+7. Guest Add routes to `/login` with `from` set to the detail path; signed-in Add normalizes the quantity, calls `addToCart`, then offers a View cart toast action with the updated item count.
 8. For signed-in users, `IonRefresher` on the product menu and detail reruns the current loader and completes on success or failure.
 
 ## Gotchas
@@ -90,14 +90,16 @@ npm run test:unit -- src/services/catalogService.test.ts
 - Product detail is not polled; signed-in users can pull down to reload the product, favorites and reviews.
 - If favorite listing is forbidden, catalog browsing remains available and an explicit notice replaces the hearts.
 - `normalizeQuantity` falls back to 1 for blank, zero, negative or fractional input before calling the API.
+- Successful menu and detail adds stay on the current screen; the toast's View cart button navigates to `/cart`.
 
 ## Tests
 
 `catalogService.test.ts` covers filters, sort/price bounds and pages; `cartService.test.ts` covers quantity and the POST payload;
-`ProductDetail.test.tsx` covers guest and signed-in loads, Add gating and the no-request path when `id` disappears.
+`Products.test.tsx` and `ProductDetail.test.tsx` cover the View cart action after a successful add; detail also covers guest gating and invalid IDs.
 
 ## Changelog
 
+- 2026-12-07 (feat, local): product adds either gave a toast or navigated immediately -> no consistent cart shortcut -> add count-aware View cart toast actions. Test: ProductDetail, Products
 - 2026-12-07 (fix, local): guest menu differed from web -> plain intro -> show web-style mascot and heading. Test: Products
 - 2026-12-03 (fix, local): guests could pull to refresh -> catalog refreshers were unconditional -> show them only to signed-in users. Test: Products, ProductDetail
 - 2026-12-03 (feat, local): product detail had no manual refresh -> product/review state was mount-only -> expose Ionic pull-to-refresh. Test: ProductDetail

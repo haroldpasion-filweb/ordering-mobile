@@ -53,12 +53,13 @@ export default function PublicHome(): React.JSX.Element {
 
     setAdding(product.id);
     try {
-      await addToCart(product.id);
+      const cart = await addToCart(product.id);
       await presentToast({
-        message: `${product.name} added to your cart.`,
+        message: `${product.name} added to your cart. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
         color: 'success',
         position: 'bottom',
+        buttons: [{ text: 'View cart', handler: () => navigate('/cart') }],
       });
     } catch (error) {
       await presentToast({ message: firstError(error), duration: 2500, color: 'danger' });
