@@ -9,7 +9,6 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonMenuButton,
   IonPopover,
   IonTitle,
   IonToolbar,
@@ -50,7 +49,7 @@ interface QuickLink {
 }
 
 const QUICK_LINKS: QuickLink[] = [
-  { label: 'Menu', path: '/products', icon: cafeOutline},
+  { label: 'Menu', path: '/products', icon: cafeOutline },
   { label: 'My cart', path: '/cart', icon: cartOutline, count: 'cart' },
   { label: 'Orders', path: '/orders', icon: receiptOutline, count: 'orders' },
   { label: 'My rewards', path: '/rewards', icon: giftOutline, count: 'rewards' },
@@ -110,8 +109,11 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
     <IonHeader>
       <IonToolbar className="cafebara-toolbar">
         <IonButtons slot="start">
-          <IonMenuButton menu="main" />
-          {backHref ? <IonBackButton className="cafebara-back-button" defaultHref={backHref} /> : null}
+          {backHref ? (
+            <IonBackButton className="cafebara-back-button" defaultHref={backHref} />
+          ) : (
+            <img className="cafebara-toolbar-logo" src="/Cafebara_logo-320.png" alt="" aria-hidden="true" />
+          )}
         </IonButtons>
         <IonTitle className="cafebara-toolbar-title">{title}</IonTitle>
         <IonButtons slot="end">
@@ -123,6 +125,21 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
           >
             <IonIcon aria-hidden="true" icon={theme === 'dark' ? sunnyOutline : moonOutline} />
           </IonButton>
+          {showQuickNav ? (
+            <IonButton
+              fill="clear"
+              routerLink="/notifications"
+              className="cafebara-bell-button"
+              aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            >
+              <IonIcon aria-hidden="true" icon={notificationsOutline} />
+              {unread > 0 ? (
+                <IonBadge className="cafebara-bell-badge" color="danger" aria-hidden="true">
+                  {unread > 99 ? '99+' : unread}
+                </IonBadge>
+              ) : null}
+            </IonButton>
+          ) : null}
           {showQuickNav ? (
             <IonButton
               className="cafebara-more-button"

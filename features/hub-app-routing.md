@@ -1,41 +1,42 @@
 ---
 slug: hub-app-routing
-title: App routing and drawer shell
+title: App routing and bottom-tab shell
 kind: hub
 domain: shared
 area: shared
 status: active
-summary: Route table, auth gate and side drawer in one file; all screen paths declared there.
+summary: Route table, auth gate and bottom tab bar in one file; all screen paths declared there.
 aliases: []
 implicit: [all features]
 exposed_as: default App component and route paths in src/App.tsx
 files:
   - src/App.tsx
+  - src/components/BottomNav.tsx
   - src/main.tsx
   - package.json
 tests:
   - src/App.test.tsx
 data: []
 config: []
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
-# App routing and drawer shell
+# App routing and bottom-tab shell
 
 ## Summary
 
-`App.tsx` owns the router, drawer, protected route group and startup loading state. `main.tsx` mounts
+`App.tsx` owns the router, the `Shell` (content + `BottomNav`), protected route group and startup loading state. `main.tsx` mounts
 it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Contract
 
 - Public: `/` renders `PublicShell > PublicHome`; `/login` and `/register` render auth screens.
-- Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests get `PublicShell` (drawer: Home/Menu/Sign in/Create account), signed-in users get `ProtectedShell`.
+- Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests get `PublicShell` (tabs: Home/Menu/Contact/Sign in), signed-in users get `ProtectedShell`.
 - Protected: `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/account`, `/account/settings`, `/rewards`, `/favorites`, `/notifications`.
 - `/*` renders `ProtectedShell` inside `RequireAuth`, so private count requests start only after authentication.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
-- `IonMenu menuId="main"` with `#main-content`; public/protected shells render page directly in `#main-content`; protected catch-all uses `IonRouterOutlet` inside it.
-- Drawer: Browse menu, My cart, Orders, My rewards, Saved favorites, Notifications, Account. Cart/Notifications show primary count badges; Account → Edit account opens settings.
+- `Shell` = `.cafebara-shell` flex column: `#main-content` (flex 1) above `BottomNav`; no `IonMenu`. Public/protected catalog shells render the page directly in `#main-content`; protected catch-all uses `IonRouterOutlet` inside it.
+- `BottomNav` tabs (signed in): Menu, Cart, Orders, Saved, Account. Cart/Orders/Saved show count badges; Rewards and Notifications highlight Account and are reached from the header bell/popover. It hides on `/checkout` and `/products/:id`.
 - My rewards displays the server's affordable, permission-gated reward count.
 - Android npm scripts build and sync Vite assets before Gradle APK builds or Capacitor device deployment.
 
@@ -56,6 +57,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-08 (change, bottom-nav): side drawer felt desktop-like -> replaced IonMenu with BottomNav tab bar, header logo + bell, category chips on Menu. Test: App.test.tsx
 - 2026-12-07 (fix, local): guest back navigation fetched private counts -> guard ran inside shell -> guard shell before mounting. Test: App.test.tsx
 - 2026-12-02 (feat, local): redeemable rewards had no drawer badge -> count was absent -> display the server count. Test: AppHeader
 - 2026-12-01 (feat, local): Android builds required manual commands -> add npm scripts for APK builds and device previews. Test: android:build:debug

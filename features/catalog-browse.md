@@ -31,7 +31,7 @@ connections:
 hubs:
   - hub-api-client: listProducts/getProduct unwrap the envelope and pagination meta
   - hub-ui-components: ProductCard and StateViews render every item and state
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Catalog browsing
@@ -102,6 +102,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Changelog
 
+- 2026-12-08 (feat, bottom-nav): menu opened with a plain title -> no quick category access -> greeting hero and category chips that apply the filter instantly. Test: Products
 - 2026-12-07 (feat, local): product browsing was one tall column and home shortcuts lost filters -> cards were not compact and URLs were not read -> add responsive grid and query-backed search. Test: Products
 - 2026-12-07 (fix, local): guest menu differed from web -> plain intro -> show web-style mascot and heading. Test: Products
 - 2026-12-03 (fix, local): guests could pull to refresh -> catalog refreshers were unconditional -> show them only to signed-in users. Test: Products, ProductDetail

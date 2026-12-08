@@ -20,6 +20,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import ProductCard from '../components/ProductCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
+import { useOptionalAuth } from '../context/AuthContext';
 import { useAppToast } from '../hooks/useAppToast';
 import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
@@ -31,11 +32,23 @@ interface Props {
   publicView?: boolean;
 }
 
+function greeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function firstName(name?: string): string {
+  return (name ?? '').trim().split(/\s+/)[0] || 'Friend';
+}
+
 export default function Products({ publicView = false }: Props): React.JSX.Element {
   const navigate = useNavigate();
   const location = useLocation();
   const initialQuery = new URLSearchParams(location.search);
   const [presentToast] = useAppToast();
+  const user = useOptionalAuth()?.user;
   const [products, setProducts] = useState<Product[]>([]);
   const [highlights, setHighlights] = useState<ProductHighlights | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -144,6 +157,16 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     setActiveMinAmount('');
     setActiveMaxAmount('');
     setActiveSort('name');
+  }
+
+  function selectCategory(id: string) {
+    const params = new URLSearchParams(location.search);
+    if (id) params.set('category_id', id);
+    else params.delete('category_id');
+    const search = params.toString();
+    navigate(`/products${search ? `?${search}` : ''}`, { replace: true });
+    setCategoryId(id);
+    setActiveCategory(id);
   }
 
   async function loadMore() {
@@ -258,26 +281,52 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     <IonPage>
       <AppHeader title="Menu" publicRoute={publicView} />
       <IonContent className={publicView ? 'ion-padding cafebara-public-menu' : 'ion-padding'}>
-        <div className={publicView ? 'cafebara-intro cafebara-menu-intro' : 'cafebara-intro'}>
-          <IonText>
-            {publicView ? <p className="cafebara-menu-intro-label">Cafébara menu</p> : null}
-            <h1>{publicView ? 'Find your next favorite.' : 'Cafébara menu'}</h1>
-            <p>
-              {publicView
-                ? 'Browse active drinks and bites. Sign in to add items to your cart.'
-                : 'Fresh coffee and pastries, made for your day.'}
-            </p>
-          </IonText>
-          {publicView ? <IonButton routerLink="/login">Sign in to order</IonButton> : null}
-          {publicView ? (
+        {publicView ? null : (
+          <div className="cafebara-hero">
+            <p className="cafebara-hero-kicker">{greeting()}</p>
+            <h1>{firstName(user?.full_name || user?.username)}, ready to order?</h1>
+            <p>Fresh coffee and pastries, made for your day.</p>
+          </div>
+        )}
+        {publicView ? (
+          <div className="cafebara-intro cafebara-menu-intro">
+            <IonText>
+              <p className="cafebara-menu-intro-label">Cafébara menu</p>
+              <h1>Find your next favorite.</h1>
+              <p>Browse active drinks and bites. Sign in to add items to your cart.</p>
+            </IonText>
+            <IonButton routerLink="/login">Sign in to order</IonButton>
             <img className="cafebara-menu-intro-logo" src="/Cafebara_logo-320.png" alt="" aria-hidden="true" />
-          ) : null}
-        </div>
+          </div>
+        ) : null}
         {!publicView && (
           <IonRefresher slot="fixed" onIonRefresh={(event) => void load().finally(() => event.detail.complete())}>
             <IonRefresherContent />
           </IonRefresher>
         )}
+        {categories.length > 0 ? (
+          <div className="cafebara-chips" role="group" aria-label="Menu categories">
+            <button
+              type="button"
+              className={activeCategory === '' ? 'cafebara-chip is-active' : 'cafebara-chip'}
+              aria-pressed={activeCategory === ''}
+              onClick={() => selectCategory('')}
+            >
+              All
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                className={activeCategory === String(category.id) ? 'cafebara-chip is-active' : 'cafebara-chip'}
+                aria-pressed={activeCategory === String(category.id)}
+                onClick={() => selectCategory(String(category.id))}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="cafebara-menu-filters">
           <IonInput
             label="Search the menu"
