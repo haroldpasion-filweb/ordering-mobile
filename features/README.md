@@ -43,7 +43,7 @@ depends on or feeds; the reason for each link, entry points, flow, tests and got
 | slug | file | contract |
 |---|---|---|
 | hub-api-client | features/hub-api-client.md | One fetch wrapper adds bearer tokens, FormData/JSON bodies, unwraps envelope and normalizes errors. |
-| hub-app-routing | features/hub-app-routing.md | Route table, auth gate and side drawer in one file; all screen paths declared there. |
+| hub-app-routing | features/hub-app-routing.md | Route table, auth gate and bottom tab bar in one file; all screen paths declared there. |
 | hub-theme | features/hub-theme.md | Ionic tokens, logo, Android icons and cafebara-* classes mirror web. |
 | hub-ui-components | features/hub-ui-components.md | Shared header, states, product card, rating stars and status badge define every screen. |
 

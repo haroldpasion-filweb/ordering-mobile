@@ -11,6 +11,7 @@ implicit: [all features]
 exposed_as: named/default imports from src/components/
 files:
   - src/components/AppHeader.tsx
+  - src/components/BottomNav.tsx
   - src/components/StateViews.tsx
   - src/components/ProductCard.tsx
   - src/components/RatingStars.tsx
@@ -28,7 +29,7 @@ tests:
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Shared UI components
@@ -72,6 +73,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Changelog
 
+- 2026-12-08 (feat, bottom-nav): AppHeader had a drawer button -> replaced by brand logo, bell link to Notifications; new BottomNav component. Test: App.test.tsx
 - 2026-12-07 (fix, local): status pills used Ionic defaults -> status colors diverged by screen -> use the shared semantic status tones. Test: StatusBadge
 - 2026-12-07 (fix, local): card nested action buttons inside a button -> separate accessible product title control. Test: PublicHome
 - 2026-12-03 (fix, local): rapid Add dropped the second success toast -> every page called IonToast directly -> route all presenters through a shared queue. Test: useAppToast
