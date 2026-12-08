@@ -93,7 +93,7 @@ export default function Orders(): React.JSX.Element {
           </div>
         </div>
         {loading ? (
-          <LoadingState label="Loading orders…" />
+          <LoadingState variant="rows" label="Loading orders…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : orders.length === 0 ? (

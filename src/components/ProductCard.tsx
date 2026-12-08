@@ -30,7 +30,12 @@ export default function ProductCard({
   return (
     <IonCard className="cafebara-product-card" onClick={onOpen}>
       {product.image_url ? (
-        <img className="cafebara-product-image" src={assetUrl(product.image_url) ?? undefined} alt={product.name} loading="lazy" />
+        <img
+          className="cafebara-product-image"
+          src={assetUrl(product.image_url) ?? undefined}
+          alt={product.name}
+          loading="lazy"
+        />
       ) : null}
       <IonCardContent>
         <div className="cafebara-product-labels">
@@ -93,7 +98,12 @@ export default function ProductCard({
                 onToggleFavorite();
               }}
             >
-              <IonIcon aria-hidden="true" icon={favorite ? heart : heartOutline} />
+              <IonIcon
+                key={favorite ? 'on' : 'off'}
+                aria-hidden="true"
+                className={favorite ? 'cafebara-heart-pop' : undefined}
+                icon={favorite ? heart : heartOutline}
+              />
             </IonButton>
           ) : null}
           <IonButton

@@ -85,7 +85,7 @@ export default function Cart(): React.JSX.Element {
       <AppHeader title="Cart" backHref="/products" />
       <IonContent className="ion-padding">
         {loading ? (
-          <LoadingState label="Loading cart…" />
+          <LoadingState variant="rows" label="Loading cart…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : !cart || cart.lines.length === 0 ? (

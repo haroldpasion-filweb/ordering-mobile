@@ -26,6 +26,7 @@ import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart } from '../services/cartService';
 import { getHighlights, listCategories, listProducts } from '../services/catalogService';
 import { addFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
+import { successFeedback } from '../services/haptics';
 import type { Category, PaginationMeta, Product, ProductHighlights } from '../services/types';
 
 interface Props {
@@ -201,6 +202,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
     setAdding(product.id);
     try {
       const cart = await addToCart(product.id);
+      successFeedback();
       await presentToast({
         message: `${product.name} added to your cart. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
@@ -404,7 +406,7 @@ export default function Products({ publicView = false }: Props): React.JSX.Eleme
         </div>
         {favoriteAccessDenied ? <p>Favorites are unavailable for your account.</p> : null}
         {loading ? (
-          <LoadingState label="Loading menu…" />
+          <LoadingState variant="cards" label="Loading menu…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : products.length === 0 ? (

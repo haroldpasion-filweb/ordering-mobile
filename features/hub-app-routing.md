@@ -36,7 +36,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 - `/*` renders `ProtectedShell` inside `RequireAuth`, so private count requests start only after authentication.
 - `RequireAuth` shows `LoadingState` until `AuthProvider.ready`, then redirects to `/login`.
 - `Shell` = `.cafebara-shell` flex column: `#main-content` (flex 1) above `BottomNav`; no `IonMenu`. Public/protected catalog shells render the page directly in `#main-content`; protected catch-all uses `IonRouterOutlet` inside it.
-- `BottomNav` tabs (signed in): Menu, Cart, Orders, Saved, Account. Cart/Orders/Saved show count badges; Rewards and Notifications highlight Account and are reached from the header bell/popover. It hides on `/checkout` and `/products/:id`.
+- `BottomNav` tabs (signed in): Menu, Cart, Orders, Saved, Account. Cart/Orders/Saved show count badges; Rewards and Notifications highlight Account and are reached from the header bell (Notifications) and the Account screen's My rewards row. It hides on `/checkout` and `/products/:id`.
 - My rewards displays the server's affordable, permission-gated reward count.
 - Android npm scripts build and sync Vite assets before Gradle APK builds or Capacitor device deployment.
 
@@ -57,6 +57,7 @@ it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Changelog
 
+- 2026-12-08 (change, loading): startup used a spinner -> LoadingState variant="splash" shows the brewing cup. Test: App.test.tsx
 - 2026-12-08 (change, bottom-nav): side drawer felt desktop-like -> replaced IonMenu with BottomNav tab bar, header logo + bell, category chips on Menu. Test: App.test.tsx
 - 2026-12-07 (fix, local): guest back navigation fetched private counts -> guard ran inside shell -> guard shell before mounting. Test: App.test.tsx
 - 2026-12-02 (feat, local): redeemable rewards had no drawer badge -> count was absent -> display the server count. Test: AppHeader

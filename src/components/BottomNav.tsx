@@ -18,6 +18,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useHeaderCounts } from '../hooks/useHeaderCounts';
+import { tapFeedback } from '../services/haptics';
 
 type Badge = 'cart' | 'orders' | 'favorites';
 
@@ -86,13 +87,14 @@ export default function BottomNav({ signedIn }: Props): React.JSX.Element | null
                 aria-current={active ? 'page' : undefined}
                 aria-label={count > 0 ? `${tab.label}, ${count}` : tab.label}
                 onClick={() => {
+                  tapFeedback();
                   if (!active) navigate(tab.path);
                 }}
               >
                 <span className="cafebara-tab-icon">
                   <IonIcon aria-hidden="true" icon={active ? tab.activeIcon : tab.icon} />
                   {count > 0 ? (
-                    <IonBadge color="danger" className="cafebara-tab-badge" aria-hidden="true">
+                    <IonBadge key={count} color="danger" className="cafebara-tab-badge" aria-hidden="true">
                       {count > 99 ? '99+' : count}
                     </IonBadge>
                   ) : null}
