@@ -32,7 +32,6 @@ hubs:
   - hub-api-client: listProducts/getProduct unwrap the envelope and pagination meta
   - hub-ui-components: ProductCard and StateViews render every item and state
 updated: 2026-12-08
-updated: 2026-12-08
 ---
 
 # Catalog browsing

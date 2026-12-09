@@ -1,19 +1,16 @@
 ---
 slug: hub-app-routing
 title: App routing and bottom-tab shell
-title: App routing and bottom-tab shell
 kind: hub
 domain: shared
 area: shared
 status: active
-summary: Route table, auth gate and bottom tab bar in one file; all screen paths declared there.
 summary: Route table, auth gate and bottom tab bar in one file; all screen paths declared there.
 aliases: []
 implicit: [all features]
 exposed_as: default App component and route paths in src/App.tsx
 files:
   - src/App.tsx
-  - src/components/BottomNav.tsx
   - src/components/BottomNav.tsx
   - src/main.tsx
   - package.json
@@ -22,22 +19,18 @@ tests:
 data: []
 config: []
 updated: 2026-12-08
-updated: 2026-12-08
 ---
 
-# App routing and bottom-tab shell
 # App routing and bottom-tab shell
 
 ## Summary
 
-`App.tsx` owns the router, the `Shell` (content + `BottomNav`), protected route group and startup loading state. `main.tsx` mounts
 `App.tsx` owns the router, the `Shell` (content + `BottomNav`), protected route group and startup loading state. `main.tsx` mounts
 it under `React.StrictMode`. A screen missing from this file is unreachable.
 
 ## Contract
 
 - Public: `/` renders `PublicShell > PublicHome`; `/login` and `/register` render auth screens.
-- Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests get `PublicShell` (tabs: Home/Menu/Contact/Sign in), signed-in users get `ProtectedShell`.
 - Catalog: `/products` and `/products/:id` use `PublicWhenGuest`; guests get `PublicShell` (tabs: Home/Menu/Contact/Sign in), signed-in users get `ProtectedShell`.
 - Protected: `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/account`, `/account/settings`, `/rewards`, `/favorites`, `/notifications`.
 - `/*` renders `ProtectedShell` inside `RequireAuth`, so private count requests start only after authentication.
