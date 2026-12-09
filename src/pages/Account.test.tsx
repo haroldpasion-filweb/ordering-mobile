@@ -32,7 +32,7 @@ vi.mock('../services/loyaltyService', () => ({
   tierProgress: vi.fn().mockReturnValue({ percent: 0, remaining: 100, nextTier: 'Silver' }),
 }));
 
-test('welcome card places the profile photo beside the role and retains both actions', async () => {
+test('welcome card shows the photo and the account links replace the duplicate nav buttons', async () => {
   const { container } = render(<Account />);
   await act(async () => {
     state.enter?.();
@@ -42,7 +42,8 @@ test('welcome card places the profile photo beside the role and retains both act
     'src',
     'blob:photo',
   );
-  const actions = container.querySelector('.cafebara-welcome-actions');
-  expect(actions?.textContent).toContain('Browse menu');
-  expect(actions?.textContent).toContain('View orders');
+  const actions = container.querySelector('.cafebara-account-links');
+  expect(container.querySelector('.cafebara-welcome-actions')).toBeNull();
+  expect(actions?.textContent).toContain('My rewards');
+  expect(actions?.textContent).toContain('Edit account');
 });

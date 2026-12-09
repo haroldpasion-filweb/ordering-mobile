@@ -291,7 +291,7 @@ export default function Notifications(): React.JSX.Element {
           </IonButton>
         </div>
         {loading ? (
-          <LoadingState label="Loading notifications…" />
+          <LoadingState variant="rows" label="Loading notifications…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load(0)} />
         ) : notifications.length === 0 ? (

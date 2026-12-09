@@ -102,6 +102,7 @@ npm run test:unit -- src/services/catalogService.test.ts
 
 ## Changelog
 
+- 2026-12-08 (feat, mobile-redesign): product detail had a plain quantity field -> no drink choices -> stepper, option chips with live price, sticky Add to cart; selection sent as options. Test: drinkOptions.test.ts
 - 2026-12-08 (feat, bottom-nav): menu opened with a plain title -> no quick category access -> greeting hero and category chips that apply the filter instantly. Test: Products
 - 2026-12-07 (feat, local): product browsing was one tall column and home shortcuts lost filters -> cards were not compact and URLs were not read -> add responsive grid and query-backed search. Test: Products
 - 2026-12-07 (fix, local): guest menu differed from web -> plain intro -> show web-style mascot and heading. Test: Products

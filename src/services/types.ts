@@ -57,6 +57,8 @@ export interface Product {
   rating: { average: number; count: number } | null;
   stock_status: 'in' | 'low' | 'out';
   stock_label: string;
+  /** Option groups for drinks; null or missing for items that cannot be customized. */
+  customization?: CustomizationGroup[] | null;
 }
 
 export interface Category {
@@ -77,10 +79,31 @@ export interface ProductHighlights {
   best_sellers: BestSeller[];
 }
 
+/** Drink customization chosen by the customer: one value per group, a list for multi-select groups. */
+export type DrinkSelection = Record<string, string | string[]>;
+
+export interface CustomizationChoice {
+  value: string;
+  label: string;
+  /** Price change in pesos as a decimal string; negative for a discount. */
+  price: string;
+}
+
+export interface CustomizationGroup {
+  key: string;
+  label: string;
+  multiple: boolean;
+  default: string | string[];
+  choices: CustomizationChoice[];
+}
+
 export interface CartLine {
   product: Pick<Product, 'id' | 'name' | 'price'> & { image_url?: string | null };
   quantity: number;
+  unit_price?: string;
   subtotal: string;
+  options?: DrinkSelection | null;
+  options_label?: string;
 }
 
 export interface CartSummary {
@@ -96,6 +119,8 @@ export interface OrderItem {
   quantity: number;
   unit_price: string;
   subtotal: string;
+  options?: DrinkSelection | null;
+  options_label?: string;
 }
 
 export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'ready_for_pickup' | 'completed' | 'cancelled';

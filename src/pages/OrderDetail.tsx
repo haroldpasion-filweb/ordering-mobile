@@ -196,6 +196,7 @@ export default function OrderDetail(): React.JSX.Element {
                 <IonItem key={item.id}>
                   <IonLabel>
                     <h3>{item.product_name}</h3>
+                    {item.options_label ? <p className="cafebara-line-options">{item.options_label}</p> : null}
                     <p>
                       {item.quantity} × ₱{Number(item.unit_price).toFixed(2)}
                     </p>

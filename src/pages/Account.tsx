@@ -1,7 +1,11 @@
 import {
+  IonBadge,
   IonButton,
   IonContent,
   IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
   IonPage,
   IonProgressBar,
   IonText,
@@ -10,6 +14,7 @@ import {
 import {
   cashOutline,
   createOutline,
+  giftOutline,
   heartOutline,
   logOutOutline,
   personCircleOutline,
@@ -109,19 +114,28 @@ export default function Account(): React.JSX.Element {
             <h1>Welcome, {user?.full_name ?? 'there'}!</h1>
             <p>Find a favorite, place an order, and follow its progress.</p>
           </IonText>
-          <div className="cafebara-welcome-actions">
-            <IonButton fill="solid" onClick={() => navigate('/products')}>
-              Browse menu
-            </IonButton>
-            <IonButton fill="outline" onClick={() => navigate('/orders')}>
-              View orders
-            </IonButton>
-          </div>
         </section>
-        <IonButton className="mb-2" expand="block" fill="outline" onClick={() => navigate('/account/settings')}>
-          <IonIcon aria-hidden="true" icon={createOutline} slot="start" />
-          Edit account
-        </IonButton>
+        <IonList lines="none" className="cafebara-account-links">
+          <IonItem button detail routerLink="/rewards">
+            <IonIcon aria-hidden="true" icon={giftOutline} slot="start" />
+            <IonLabel>
+              <h3>My rewards</h3>
+              <p>Redeem points for free treats</p>
+            </IonLabel>
+            {loyalty && (loyalty.redeemable_rewards ?? 0) > 0 ? (
+              <IonBadge slot="end" color="primary">
+                {loyalty.redeemable_rewards} ready
+              </IonBadge>
+            ) : null}
+          </IonItem>
+          <IonItem button detail routerLink="/account/settings">
+            <IonIcon aria-hidden="true" icon={createOutline} slot="start" />
+            <IonLabel>
+              <h3>Edit account</h3>
+              <p>Name, photo and password</p>
+            </IonLabel>
+          </IonItem>
+        </IonList>
         {loading ? (
           <LoadingState label="Loading your account…" />
         ) : error || !summary || !loyalty || !progress ? (

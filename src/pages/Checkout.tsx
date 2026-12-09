@@ -96,9 +96,12 @@ function CheckoutLines({ cart }: { cart: CartSummary }) {
     <div className="cafebara-checkout-lines">
       {cart.lines.map((line) => (
         <div className="cafebara-checkout-line" key={line.product.id}>
-          <span>{line.product.name}</span>
           <span>
-            {line.quantity} × ₱{Number(line.product.price).toFixed(2)}
+            {line.product.name}
+            {line.options_label ? <small className="cafebara-line-options">{line.options_label}</small> : null}
+          </span>
+          <span>
+            {line.quantity} × ₱{Number(line.unit_price ?? line.product.price).toFixed(2)}
           </span>
           <strong>₱{Number(line.subtotal).toFixed(2)}</strong>
         </div>

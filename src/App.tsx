@@ -51,7 +51,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (!ready) {
-    return <LoadingState label="Starting Cafébara…" />;
+    return <LoadingState variant="splash" label="Starting Cafébara…" />;
   }
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
@@ -109,7 +109,7 @@ function PublicWhenGuest({
 }): React.JSX.Element {
   const { user, ready } = useAuth();
   if (!ready) {
-    return <LoadingState label="Starting Cafébara…" />;
+    return <LoadingState variant="splash" label="Starting Cafébara…" />;
   }
   return user ? <ProtectedShell view={protectedView} /> : <PublicShell view={children} />;
 }
