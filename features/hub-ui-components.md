@@ -12,6 +12,7 @@ exposed_as: named/default imports from src/components/
 files:
   - src/components/AppHeader.tsx
   - src/components/BottomNav.tsx
+  - src/components/BottomNav.tsx
   - src/components/StateViews.tsx
   - src/components/ProductCard.tsx
   - src/components/RatingStars.tsx
@@ -30,6 +31,7 @@ tests:
 data: []
 config: []
 updated: 2026-12-08
+updated: 2026-12-08
 ---
 
 # Shared UI components
@@ -41,7 +43,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 
 ## Contract
 
-- `AppHeader({title, actions?, publicRoute?, backHref?})` → toolbar with drawer, toggle, actions, popover and optional back.
+- `AppHeader({title, actions?, publicRoute?, backHref?})` → toolbar with logo (or back button), theme toggle, actions and a bell link to Notifications with unread badge; no menu or popover.
 - `backHref` adds `IonBackButton` before the drawer and hides the brand lockup on narrow toolbars.
 - Quick nav shows account, loyalty, links and sign out; links show their individual counts.
 - Three-dot popover uses `cafebara-quick-nav-popover`, clamps to the viewport and wraps account/loyalty text.
@@ -49,7 +51,7 @@ the review score and `StatusBadge` the order status. Reuse them before adding ma
 - `useAppToast()` queues Ionic toasts so rapid actions wait for the visible toast to dismiss.
 - The account menu badge sums cart, active orders, affordable rewards and unread notifications; links retain individual counts.
 - `publicRoute` or `/`, `/login` and `/register` hides quick nav and skips polling.
-- `LoadingState({label?})`, `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
+- `LoadingState({label?, variant?: 'brew'|'cards'|'rows'|'splash'})` (brewing-cup loader, skeleton cards/rows, full-screen splash), `ErrorState({message, onRetry?})`, `EmptyState({title, message, action?})`.
 - `ProductCard({product, onOpen, onAdd, addLabel?, busy?, favorite?, favoriteBusy?, onToggleFavorite?})`: opens detail via card or keyboard-accessible title; add/heart stop propagation.
 - `RatingStars({rating})`: five star states or `No reviews yet`.
 - `StatusBadge({status})`: maps `OrderStatus` to `STATUS_LABELS` and the shared semantic `data-tone` palette.
