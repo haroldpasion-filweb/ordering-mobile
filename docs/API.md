@@ -56,7 +56,7 @@ clamped by the backend (currently 9), so do not assume a custom page size is hon
 | PATCH | `/cart/items/{id}` | bearer | `cartService.updateCartItem` |
 | DELETE | `/cart/items/{id}` | bearer | `cartService.removeCartItem` |
 | DELETE | `/cart` | bearer | `cartService.clearCart` |
-| POST | `/orders` | bearer | `orderService.placeOrder` |
+| POST | `/orders` | bearer | `orderService.placeOrder` (sends a per-visit `checkout_token`) |
 | GET | `/orders?page={n}&status={status}` | bearer | `orderService.listOrders`; status is an order status or `active` |
 | GET | `/orders/{id}` | bearer | `orderService.getOrder` |
 | POST | `/orders/{id}/cancel` | bearer | `orderService.cancelOrder` |

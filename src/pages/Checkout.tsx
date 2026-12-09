@@ -1,5 +1,5 @@
 import { IonButton, IonContent, IonPage, IonText, useIonViewWillEnter } from '@ionic/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AppHeader from '../components/AppHeader';
@@ -17,6 +17,8 @@ export default function Checkout(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // One token per checkout visit, so a retry after a lost response does not order twice.
+  const checkoutToken = useRef(crypto.randomUUID());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -31,6 +33,7 @@ export default function Checkout(): React.JSX.Element {
   }, []);
 
   useIonViewWillEnter(() => {
+    checkoutToken.current = crypto.randomUUID();
     void load();
   });
 
@@ -43,6 +46,7 @@ export default function Checkout(): React.JSX.Element {
     try {
       const order = await placeOrder(
         cart.lines.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
+        checkoutToken.current,
       );
       try {
         await clearCart();

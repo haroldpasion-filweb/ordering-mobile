@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 
+import type * as NotificationService from '../services/notificationService';
 import { listNotifications, markRead } from '../services/notificationService';
 import type { AppNotification } from '../services/types';
 
