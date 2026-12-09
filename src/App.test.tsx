@@ -6,21 +6,13 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
 
 const state = vi.hoisted(() => ({
-  closeMenu: vi.fn(),
   user: { id: 1 } as { id: number } | null,
   getLoyalty: vi.fn().mockResolvedValue(null),
 }));
 
-vi.mock('@ionic/core/components', async (importOriginal) => {
-  const actual = (await importOriginal()) as Record<string, unknown>;
-  return {
-    ...actual,
-    menuController: { ...((actual.menuController as object) ?? {}), close: state.closeMenu },
-  };
-});
-
 vi.mock('./context/AuthContext', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
+  useOptionalAuth: () => ({ user: state.user }),
   useAuth: () => ({
     user: state.user,
     ready: true,
@@ -58,7 +50,6 @@ vi.mock('./services/themeService', () => ({
 }));
 
 beforeEach(() => {
-  state.closeMenu.mockReset();
   state.getLoyalty.mockClear();
   state.user = { id: 1 };
   window.history.pushState({}, '', '/');
@@ -86,39 +77,40 @@ test('renders without crashing', () => {
   expect(baseElement).toBeDefined();
 });
 
-test('closes the drawer when a menu link is tapped', () => {
-  window.history.pushState({}, '', '/cart');
+test('bottom navigation replaces the side drawer and navigates between tabs', async () => {
+  window.history.pushState({}, '', '/products');
   const { baseElement } = render(<App />);
 
-  const link = [...baseElement.querySelectorAll('ion-menu ion-item')].find((item) =>
-    item.textContent?.includes('My cart'),
-  );
-  expect(link).toBeDefined();
-  fireEvent.click(link as Element);
+  expect(baseElement.querySelector('ion-menu')).toBeNull();
+  const nav = baseElement.querySelector('nav.cafebara-bottom-nav');
+  expect(nav).not.toBeNull();
+  const tabs = [...(nav as Element).querySelectorAll('button.cafebara-tab')];
+  expect(tabs.map((tab) => tab.querySelector('.cafebara-tab-label')?.textContent)).toEqual([
+    'Menu',
+    'Cart',
+    'Orders',
+    'Saved',
+    'Account',
+  ]);
+  expect(tabs[0]).toHaveAttribute('aria-current', 'page');
 
-  expect(state.closeMenu).toHaveBeenCalledWith('main');
+  fireEvent.click(tabs[4] as Element);
+  await waitFor(() => expect(window.location.pathname).toBe('/account'));
 });
 
 test('signed-in catalog renders the page directly without a nested outlet', () => {
   window.history.pushState({}, '', '/products');
   const { baseElement } = render(<App />);
 
-  expect(baseElement.querySelector('#main-content .cafebara-intro')).not.toBeNull();
+  expect(baseElement.querySelector('#main-content .cafebara-hero')).not.toBeNull();
   expect(baseElement.querySelector('#main-content ion-router-outlet')).toBeNull();
 });
 
-test('drawer shows primary cart and unread badges', async () => {
+test('tab bar shows the cart badge', async () => {
   window.history.pushState({}, '', '/products');
   const { baseElement } = render(<App />);
 
-  const cartLink = [...baseElement.querySelectorAll('ion-menu ion-item')].find((item) =>
-    item.textContent?.includes('My cart'),
-  );
-  const notificationLink = [...baseElement.querySelectorAll('ion-menu ion-item')].find((item) =>
-    item.textContent?.includes('Notifications'),
-  );
   await waitFor(() => {
-    expect(cartLink?.querySelector('ion-badge')).toHaveClass('cafebara-count-badge');
-    expect(notificationLink?.querySelector('ion-badge')).toHaveClass('cafebara-count-badge');
+    expect(baseElement.querySelector('.cafebara-tab-badge')?.textContent).toBe('2');
   });
 });

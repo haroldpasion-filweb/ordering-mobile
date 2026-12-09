@@ -36,14 +36,14 @@ depends on or feeds; the reason for each link, entry points, flow, tests and got
 | customer-dashboard | Account shows web welcome panel, spend/favorites/loyalty KPIs and progress. | auth-session, loyalty-rewards, favorites-manage |
 | favorites-manage | Favorites screen and product heart let customers save products and remove saved ones. | catalog-browse, customer-dashboard |
 | loyalty-rewards | Rewards shows tier progress and points, redeems treats and lists the loyalty ledger. | customer-dashboard, order-tracking |
-| notifications-inbox | Inbox lists notifications with unread count, mark-read, delete and screen links. | customer-dashboard, catalog-browse |
+| notifications-inbox | Bell dropdown previews unread; inbox lists, marks read, deletes and opens notifications. | customer-dashboard, catalog-browse |
 | reviews-rate | Product detail shows ratings to guests and lets customers review completed orders. | catalog-browse, order-tracking |
 
 ## shared (hubs)
 | slug | file | contract |
 |---|---|---|
 | hub-api-client | features/hub-api-client.md | One fetch wrapper adds bearer tokens, FormData/JSON bodies, unwraps envelope and normalizes errors. |
-| hub-app-routing | features/hub-app-routing.md | Route table, auth gate and side drawer in one file; all screen paths declared there. |
+| hub-app-routing | features/hub-app-routing.md | Route table, auth gate and bottom tab bar in one file; all screen paths declared there. |
 | hub-theme | features/hub-theme.md | Ionic tokens, logo, Android icons and cafebara-* classes mirror web. |
 | hub-ui-components | features/hub-ui-components.md | Shared header, states, product card, rating stars and status badge define every screen. |
 

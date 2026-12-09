@@ -1,5 +1,5 @@
 import { request } from './api';
-import type { CartSummary } from './types';
+import type { CartSummary, DrinkSelection } from './types';
 
 export function getCart(): Promise<CartSummary> {
   return request<CartSummary>('/cart');
@@ -15,11 +15,15 @@ export function normalizeQuantity(value: string | number): number {
   return Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
 }
 
-export async function addToCart(productId: number, quantity = 1): Promise<CartSummary> {
+export async function addToCart(productId: number, quantity = 1, options?: DrinkSelection): Promise<CartSummary> {
   return notifyCartChange(
     await request<CartSummary>('/cart/items', {
       method: 'POST',
-      body: { product_id: productId, quantity: normalizeQuantity(quantity) },
+      body: {
+        product_id: productId,
+        quantity: normalizeQuantity(quantity),
+        ...(options ? { options } : {}),
+      },
     }),
   );
 }

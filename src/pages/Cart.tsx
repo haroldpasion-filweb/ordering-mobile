@@ -85,7 +85,7 @@ export default function Cart(): React.JSX.Element {
       <AppHeader title="Cart" backHref="/products" />
       <IonContent className="ion-padding">
         {loading ? (
-          <LoadingState label="Loading cart…" />
+          <LoadingState variant="rows" label="Loading cart…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : !cart || cart.lines.length === 0 ? (
@@ -112,7 +112,8 @@ export default function Cart(): React.JSX.Element {
                   )}
                   <IonLabel>
                     <h3>{line.product.name}</h3>
-                    <p>₱{Number(line.product.price).toFixed(2)} each</p>
+                    {line.options_label ? <p className="cafebara-line-options">{line.options_label}</p> : null}
+                    <p>₱{Number(line.unit_price ?? line.product.price).toFixed(2)} each</p>
                     <IonText color="primary">
                       <strong>₱{Number(line.subtotal).toFixed(2)}</strong>
                     </IonText>

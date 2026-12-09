@@ -9,6 +9,7 @@ aliases: []
 entry:
   - screen /checkout
 files:
+  - src/pages/Checkout.test.tsx
   - src/pages/Checkout.tsx
 tests:
   - src/App.test.tsx
@@ -20,7 +21,7 @@ connections:
 hubs:
   - hub-api-client: placeOrder and clearCart use the bearer envelope
   - hub-ui-components: StateViews and CheckoutLines render the review
-updated: 2026-11-29
+updated: 2026-12-09
 ---
 
 # Checkout
@@ -79,5 +80,6 @@ sequence; add `src/pages/Checkout.test.tsx`.
 
 ## Changelog
 
+- 2026-12-09 (fix, local): retried checkout could order twice -> no idempotency key -> per-visit checkout_token sent with the order. Test: Checkout.test.tsx
 - 2026-11-29 (feat, local): checkout had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /cart. Test: AppHeader
 - 2026-11-28 (docs, initial): mapped explicit-items checkout and best-effort cart clear. Test: Checkout.submit

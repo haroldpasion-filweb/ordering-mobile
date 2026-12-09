@@ -18,7 +18,16 @@ import {
   useIonAlert,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { checkmarkCircleOutline, notificationsOutline, trashOutline } from 'ionicons/icons';
+import {
+  barChartOutline,
+  chevronForwardOutline,
+  cubeOutline,
+  giftOutline,
+  informationCircleOutline,
+  notificationsOutline,
+  receiptOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -54,6 +63,14 @@ const EMPTY_FILTERS: InboxFilters = {
 };
 
 const CATEGORIES = ['order', 'inventory', 'system', 'report', 'loyalty'];
+
+const CATEGORY_ICONS: Record<string, string> = {
+  order: receiptOutline,
+  inventory: cubeOutline,
+  system: informationCircleOutline,
+  report: barChartOutline,
+  loyalty: giftOutline,
+};
 
 export default function Notifications(): React.JSX.Element {
   const navigate = useNavigate();
@@ -180,13 +197,18 @@ export default function Notifications(): React.JSX.Element {
     <IonPage>
       <AppHeader title="Notifications" backHref="/account" />
       <IonContent className="ion-padding">
-        <div className="cafebara-intro">
+        <div className="cafebara-intro cafebara-inbox-intro">
           <IonText>
             <h1>Inbox</h1>
             <p>
-              {unread} unread {unread === 1 ? 'notification' : 'notifications'}.
+              {unread === 0
+                ? 'You are all caught up.'
+                : `${unread} unread ${unread === 1 ? 'notification' : 'notifications'}.`}
             </p>
           </IonText>
+          <IonButton size="small" fill="outline" disabled={unread === 0 || markingAll} onClick={() => void markAll()}>
+            Mark all read
+          </IonButton>
         </div>
         <IonRefresher slot="fixed" onIonRefresh={(event) => void load(0).finally(() => event.detail.complete())}>
           <IonRefresherContent />
@@ -286,12 +308,9 @@ export default function Notifications(): React.JSX.Element {
           >
             Clear
           </IonButton>
-          <IonButton size="small" fill="outline" disabled={unread === 0 || markingAll} onClick={() => void markAll()}>
-            Mark all read
-          </IonButton>
         </div>
         {loading ? (
-          <LoadingState label="Loading notifications…" />
+          <LoadingState variant="rows" label="Loading notifications…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load(0)} />
         ) : notifications.length === 0 ? (
@@ -308,39 +327,48 @@ export default function Notifications(): React.JSX.Element {
               <IonList lines="none" className="cafebara-notification-list">
                 {(collapsed ? notifications.slice(0, 5) : notifications).map((notification) => (
                   <IonItemSliding key={notification.id}>
-                    <IonItem className={notification.read_at === null ? 'is-unread' : ''}>
-                      <IonIcon
-                        aria-hidden="true"
-                        icon={notificationsOutline}
-                        slot="start"
-                        color={notification.read_at === null ? 'primary' : 'medium'}
-                      />
+                    <IonItem
+                      className={`cafebara-inbox-item is-${notification.category}${notification.read_at === null ? ' is-unread' : ''}`}
+                    >
+                      <span className="cafebara-inbox-icon" slot="start" aria-hidden="true">
+                        <IonIcon icon={CATEGORY_ICONS[notification.category] ?? notificationsOutline} />
+                      </span>
                       <IonLabel className="ion-text-wrap">
-                        <h3>{notification.categoryLabel}</h3>
+                        <div className="cafebara-inbox-meta">
+                          <h3>{notification.categoryLabel}</h3>
+                          <time dateTime={new Date(notification.created_at * 1000).toISOString()}>
+                            {new Date(notification.created_at * 1000).toLocaleString([], {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })}
+                          </time>
+                          {notification.read_at === null ? <span className="cafebara-inbox-dot">Unread</span> : null}
+                        </div>
                         <p>{notification.message || notification.label}</p>
-                        <small>{new Date(notification.created_at * 1000).toLocaleString()}</small>
+                        <div className="cafebara-inbox-actions">
+                          <IonButton
+                            size="small"
+                            fill="clear"
+                            disabled={busyId === notification.id}
+                            onClick={() => void open(notification)}
+                          >
+                            Open
+                            <IonIcon aria-hidden="true" icon={chevronForwardOutline} slot="end" />
+                          </IonButton>
+                          <IonButton
+                            size="small"
+                            fill="clear"
+                            color="danger"
+                            aria-label="Delete notification"
+                            disabled={busyId === notification.id}
+                            onClick={() => confirmRemove(notification)}
+                          >
+                            <IonIcon aria-hidden="true" icon={trashOutline} />
+                          </IonButton>
+                        </div>
                       </IonLabel>
-                      {notification.read_at !== null ? (
-                        <IonIcon aria-hidden="true" icon={checkmarkCircleOutline} slot="end" color="medium" />
-                      ) : null}
-                      <IonButton
-                        slot="end"
-                        fill="clear"
-                        disabled={busyId === notification.id}
-                        onClick={() => void open(notification)}
-                      >
-                        Open
-                      </IonButton>
-                      <IonButton
-                        slot="end"
-                        fill="clear"
-                        color="danger"
-                        aria-label="Delete notification"
-                        disabled={busyId === notification.id}
-                        onClick={() => confirmRemove(notification)}
-                      >
-                        <IonIcon aria-hidden="true" icon={trashOutline} />
-                      </IonButton>
                     </IonItem>
                     <IonItemOptions side="end">
                       <IonItemOption

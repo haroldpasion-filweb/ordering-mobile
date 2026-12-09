@@ -28,8 +28,9 @@ export function getOrder(id: number): Promise<Order> {
   return request<Order>(`/orders/${id}`);
 }
 
-export function placeOrder(items: OrderItemInput[]): Promise<Order> {
-  return request<Order>('/orders', { method: 'POST', body: { items } });
+/** Resending the same checkoutToken returns the first order instead of creating a duplicate. */
+export function placeOrder(items: OrderItemInput[], checkoutToken: string): Promise<Order> {
+  return request<Order>('/orders', { method: 'POST', body: { items, checkout_token: checkoutToken } });
 }
 
 export function cancelOrder(id: number): Promise<Order> {

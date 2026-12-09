@@ -26,7 +26,7 @@ tests:
   - src/theme/app.css.test.ts
 data: []
 config: []
-updated: 2026-12-07
+updated: 2026-12-09
 ---
 
 # Cafébara theme tokens
@@ -71,6 +71,7 @@ Token changes reach the whole app, including Android WebView.
 
 ## Changelog
 
+- 2026-12-09 (fix, local): button corners and shadows differed by screen -> radius set per container, Ionic 4px default elsewhere -> one global `ion-button` rule (12px, no shadow, 600); chips stay pill, steppers round; Sign out no longer danger. Test: manual 375px pass
 - 2026-12-07 (fix, local): mobile status tones diverged from requested order meanings -> processing/ready reused primary/green -> align semantic tokens and compact menu grids. Test: app.css.test.ts
 - 2026-12-07 (fix, local): guest pages diverged from web -> narrow, plain layouts -> align hero and menu grid. Test: PublicHome, Products
 - 2026-12-02 (fix, local): welcome card and auth inputs wasted space -> align card content and theme inputs. Test: app.css.test.ts
@@ -88,4 +89,3 @@ Token changes reach the whole app, including Android WebView.
 - 2026-11-29 (feat, local): guests had no branded landing look -> added public hero, CTA strip and highlight cards. Test: PublicHome
 - 2026-11-29 (fix, local): drawer logo rendered at 320px -> selector missed IonImg shadow DOM -> sized ion-img host. Test: app.css.test.ts
 - 2026-11-28 (fix, local): badges and long names overflowed rows -> non-wrapping flex and inline ion-text -> added wrap guards. Test: app.css.test.ts
-- 2026-11-28 (feat, local): header counts absent -> added unread ping and badges. Test: AppHeader

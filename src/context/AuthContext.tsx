@@ -99,3 +99,9 @@ export function useAuth(): AuthContextValue {
   }
   return context;
 }
+
+/** Like `useAuth`, but returns null outside an AuthProvider (for presentational greetings). */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useOptionalAuth(): AuthContextValue | null {
+  return useContext(AuthContext);
+}
