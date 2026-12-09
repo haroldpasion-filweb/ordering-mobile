@@ -104,7 +104,7 @@ export default function Favorites(): React.JSX.Element {
           <IonRefresherContent />
         </IonRefresher>
         {loading ? (
-          <LoadingState label="Loading favorites…" />
+          <LoadingState variant="rows" label="Loading favorites…" />
         ) : error ? (
           <ErrorState message={error} onRetry={() => void load()} />
         ) : favorites.length === 0 ? (

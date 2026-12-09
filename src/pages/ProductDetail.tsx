@@ -3,7 +3,6 @@ import {
   IonButton,
   IonContent,
   IonIcon,
-  IonInput,
   IonItem,
   IonLabel,
   IonList,
@@ -15,7 +14,7 @@ import {
   IonText,
   IonTextarea,
 } from '@ionic/react';
-import { addOutline, cartOutline, flash, heart, heartOutline, star } from 'ionicons/icons';
+import { addOutline, cartOutline, flash, heart, heartOutline, removeOutline, star } from 'ionicons/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -27,9 +26,10 @@ import { useAppToast } from '../hooks/useAppToast';
 import { ApiError, assetUrl, firstError } from '../services/api';
 import { addToCart, normalizeQuantity } from '../services/cartService';
 import { getProduct } from '../services/catalogService';
+import { choose, defaultSelection, isSelected, unitPrice } from '../services/drinkOptions';
 import { addFavorite, isFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
 import { createReview, getReviews } from '../services/reviewService';
-import type { Product, ReviewList } from '../services/types';
+import type { DrinkSelection, Product, ReviewList } from '../services/types';
 
 interface Props {
   publicView?: boolean;
@@ -50,6 +50,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
   const [favoriteBusy, setFavoriteBusy] = useState(false);
   const [favoriteAccessDenied, setFavoriteAccessDenied] = useState(false);
   const [quantity, setQuantity] = useState('1');
+  const [selection, setSelection] = useState<DrinkSelection>({});
   const [orderId, setOrderId] = useState<number | null>(null);
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
@@ -68,6 +69,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
       if (isGuest) {
         const [nextProduct, nextReviews] = await Promise.all([getProduct(productId), getReviews(productId, false)]);
         setProduct(nextProduct);
+        setSelection(nextProduct.customization ? defaultSelection(nextProduct.customization) : {});
         setReviews(nextReviews);
         setFavorite(false);
         setOrderId(null);
@@ -83,6 +85,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
         getReviews(productId),
       ]);
       setProduct(nextProduct);
+      setSelection(nextProduct.customization ? defaultSelection(nextProduct.customization) : {});
       setFavoriteAccessDenied(saved === null);
       setFavorite(saved !== null && isFavorite(saved.favorites, nextProduct.id));
       setReviews(nextReviews);
@@ -103,6 +106,14 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
     void Promise.resolve().then(() => void load());
   }, [id, isGuest, load]);
 
+  const groups = product?.customization ?? null;
+  const unit = product ? (groups ? unitPrice(product.price, groups, selection) : Number(product.price)) : 0;
+  const selectedQuantity = normalizeQuantity(quantity);
+
+  function changeQuantity(delta: number) {
+    setQuantity(String(Math.min(99, Math.max(1, selectedQuantity + delta))));
+  }
+
   async function add() {
     if (!product) {
       return;
@@ -114,7 +125,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
     setBusy(true);
     try {
       const selected = normalizeQuantity(quantity);
-      const cart = await addToCart(product.id, selected);
+      const cart = groups ? await addToCart(product.id, selected, selection) : await addToCart(product.id, selected);
       await presentToast({
         message: `${selected} × ${product.name} added. ${cart.count} item${cart.count === 1 ? '' : 's'} in your cart.`,
         duration: 1800,
@@ -194,12 +205,14 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
         ) : (
           <div className="cafebara-detail">
             {product.image_url ? (
-              <img
-                className="cafebara-detail-image"
-                src={assetUrl(product.image_url) ?? undefined}
-                alt={product.name}
-                loading="lazy"
-              />
+              <div className="cafebara-detail-hero">
+                <img
+                  className="cafebara-detail-image"
+                  src={assetUrl(product.image_url) ?? undefined}
+                  alt={product.name}
+                  loading="lazy"
+                />
+              </div>
             ) : null}
             <div className="cafebara-detail-head">
               <IonText>
@@ -221,7 +234,7 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
                 <RatingStars rating={product.rating} />
                 <h1>{product.name}</h1>
                 <p>{product.description}</p>
-                <h2 className="cafebara-price">₱{Number(product.price).toFixed(2)}</h2>
+                <h2 className="cafebara-price">₱{unit.toFixed(2)}</h2>
               </IonText>
               {isGuest || favoriteAccessDenied ? null : (
                 <IonButton
@@ -238,29 +251,78 @@ export default function ProductDetail({ publicView = false }: Props): React.JSX.
             {favoriteAccessDenied ? <p>Favorites are unavailable for your account.</p> : null}
             {isGuest ? null : (
               <div className="cafebara-add-quantity">
-                <IonText>
-                  <h3 className="mb-2 cafebara-section-title">Order this item</h3>
-                  <p>
-                    Choose a quantity for <strong>{product.name}</strong> to be added.
-                  </p>
-                  <strong>₱{Number(product.price).toFixed(2)} each</strong>{' '}
-                </IonText>
-                <IonInput
-                  className="mt-2"
-                  label="Quantity"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  type="number"
-                  min={1}
-                  max={99}
-                  value={quantity}
-                  onIonInput={(event) => setQuantity(String(event.detail.value ?? '1'))}
-                />
+                <div className="cafebara-stepper-row">
+                  <div>
+                    <h3 className="cafebara-section-title">Quantity</h3>
+                    <small>₱{unit.toFixed(2)} each</small>
+                  </div>
+                  <div className="cafebara-stepper" role="group" aria-label="Quantity">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      disabled={selectedQuantity <= 1}
+                      onClick={() => changeQuantity(-1)}
+                    >
+                      <IonIcon aria-hidden="true" icon={removeOutline} />
+                    </button>
+                    <output aria-live="polite">{selectedQuantity}</output>
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      disabled={selectedQuantity >= 99}
+                      onClick={() => changeQuantity(1)}
+                    >
+                      <IonIcon aria-hidden="true" icon={addOutline} />
+                    </button>
+                  </div>
+                </div>
+                {groups
+                  ? groups.map((group) => (
+                      <fieldset className="cafebara-option-group" key={group.key}>
+                        <legend>
+                          {group.label}
+                          {group.multiple ? <small> (optional)</small> : null}
+                        </legend>
+                        <div className="cafebara-option-chips" role={group.multiple ? 'group' : 'radiogroup'}>
+                          {group.choices.map((choice) => {
+                            const active = isSelected(selection, group, choice.value);
+                            const change = Number(choice.price);
+                            return (
+                              <button
+                                key={choice.value}
+                                type="button"
+                                role={group.multiple ? 'checkbox' : 'radio'}
+                                aria-checked={active}
+                                className={active ? 'cafebara-chip is-active' : 'cafebara-chip'}
+                                onClick={() => setSelection(choose(selection, group, choice.value))}
+                              >
+                                {choice.label}
+                                {change !== 0 ? (
+                                  <small>
+                                    {change > 0 ? '+' : '−'}₱{Math.abs(change).toFixed(0)}
+                                  </small>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    ))
+                  : null}
               </div>
             )}
-            <IonButton expand="block" disabled={busy || product.stock_status === 'out'} onClick={() => void add()}>
+            <IonButton
+              className="cafebara-add-button"
+              expand="block"
+              disabled={busy || product.stock_status === 'out'}
+              onClick={() => void add()}
+            >
               <IonIcon aria-hidden="true" icon={addOutline} slot="start" />
-              {isGuest ? 'Sign in to add to cart' : busy ? 'Adding…' : 'Add to cart'}
+              {isGuest
+                ? 'Sign in to add to cart'
+                : busy
+                  ? 'Adding…'
+                  : `Add to cart · ₱${(unit * selectedQuantity).toFixed(2)}`}
             </IonButton>
             {isGuest ? null : (
               <IonButton expand="block" fill="outline" routerLink="/cart">
