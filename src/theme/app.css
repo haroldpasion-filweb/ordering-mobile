@@ -1023,6 +1023,102 @@ ion-popover.cafebara-quick-nav-popover::part(content) {
   --background: rgba(var(--ion-color-primary-rgb), 0.08);
 }
 
+/* Inbox rows: a tinted icon per category, full-width text, actions under the message. */
+.cafebara-inbox-item {
+  --tone-rgb: var(--ion-color-medium-rgb);
+  --padding-top: 10px;
+  --padding-bottom: 4px;
+  border: 1px solid var(--cafebara-border);
+  border-left: 4px solid rgba(var(--tone-rgb), 0.3);
+}
+
+.cafebara-inbox-item.is-order {
+  --tone-rgb: var(--ion-color-primary-rgb);
+}
+.cafebara-inbox-item.is-loyalty {
+  --tone-rgb: var(--ion-color-success-rgb);
+}
+.cafebara-inbox-item.is-inventory {
+  --tone-rgb: var(--ion-color-warning-rgb);
+}
+.cafebara-inbox-item.is-report {
+  --tone-rgb: var(--ion-color-tertiary-rgb);
+}
+
+.cafebara-inbox-item.is-unread {
+  border-left-color: rgb(var(--tone-rgb));
+}
+
+.cafebara-inbox-icon {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  margin: 12px 12px 0 0;
+  border-radius: 12px;
+  background: rgba(var(--tone-rgb), 0.16);
+  color: rgb(var(--tone-rgb));
+  font-size: 20px;
+}
+
+.cafebara-inbox-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.cafebara-inbox-meta h3 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cafebara-inbox-meta time {
+  color: var(--cafebara-muted);
+  font-size: 12px;
+}
+
+.cafebara-inbox-dot {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--tone-rgb), 0.2);
+  border: 1px solid rgba(var(--tone-rgb), 0.6);
+  color: var(--ion-text-color);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cafebara-inbox-item ion-label p {
+  margin: 6px 0 0;
+  color: var(--ion-text-color);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cafebara-inbox-item.is-unread ion-label p {
+  font-weight: 600;
+}
+
+.cafebara-inbox-actions {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px -8px 0;
+}
+
+.cafebara-inbox-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .cafebara-favorite-image,
 .cafebara-cart-image {
   width: 52px;

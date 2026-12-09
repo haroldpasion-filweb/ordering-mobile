@@ -85,6 +85,7 @@ http://localhost:8100/notifications
 
 ## Changelog
 
+- 2026-12-09 (feat, local): inbox looked generic -> one bell icon, cramped actions -> tinted category icons, unread stripe and pill, actions under text. Test: Notifications.test.tsx
 - 2026-12-09 (feat, local): bell only linked to the inbox -> no quick preview like web -> bell opens a dropdown of the five newest unread with View all. Test: NotificationMenu
 - 2026-12-03 (fix, local): notifications showed generic labels alone -> message copy was hidden -> show category heading plus readable message body. Test: Notifications
 - 2026-12-02 (feat, local): inbox filters crowded search and badge lagged -> collapse filters and refresh counts on changes. Test: Notifications
