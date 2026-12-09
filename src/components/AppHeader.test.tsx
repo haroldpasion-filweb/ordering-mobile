@@ -15,6 +15,7 @@ vi.mock('../services/cartService', () => ({
 }));
 vi.mock('../services/notificationService', () => ({
   unreadCount: vi.fn().mockResolvedValue(3),
+  listNotifications: vi.fn().mockResolvedValue({ notifications: [] }),
 }));
 vi.mock('../services/customerService', () => ({
   getCustomerSummary: vi.fn().mockResolvedValue({ favorite_count: 0, active_order_count: 1 }),

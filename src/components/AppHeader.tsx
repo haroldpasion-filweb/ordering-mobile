@@ -1,5 +1,5 @@
-import { IonBackButton, IonBadge, IonButton, IonButtons, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/react';
-import { moonOutline, notificationsOutline, sunnyOutline } from 'ionicons/icons';
+import { IonBackButton, IonButton, IonButtons, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/react';
+import { moonOutline, sunnyOutline } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -7,6 +7,8 @@ import { useLocation } from 'react-router-dom';
 import { useHeaderCounts } from '../hooks/useHeaderCounts';
 import { getEffectiveTheme, setTheme } from '../services/themeService';
 import type { ThemeMode } from '../services/themeService';
+
+import NotificationMenu from './NotificationMenu';
 
 interface Props {
   title: string;
@@ -60,21 +62,7 @@ export default function AppHeader({ title, actions, publicRoute = false, backHre
           >
             <IonIcon aria-hidden="true" icon={theme === 'dark' ? sunnyOutline : moonOutline} />
           </IonButton>
-          {showBell ? (
-            <IonButton
-              fill="clear"
-              routerLink="/notifications"
-              className="cafebara-bell-button"
-              aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-            >
-              <IonIcon aria-hidden="true" icon={notificationsOutline} />
-              {unread > 0 ? (
-                <IonBadge key={unread} className="cafebara-bell-badge" color="danger" aria-hidden="true">
-                  {unread > 99 ? '99+' : unread}
-                </IonBadge>
-              ) : null}
-            </IonButton>
-          ) : null}
+          {showBell ? <NotificationMenu unread={unread} /> : null}
         </IonButtons>
       </IonToolbar>
     </IonHeader>

@@ -4,16 +4,20 @@ title: Notifications inbox
 kind: feature
 domain: account
 status: active
-summary: Inbox lists notifications with unread count, mark-read, delete and screen links.
+summary: Bell dropdown previews unread; inbox lists, marks read, deletes and opens notifications.
 aliases: []
 entry:
   - screen /notifications
+  - header bell dropdown (every protected screen)
 files:
   - src/pages/Notifications.tsx
+  - src/components/NotificationMenu.tsx
+  - src/components/AppHeader.tsx
   - src/services/notificationService.ts
 tests:
   - src/services/notificationService.test.ts
   - src/pages/Notifications.test.tsx
+  - src/components/NotificationMenu.test.tsx
 data: [notifications]
 config: []
 connections:
@@ -23,7 +27,7 @@ hubs:
   - hub-api-client: inbox calls use request and requestPage.
   - hub-ui-components: StateViews covers loading, error and empty states.
   - hub-app-routing: /notifications is a protected route.
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 # Notifications inbox
@@ -45,6 +49,7 @@ http://localhost:8100/notifications
 | Entry | Handler (Symbol) | Kind / access | Note |
 |---|---|---|---|
 | screen /notifications | `Notifications` | bearer | Protected route linked from Account. |
+| header bell dropdown | `NotificationMenu` | bearer | Rendered by `AppHeader` on non-public routes. |
 
 ## Chain
 
@@ -62,6 +67,7 @@ http://localhost:8100/notifications
 4. `Mark all read` calls `markAllRead()`, reloads the list and reports the updated count.
 5. The delete icon or swipe action opens an `IonAlert`; confirming calls `removeNotification(id)`, reloads and shows feedback. More than five rows scroll; Load more appends pages and Show less collapses them.
 6. Errors surface as a danger toast through `firstError`.
+7. Header bell (`NotificationMenu`): tapping opens an `IonPopover` that loads `listNotifications({ read: 'unread', page: 0 })` and shows the newest five, like the web header. A row calls `markRead(id)` then navigates to `notificationTarget` (inbox when there is none); "View all notifications" opens `/notifications`.
 
 ## Gotchas
 
@@ -79,6 +85,7 @@ http://localhost:8100/notifications
 
 ## Changelog
 
+- 2026-12-09 (feat, local): bell only linked to the inbox -> no quick preview like web -> bell opens a dropdown of the five newest unread with View all. Test: NotificationMenu
 - 2026-12-03 (fix, local): notifications showed generic labels alone -> message copy was hidden -> show category heading plus readable message body. Test: Notifications
 - 2026-12-02 (feat, local): inbox filters crowded search and badge lagged -> collapse filters and refresh counts on changes. Test: Notifications
 
@@ -89,4 +96,3 @@ http://localhost:8100/notifications
 - 2026-11-29 (feat, local): inbox lacked web filters and bulk read -> list used a page number only -> added filter controls, read-all and delete confirmation. Test: listNotifications
 - 2026-11-29 (feat, local): notifications had no back affordance -> header only opened the drawer -> AppHeader renders IonBackButton to /account. Test: AppHeader
 - 2026-11-28 (fix, local): notification taps hit a network error -> OPTIONS read route had no URL rule and product target was unmapped -> added generic route and mapping. Test: notificationTarget
-- 2026-11-28 (feat, local): mobile had no notification surface -> added owner-scoped inbox. Test: listNotifications

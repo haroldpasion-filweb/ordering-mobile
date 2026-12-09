@@ -188,7 +188,7 @@ export default function Account(): React.JSX.Element {
             </section>
           </>
         )}
-        <IonButton expand="block" fill="outline" color="danger" disabled={busy} onClick={() => void logout()}>
+        <IonButton expand="block" fill="outline" disabled={busy} onClick={() => void logout()}>
           <IonIcon aria-hidden="true" icon={logOutOutline} slot="start" />
           Log out
         </IonButton>
