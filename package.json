@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "android:build:debug": "npm run build && cap sync android && cd android && gradlew.bat :app:assembleDebug",
     "android:build:release": "npm run build && cap sync android && cd android && gradlew.bat :app:assembleRelease",
+    "android:release": "node scripts/release-apk.mjs",
     "android:preview:debug": "npm run build && cap run android",
     "android:preview:live": "npm run build && cap run android --live-reload --port 5173"
   },
